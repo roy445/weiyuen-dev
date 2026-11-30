@@ -8,9 +8,17 @@ import { locales, defaultLocale } from "./lib/i18n";
 // request was sent to. Requests without Origin (curl, server-to-server) pass;
 // the admin session cookie is additionally SameSite=Lax + HttpOnly, so a
 // cross-site form cannot ride an admin session either. GETs are unaffected.
+//
+// Exception (2026-11-30): /api/auth/login is exempt. Phone in-app browsers
+// and webviews send Origin: null or a rewritten origin, which blocked Wei's
+// own login with "Invalid origin." Login CSRF is not exploitable here: there
+// is a single admin account, init is permanently closed (no attacker account
+// to force a login into), and the login route still has its 5-fail / 15-min
+// lockout.
 function badApiOrigin(req: NextRequest): boolean {
   if (!req.nextUrl.pathname.startsWith("/api/")) return false;
   if (!["POST", "PATCH", "PUT", "DELETE"].includes(req.method)) return false;
+  if (req.nextUrl.pathname === "/api/auth/login") return false;
   const origin = req.headers.get("origin");
   if (!origin) return false;
   try {

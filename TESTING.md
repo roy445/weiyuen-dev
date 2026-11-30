@@ -73,7 +73,7 @@ npm run db:generate
 - 渲染文字檢查（2026-11-30 回歸，見下方）：狀態碼 200 不夠，必須檢查 HTML 內文。`[object Object]` 在任何頁面都必須是 0 次；`/zh-TW` 須含「嗨，我是阿橘！」「阿橘陪你一起把想法變成產品！」「阿橘正在等第一個作品上架！」，`/en` 須含 "Hi, I'm A-Ju!" 且 CJK 字元為 0。原因：`MASCOT_NAME` 原本定義在 client 元件 `Mascot.tsx`，Server Component 匯入時拿到的是 client-reference 代理空物件，模板字串便印出 `[object Object]`；已將常數移至 `src/lib/mascot.ts`（無 `"use client"`），首頁、頁尾、管理後台、PetWidget 一律從該處匯入。
 - `GET /en/projects` → 200；`GET /admin/login` → 200（無重導迴圈）
 - `GET /admin` 未登入 → 307 導向 `/admin/login`
-- `GET /api/admin/projects` 未登入 → 401 `{"error":"Unauthorized."}`；2026-11-29 擴大探測：未登入 GET 7 支管理 API 皆 401；POST/PATCH/DELETE 皆 401；帶 `Origin: https://evil.example.com` 的 POST 到 `/api/admin/projects`、`/api/contact`、`/api/auth/login` 皆 403（見 SECURITY.md P-06）
+- `GET /api/admin/projects` 未登入 → 401 `{"error":"Unauthorized."}`；2026-11-29 擴大探測：未登入 GET 7 支管理 API 皆 401；POST/PATCH/DELETE 皆 401；帶 `Origin: https://evil.example.com` 的 POST 到 `/api/admin/projects`、`/api/contact` 皆 403（見 SECURITY.md P-06）；`/api/auth/login` 自 2026-11-30 起豁免 Origin 檢查（手機 App 內建瀏覽器送 `Origin: null` 會擋住本人登入）
 - `POST /api/contact` 空 body → 400、無效 email → 400、無同意 → 400；honeypot 填寫 → 200 假成功 `{"ok":true,"id":"received"}`；含 `<script>` / `<img onerror>` 的請求通過驗證（以純文字儲存，見 SECURITY.md P-05），無 DB 時因無法寫入回 500 通用錯誤（不洩漏堆疊）
 - `POST /api/auth/login` 無 DB → 500 通用錯誤（不洩漏堆疊）；連續 6 次錯誤登入皆 500（無 DB 時限流計數無法累計，需 NEEDS-LIVE-PROD）；`POST /api/auth/init` 錯誤 token → 403、短密碼 → 400
 - 未登入 `POST /api/admin/media`（檔名 `../../evil.exe`）→ 401
