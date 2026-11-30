@@ -24,7 +24,7 @@ npm run build
 
 1. 把 repo 推上 GitHub（repo 名稱預設 `weiyuen-dev`，公開或私人皆可；Render 讀得到私人 repo，授權時選這個 repo）。
 2. 到 https://dashboard.render.com → **New → Blueprint** → 選擇 repo。Render 會讀取 repo 根目錄的 `render.yaml`，建立一個 **Web Service（Node，Free 方案）**：
-   - Build：`npm install && npm run build`
+   - Build：`npm install --include=dev && npm run build`（`--include=dev` 是必須的：Render 以 `NODE_ENV=production` 建置，普通的 `npm install` 會跳過 devDependencies，但建置需要 `typescript`（`@/` 路徑別名）和 `tailwindcss`/`postcss`/`autoprefixer`（CSS）；少了它 build 會以 `Module not found: Can't resolve '@/lib/...'` 失敗，2026-11-30 首次部署就是這樣壞的）
    - Start：`npm start`（`next start` 會自動使用 Render 提供的 `PORT`，不用另外設定）
    - Health check：`GET /api/health`（不查資料庫，服務活著就回 `{"ok":true}`）
    - `render.yaml` 不含任何機密；`sync: false` 的變數要在 Render dashboard 設定（見 0.3）。

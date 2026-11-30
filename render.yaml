@@ -9,7 +9,12 @@ services:
     name: weiyuen-dev
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
+    # --include=dev is REQUIRED: Render builds with NODE_ENV=production,
+    # which makes plain `npm install` skip devDependencies — but the build
+    # needs typescript (for the `@/` path alias in tsconfig.json) and
+    # tailwindcss/postcss/autoprefixer (for CSS). Without it the build fails
+    # with "Module not found: Can't resolve '@/lib/...'".
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
