@@ -17,6 +17,8 @@
 // "celebrating" (both arms up + confetti — click reactions), "peeking"
 // (peeking over a ledge — the pet widget's minimized state).
 // All variants are hand-drawn inline SVG — no image files, no dependencies.
+// `season` dresses 阿橘 up with the site theme: "christmas" Santa hat,
+// "halloween" witch hat, "premium" navy bow tie, "cute" sprout as usual.
 //
 // Animation: CSS keyframes in globals.css — gentle bobbing on every variant,
 // blinking eyes, waving arm (wave), typing laptop + blinking cursor (coding),
@@ -35,8 +37,12 @@
 import { useCallback, useRef, useState, type AnimationEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
+import type { ThemeId } from "@/lib/theme";
 
 export type MascotVariant = "wave" | "coding" | "sleeping" | "happy" | "thinking" | "pointing" | "celebrating" | "peeking";
+/** The site theme dresses 阿橘 up: christmas = Santa hat, halloween = witch
+    hat, premium = neat navy bow tie, cute = sprout as usual. */
+export type ThemeSeason = ThemeId;
 
 const BODY = "#FF9F1C";
 const BODY_LIGHT = "#FFC93C";
@@ -67,26 +73,36 @@ function Face({ sleeping, happy }: { sleeping?: boolean; happy?: boolean }) {
       </g>
     );
   }
-  // Default open eyes + smile. The eyes live in their own group so the CSS
-  // blink (a quick scaleY squash) only affects them, not the smile.
+  // Default open eyes + smile. Big round eyes with two highlights and tiny
+  // lashes (the cute DEMO look); the eyes live in their own group so the
+  // CSS blink (a quick scaleY squash) only affects them, not the smile.
   return (
     <g>
       <g className="mascot-eyes">
-        <ellipse cx="86" cy="106" rx="6" ry="8" fill={INK} />
-        <ellipse cx="134" cy="106" rx="6" ry="8" fill={INK} />
-        <circle cx="88.5" cy="103" r="2" fill="#FFF8EC" />
-        <circle cx="136.5" cy="103" r="2" fill="#FFF8EC" />
+        <ellipse cx="86" cy="106" rx="7.5" ry="10" fill={INK} />
+        <ellipse cx="134" cy="106" rx="7.5" ry="10" fill={INK} />
+        <circle cx="88.5" cy="102" r="2.6" fill="#FFF8EC" />
+        <circle cx="136.5" cy="102" r="2.6" fill="#FFF8EC" />
+        <circle cx="83.5" cy="109" r="1.4" fill="#FFF8EC" />
+        <circle cx="131.5" cy="109" r="1.4" fill="#FFF8EC" />
       </g>
-      <path d="M96 124 Q 110 136 124 124" stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />
+      {/* Tiny eyelashes above the outer eye corners. */}
+      <g stroke={INK} strokeWidth="2.5" strokeLinecap="round" fill="none">
+        <path d="M76 96 L 72 91" />
+        <path d="M82 94 L 80 88" />
+        <path d="M144 96 L 148 91" />
+        <path d="M138 94 L 140 88" />
+      </g>
+      <path d="M94 124 Q 110 138 126 124" stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />
     </g>
   );
 }
 
 function Blush() {
   return (
-    <g fill={BLUSH} opacity="0.9">
-      <ellipse cx="68" cy="122" rx="9" ry="5" />
-      <ellipse cx="152" cy="122" rx="9" ry="5" />
+    <g fill={BLUSH} opacity="0.95">
+      <ellipse cx="66" cy="122" rx="11" ry="6.5" />
+      <ellipse cx="154" cy="122" rx="11" ry="6.5" />
     </g>
   );
 }
@@ -95,15 +111,52 @@ function Blush() {
 function Sprout() {
   return (
     <g>
-      <path d="M110 34 Q 110 22 110 16" stroke="#5FA87C" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M110 22 Q 92 10 84 20 Q 96 32 110 22" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
-      <path d="M110 20 Q 128 6 136 18 Q 124 30 110 20" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+      <path d="M110 34 Q 110 20 110 14" stroke="#5FA87C" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <path d="M110 22 Q 90 8 80 20 Q 94 34 110 22" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+      <path d="M110 20 Q 130 4 140 18 Q 126 32 110 20" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+    </g>
+  );
+}
+
+// Seasonal accessories — 阿橘 dresses up with the site theme.
+// christmas: a Santa hat (red + white trim + pompom). halloween: a witch
+// hat (dark plum + orange band). premium: a neat navy bow tie. The hats
+// sit where the sprout is, so the sprout hides underneath them.
+function SeasonalHat({ season }: { season: ThemeSeason }) {
+  if (season === "christmas") {
+    return (
+      <g>
+        <path d="M52 62 Q 60 18 108 22 Q 150 26 158 58 L 168 66 Q 110 44 52 62" fill="#C0392B" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M50 62 Q 110 40 170 64 L 168 74 Q 110 52 52 74 Z" fill="#FFF8EC" stroke={INK} strokeWidth="3" />
+        <circle cx="164" cy="62" r="10" fill="#FFF8EC" stroke={INK} strokeWidth="3" />
+      </g>
+    );
+  }
+  if (season === "halloween") {
+    return (
+      <g>
+        <path d="M42 66 Q 110 52 178 66 L 186 72 Q 110 58 34 72 Z" fill="#4A2C6B" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M74 62 Q 84 8 110 6 Q 138 8 146 62 Q 110 50 74 62" fill="#4A2C6B" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M80 44 Q 110 34 140 44 L 138 56 Q 110 46 82 56 Z" fill="#F97316" stroke={INK} strokeWidth="2.5" />
+      </g>
+    );
+  }
+  return null;
+}
+
+function PremiumBowTie() {
+  return (
+    <g>
+      <path d="M110 154 L 88 144 L 88 166 Z" fill="#1F2A44" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M110 154 L 132 144 L 132 166 Z" fill="#1F2A44" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+      <circle cx="110" cy="155" r="5" fill="#1F2A44" stroke={INK} strokeWidth="2.5" />
     </g>
   );
 }
 
 export default function Mascot({
   variant = "wave",
+  season = "cute",
   size = 120,
   className,
   title,
@@ -111,6 +164,7 @@ export default function Mascot({
   locale,
 }: {
   variant?: MascotVariant;
+  season?: ThemeSeason;
   size?: number;
   className?: string;
   title?: string;
@@ -179,7 +233,10 @@ export default function Mascot({
       <path d="M52 96 Q 66 44 110 40 Q 154 44 168 96 Q 140 66 110 66 Q 80 66 52 96" fill={BODY_LIGHT} opacity="0.7" />
       {/* Belly patch */}
       <ellipse cx="110" cy="168" rx="34" ry="18" fill="#FFD08A" opacity="0.55" />
-      <Sprout />
+      {/* Seasonal dress-up: a hat covers the sprout; the premium bow tie
+          sits under the chin instead. */}
+      {season === "christmas" || season === "halloween" ? <SeasonalHat season={season} /> : <Sprout />}
+      {season === "premium" ? <PremiumBowTie /> : null}
       <Blush />
       {/* While jumping, 阿橘 flashes happy eyes for a moment. */}
       <Face sleeping={sleeping} happy={happy || boing} />

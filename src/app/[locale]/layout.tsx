@@ -4,10 +4,11 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Mascot from "@/components/Mascot";
 import PetWidget from "@/components/PetWidget";
+import PromoBanner from "@/components/PromoBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { PageFade } from "@/components/motion";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { getSetting, getSiteStatus, getVisibleProjects } from "@/lib/public-data";
+import { getSetting, getSiteStatus, getVisibleProjects, getEffectiveTheme, getPromo } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,10 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale: Locale = params.locale;
-  const [githubUrl, email, site, visibleProjects] = await Promise.all([getSetting("github_url"), getSetting("contact_email"), getSiteStatus(), getVisibleProjects(locale)]);
+  const [githubUrl, email, site, visibleProjects, themeInfo, promo] = await Promise.all([
+    getSetting("github_url"), getSetting("contact_email"), getSiteStatus(), getVisibleProjects(locale), getEffectiveTheme(), getPromo(),
+  ]);
+  const { theme } = themeInfo;
   const customMessage = locale === "zh-TW" ? site.messageZh : site.messageEn;
 
   if (site.status === "maintenance" || site.status === "offline") {
@@ -39,7 +43,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     return (
       <div className="mx-auto flex min-h-screen max-w-site flex-col items-center justify-center px-4 text-center sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">WEIYUEN.DEV</p>
-        <Mascot variant="sleeping" size={128} className="mt-6" locale={locale} />
+        <Mascot variant="sleeping" season={theme} size={128} className="mt-6" locale={locale} />
         <div className="mt-4 flex items-center gap-3">
           <span className={`h-2.5 w-2.5 rounded-full ${site.status === "maintenance" ? "bg-butter" : "bg-[#F97316]"}`} />
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
@@ -60,13 +64,15 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {customMessage || t(locale, "warmingBanner")}
         </div>
       ) : null}
+      <PromoBanner promo={promo} theme={theme} locale={locale} />
       <Nav locale={locale} />
       <main className="min-h-[70vh]"><PageFade>{children}</PageFade></main>
-      <Footer locale={locale} githubUrl={githubUrl} email={email} />
+      <Footer locale={locale} githubUrl={githubUrl} email={email} season={theme} />
       {/* 阿橘 bottom-right pet: introduces Wei and recommends real site
           sections / visible projects. Only real, published projects are
-          passed in — drafts (e.g. FLUXKIT) are never recommended. */}
-      <PetWidget locale={locale} projects={visibleProjects.map((p) => ({ slug: p.slug, title: p.title }))} />
+          passed in — drafts (e.g. FLUXKIT) are never recommended. The pet
+          dresses up with the current theme (Santa hat / witch hat / bow tie). */}
+      <PetWidget locale={locale} season={theme} projects={visibleProjects.map((p) => ({ slug: p.slug, title: p.title }))} />
     </>
   );
 }

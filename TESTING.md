@@ -10,7 +10,7 @@
 - **NEEDS-LIVE-PROD**：必須在正式部署（Render + Supabase）後重跑（見 SECURITY.md）。
 - **NEEDS-GITHUB-TOKEN**：必須在已設定 `GITHUB_TOKEN` 的環境執行後才能勾選。
 
-## 26 項驗收測試
+## 32 項驗收測試
 
 | # | 測試 | 如何執行（DATABASE_URL 設定後） | 狀態 |
 |---|---|---|---|
@@ -40,6 +40,12 @@
 | 23 | 英文版全站零中文（選英文後不能有任何中文） | (a) 先跑 `npm run db:migrate` + `npm run seed`；(b) 用 `curl` 抓 `/en`、`/en/about`、`/en/projects`、`/en/skills`、`/en/services`、`/en/contact`、`/en/privacy` 與每個已發布作品的 `/en/projects/<slug>`，對回應全文 grep CJK 範圍（`[\u4e00-\u9fff]`），計數必須為 0——包含導覽列語言切換（應顯示 EN / ZH，不可出現「中文」）、頁尾、空狀態、阿橘的 aria-label（應為 A-Ju）、`<html lang="en">`、title/description；(c) 切換到中文確認 `/zh-TW` 各頁仍正常顯示中文；(d) 檢查技能頁：中文名稱的技能（如「會員驗證與權限管理」）在英文版顯示英文名；(e) 在 Admin → About 只填中文 bio、Admin → Settings 隱私權政策只填中文，確認英文版前台顯示預設英文文字、不出現中文（不跨語 fallback）；(f) 以英文版送出錯誤的聯絡表單（如無效 email），確認錯誤訊息為英文 | NEEDS-LIVE-DB（無 DB 時空狀態頁已於煙霧測試以 CJK grep 確認 0；有資料的頁面需 live DB） |
 | 24 | 阿橘右下角寵物（介紹 Wei、推薦真實內容） | 開 `/zh-TW` 與 `/en`，確認右下角有阿橘寵物：會漂浮/眨眼/揮手、對話泡泡每約 7 秒換一句介紹 Wei（學生獨立開發者、Full-Stack & AI Developer、"Building Ideas Into Real Products"）或推薦真實頁面（作品集/技術能力/關於我/聯絡我）；(b) 點阿橘，確認它開心跳一下並換一句；(c) 點收起按鈕，確認縮成小顆探頭阿橘，重整後仍維持收起，再點一次恢復；(d) 確認推薦的作品連結只包含已發布作品（FLUXKIT 為草稿時絕不出現）；(e) 手機 390px 寬確認不遮住送出按鈕等 CTA，可收起；(f) 開啟系統減動效（prefers-reduced-motion）確認動畫靜止 | NEEDS-LIVE-DB（無 DB 時寵物與泡泡已於煙霧測試確認出現；推薦已發布作品需 live DB） |
 | 25 | 技能英文名稱（`skills.name_en`，migration 0003） | (a) 先跑 `npm run db:migrate`，確認 `skills` 表有 `name_en` 欄位（migration `drizzle/0003_petite_karen_page.sql`，單純 `ADD COLUMN`，交易安全）；(b) 跑 `npm run seed`，確認 15 個中文名稱技能都有 `name_en`（如「會員驗證與權限管理」→ "Membership Auth & Permissions"）；重跑 seed 確認不重複、已存在者補填 `name_en`；(c) Admin → Skills 新增技能時填英文名稱，確認英文版技能頁顯示該英文名；(d) 另測：新增技能不填英文名且中文名含中文時，英文版該技能不顯示名稱（不出現中文） | NEEDS-LIVE-DB |
+| 27 | 動畫更豐富、順滑且專業 | 開 `/zh-TW` 與 `/en`：Hero 阿橘框彈入、裝飾星星緩慢漂浮、卡片群依序淡入、卡片 hover 浮起、按鈕 hover 微升、寵物泡泡換句時淡入、阿橘眨眼/揮手/打字/睡眠 Z 皆有動畫；開啟系統減動效（prefers-reduced-motion）確認所有動畫靜止 | CODE-REVIEWED（CSS keyframes + framer-motion；未以實機/螢幕錄影逐項確認） |
+| 28 | 阿橘更可愛、符合 Demo 風格 | 對照 preview demo 的阿橘插畫：repo SVG 阿橘眼睛更大、有睫毛與雙亮點、腮紅更大、嫩芽更大更圓；favicon（`/favicon.svg`）同步更新；透明底不變；8 種變體（wave/coding/sleep/cheer/thinking/pointing/celebrating/peeking）皆正常；全站無粉色 | CODE-REVIEWED（SVG 幾何已改；未以截圖逐變體比對） |
+| 29 | 字體可愛又專業（全站） | 開 `/zh-TW` 與 `/en`：標題為圓潤展示字體（Baloo 2 / Zen Maru Gothic），內文為 Nunito；Google Fonts 被擋時仍以系統字體正常顯示（無破版）；英文版 CJK 計數仍為 0 | NEEDS-LIVE-DB（無 DB 時首頁已於煙霧測試確認字體連結與標題字型；有資料的頁面需 live DB） |
+| 30 | 主題系統 + 後台切換 + 自動排程 + 季節阿橘 | (a) 登入後到 Admin → Settings → 網站主題：切 `christmas`，開 `/zh-TW` 確認整站變暖紅＋聖誕綠、阿橘戴聖誕帽；切 `halloween` 確認南瓜橘配色、阿橘戴巫師帽；切 `premium` 確認米白＋深藍＋銅金、按鈕與卡片變方形、阿橘繫領結；切回「自動」確認恢復可愛黃橘；(b) 切換主題時 `/admin`、`/admin/login` 永遠可進入，登出再登入正常；(c) 主題自動排程：新增一筆「christmas、今天～明天、啟用」，在手動主題為「自動」時開前台確認顯示聖誕主題；把該筆停用，確認恢復預設；手動選 `halloween` 後確認排程不再覆蓋（手動永遠優先）；(d) 另測：非法值（如 `banana`）直接呼叫 `POST /api/admin/settings` 應回 400；(e) 重跑 `npm run seed` 後確認手動主題與排程未被重設；(f) 另測：系統日期在 10 月時（或改排程日期覆蓋今天）確認萬聖節自動生效，12 月時聖誕節自動生效 | NEEDS-LIVE-DB（主題讀寫皆經 `site_settings`；無 DB 時前台預設 cute、後台控制項載入後顯示預設值——已於無 DB 煙霧測試確認頁面不崩潰；排程邏輯已由單元測試覆蓋） |
+| 31 | 優惠公告橫幅（無價格） | (a) 登入後到 Admin → Settings → 優惠公告：勾選顯示、填中文標籤與中英文訊息（不含任何價格或金額），儲存後開 `/zh-TW` 確認頂部出現公告橫幅（標籤＋訊息），開 `/en` 確認顯示英文訊息；(b) 點橫幅的 ×，確認橫幅消失、重整後恢復（僅當次造訪關閉）；(c) 把公告綁定 `christmas` 主題，確認在可愛主題下不顯示、切聖誕主題後顯示；(d) 取消勾選，確認橫幅消失；(e) 全站 grep 價格相關欄位，確認公告流程沒有任何價格/金額欄位或文字 | NEEDS-LIVE-DB（公告讀寫皆經 `site_settings`；無 DB 時橫幅不顯示、前台不崩潰——已於無 DB 煙霧測試確認） |
+| 32 | 合作推薦區塊（僅用已核實事實） | 開 `/zh-TW` 與 `/en` 首頁，確認服務區下方出現合作推薦區塊：阿橘 pointing 造型、標題「想找人做網站或 AI 整合嗎？」/ "Need a website or AI integration?"、介紹 Wei 為學生獨立開發者與 Full-Stack & AI Developer、邀請訪客推薦他給需要網站或 AI 整合的人、聯絡 CTA 與公開信箱 r03259468@gmail.com；(b) 確認區塊內沒有客戶、數據、見證、年資或證照等未經核實的內容；(c) 點聯絡 CTA 確認進 `/contact`；(d) 英文版該區塊 CJK 計數為 0 | NEEDS-LIVE-DB（無 DB 時首頁已於煙霧測試確認推薦區塊出現且含正確文字；信箱為 seed 預設值） |
 
 ## Build 驗證（已在 VM 執行）
 
@@ -65,6 +71,7 @@ npm run db:generate
 - `GET /sitemap.xml` → 200；`GET /robots.txt` → 200（禁爬 /admin、/api/admin、/api/auth）
 - 公開聯絡信箱：HTML 原始碼中出現 0 次硬編碼信箱（只存在於 `scripts/seed.ts` 的 seed 預設值，寫入 `site_settings.contact_email` 後由前台讀取；重跑 seed 不會覆寫管理員已修改的值）
 - 網站狀態：無 DB 時前台預設 `online`（無橫幅、無公告頁、不崩潰）；`GET /api/admin/settings` 未登入 → 401
+- 主題與公告（2026-11-30 主題改版）：無 DB 時前台預設可愛黃橘主題（`<html data-theme="cute">`，無粉色、無黑色主題 token）、優惠公告預設不顯示、首頁出現合作推薦區塊（含「想找人做網站或 AI 整合嗎？」與公開信箱），且無 `[object Object]`；英文版 CJK 仍為 0。主題解析邏輯（手動優先 > 排程 > 預設節日 > cute）由 `src/lib/theme.ts` 單元測試覆蓋（見下方）。
 - AI Import：`GET /admin/ai-import` 未登入 → 307 導向 `/admin/login`；`POST /api/admin/ai-import` 未登入 → 401（見 TESTING.md #22）
 
 ## 本機 Postgres（Windows，測試用）

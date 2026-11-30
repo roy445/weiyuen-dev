@@ -2,6 +2,7 @@
 // database yields a real empty state instead of crashing the page or inventing data.
 import { eq, desc, asc, and, isNull } from "drizzle-orm";
 import { getDb } from "./db";
+import { resolveTheme, parseSchedules, type ThemeId } from "./theme";
 import { projects, projectTranslations, projectCategories, skills, skillCategories, services, siteSettings, projectImages } from "./db/schema";
 import type { Locale } from "./i18n";
 
@@ -137,6 +138,47 @@ export async function getSiteStatus(): Promise<SiteStatusInfo> {
     return info;
   } catch { return fallback; }
 }
+
+// --- Site theme (Admin → Settings → 網站主題) ---
+// Resolution (see src/lib/theme.ts): manual override `site_theme` wins;
+// otherwise the first enabled schedule in `theme_schedules` whose range
+// contains today; otherwise built-in festive defaults (Halloween Oct 1–31,
+// Christmas Dec 1–26); otherwise the cute yellow-orange default.
+// Same 60s cache as the site status; a missing/unreachable DB always falls
+// back to "cute" (never blocks admin or the public site).
+let themeCache: { at: number; theme: ThemeId; manual: string | null } | null = null;
+export async function getEffectiveTheme(): Promise<{ theme: ThemeId; manual: string | null }> {
+  const now = Date.now();
+  if (themeCache && now - themeCache.at < 60_000) return themeCache;
+  const fallback = { theme: "cute" as ThemeId, manual: null as string | null };
+  try {
+    const [manual, schedulesRaw] = await Promise.all([getSetting("site_theme"), getSetting("theme_schedules")]);
+    const resolved = { theme: resolveTheme(manual, parseSchedules(schedulesRaw)), manual };
+    themeCache = { at: now, ...resolved };
+    return resolved;
+  } catch {
+    return fallback;
+  }
+}
+
+// --- Promo / announcement banner (Admin → Settings → 優惠公告) ---
+// Bilingual message + discount label. NEVER contains a price or amount:
+// the admin UI only accepts a short label (e.g. "聖誕優惠") and a message.
+// `promo_theme` ties the banner to one theme ("" = show on every theme).
+export type PromoInfo = { enabled: boolean; labelZh: string; labelEn: string; messageZh: string; messageEn: string; theme: string };
+export async function getPromo(): Promise<PromoInfo> {
+  const empty: PromoInfo = { enabled: false, labelZh: "", labelEn: "", messageZh: "", messageEn: "", theme: "" };
+  try {
+    const [enabled, labelZh, labelEn, messageZh, messageEn, theme] = await Promise.all([
+      getSetting("promo_enabled"), getSetting("promo_label_zh"), getSetting("promo_label_en"),
+      getSetting("promo_message_zh"), getSetting("promo_message_en"), getSetting("promo_theme"),
+    ]);
+    return { enabled: enabled === "1", labelZh: labelZh ?? "", labelEn: labelEn ?? "", messageZh: messageZh ?? "", messageEn: messageEn ?? "", theme: theme ?? "" };
+  } catch {
+    return empty;
+  }
+}
+
 export async function getAbout(locale: Locale) {
   const keys = ["display_name", "title", "bio", "philosophy", "hero_text", "availability"];
   const out: Record<string, string> = {};

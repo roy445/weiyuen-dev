@@ -30,6 +30,10 @@ const PUBLIC_CONTACT_EMAIL = "r03259468@gmail.com";
 const PROTECTED_KEYS = new Set([
   "contact_email", "site_status", "status_message_zh", "status_message_en",
   "title", "bio", "philosophy",
+  // Theme + promo (Admin → Settings can change them; re-seed never overwrites).
+  "site_theme", "theme_schedules",
+  "promo_enabled", "promo_label_zh", "promo_label_en",
+  "promo_message_zh", "promo_message_en", "promo_theme",
 ]);
 
 type Tr = {
@@ -91,6 +95,19 @@ async function main() {
     { key: "site_status", value: "online" },
     { key: "status_message_zh", value: null },
     { key: "status_message_en", value: null },
+    // Site theme (Admin → Settings → 網站主題）: null = auto by schedule.
+    // Schedules default to the built-in festive defaults (Halloween Oct 1–31,
+    // Christmas Dec 1–26) — an empty JSON array means "use the defaults".
+    { key: "site_theme", value: null },
+    { key: "theme_schedules", value: "[]" },
+    // Promo / announcement banner (Admin → Settings → 優惠公告）: off by
+    // default, no price anywhere — the banner only carries a label + message.
+    { key: "promo_enabled", value: "0" },
+    { key: "promo_label_zh", value: null },
+    { key: "promo_label_en", value: null },
+    { key: "promo_message_zh", value: null },
+    { key: "promo_message_en", value: null },
+    { key: "promo_theme", value: null },
   ];
   for (const s of settings) {
     if (PROTECTED_KEYS.has(s.key)) {

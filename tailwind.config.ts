@@ -1,4 +1,12 @@
 import type { Config } from "tailwindcss";
+
+// Colors resolve through CSS variables (see src/app/globals.css: :root and
+// [data-theme="..."]) so the admin theme switcher recolors the whole site
+// without touching any component. Variables hold "R G B" triplets so
+// Tailwind opacity modifiers (bg-paper/95, hover:border-accent/40) keep
+// working via rgb(var(--x) / <alpha-value>).
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
@@ -7,23 +15,27 @@ const config: Config = {
         // Cute illustration style (Wei's 2026-11-29 override of the earlier black theme):
         // warm cream background, warm brown-gray text, yellow-orange primary.
         // Yellow-orange only: no purple gradients, no heavy glassmorphism, no glow, no dark theme.
-        ink: "#3D2C1E", // warm dark brown primary text
-        muted: "#8A7A68", // warm gray-brown secondary text
-        accent: "#EA7A28", // deep orange (links / small text)
-        accentHover: "#D96A12",
-        honey: "#FF9F1C", // primary yellow-orange (buttons)
-        honeyHover: "#FFB020",
-        line: "#F3DFC0", // warm tan border
-        paper: "#FFF8EC", // warm cream page background
-        surface: "#FFF1D6", // slightly deeper cream section background
-        card: "#FFFDF8", // near-white warm card
-        sunny: { soft: "#FFF3C4", DEFAULT: "#FFC93C" }, // pastel yellow
-        butter: { soft: "#FFF0C2", DEFAULT: "#FFB020" }, // pastel amber
-        mint: { soft: "#E2F4E9", DEFAULT: "#8CC9A8" }, // tiny secondary only
-        tang: { soft: "#FFE4D6", DEFAULT: "#F97316" }, // soft orange tint
+        ink: v("ink"), // warm dark brown primary text
+        muted: v("muted"), // warm gray-brown secondary text
+        accent: v("accent"), // deep orange (links / small text)
+        accentHover: v("accent-hover"),
+        honey: v("honey"), // primary yellow-orange (buttons)
+        honeyHover: v("honey-hover"),
+        line: v("line"), // warm tan border
+        paper: v("paper"), // warm cream page background
+        surface: v("surface"), // slightly deeper cream section background
+        card: v("card"), // near-white warm card
+        sunny: { soft: v("sunny-soft"), DEFAULT: v("sunny") }, // pastel yellow
+        butter: { soft: v("butter-soft"), DEFAULT: v("butter") }, // pastel amber
+        mint: { soft: v("mint-soft"), DEFAULT: v("mint") }, // tiny secondary only
+        tang: { soft: v("tang-soft"), DEFAULT: v("tang") }, // soft orange tint
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "sans-serif"],
+        // Cute + professional: rounded display headings (Baloo 2 for Latin,
+        // Zen Maru Gothic for CJK), friendly rounded body (Nunito) — all
+        // with system fallbacks if Google Fonts is unreachable.
+        sans: ["Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Baloo 2", "Zen Maru Gothic", "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "sans-serif"],
       },
       maxWidth: { site: "72rem" },
       borderRadius: {

@@ -3,7 +3,8 @@ import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import Mascot from "@/components/Mascot";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
-export default function Footer({ locale, githubUrl, email }: { locale: Locale; githubUrl?: string | null; email?: string | null }) {
+import type { ThemeId } from "@/lib/theme";
+export default function Footer({ locale, githubUrl, email, season = "cute" }: { locale: Locale; githubUrl?: string | null; email?: string | null; season?: ThemeId }) {
   return (
     <footer className="border-t border-line bg-card">
       {/* Extra bottom padding on phones so the last footer line is never
@@ -11,7 +12,7 @@ export default function Footer({ locale, githubUrl, email }: { locale: Locale; g
       <div className="mx-auto max-w-site px-4 pb-28 pt-10 sm:px-6 sm:pb-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
-            <Mascot variant="happy" size={64} className="shrink-0" locale={locale} />
+            <Mascot variant="happy" season={season} size={64} className="shrink-0" locale={locale} />
             <div>
               <p className="font-bold">WEIYUEN<span className="text-accent">.DEV</span></p>
               <p className="mt-1 text-sm text-muted">{t(locale, "footerNote")} — {t(locale, "tagline")}</p>
