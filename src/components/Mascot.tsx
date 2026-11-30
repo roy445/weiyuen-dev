@@ -18,10 +18,20 @@
 // (peeking over a ledge — the pet widget's minimized state).
 // All variants are hand-drawn inline SVG — no image files, no dependencies.
 // `season` dresses 阿橘 up with the site theme as a fully integrated
-// model: "christmas" Santa hat grown out of the head, "halloween" witch
-// hat grown out of the head, "premium" collar + bow tie under the chin,
-// "cute" sprout as usual. Never an overlay layer (see the note above
-// SantaHatBack).
+// model, following the APPROVED three-view sheets (2026-11-30, all four
+// locked: base / Christmas / Halloween v5 / premium):
+//   "christmas" — Santa hat (dome + brim + pom-pom) + red scarf + red
+//     coat with gold buttons; the sprout PEEKS OUT from behind the hat
+//     at the upper-left, exactly as in the approved sheet.
+//   "halloween" — witch hat worn TILTED to one side (brim low on the
+//     left, cone flopping left) + black cape with a pointed collar; the
+//     sprout is COMPLETELY HIDDEN under the hat — never visible.
+//   "premium" — black vest + white shirt collar + black bow tie + gold
+//     buttons; sprout as usual.
+//   "cute" — sprout as usual.
+// The base model (round body, face, big sparkly eyes, smile, blush) is
+// IDENTICAL in every season — only the integrated costume changes. Never
+// an overlay layer (see the note above SantaHatBack).
 //
 // Animation: CSS keyframes in globals.css — gentle bobbing on every variant,
 // blinking eyes, waving arm (wave), typing laptop + blinking cursor (coding),
@@ -43,8 +53,10 @@ import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import type { ThemeId } from "@/lib/theme";
 
 export type MascotVariant = "wave" | "coding" | "sleeping" | "happy" | "thinking" | "pointing" | "celebrating" | "peeking";
-/** The site theme dresses 阿橘 up: christmas = Santa hat, halloween = witch
-    hat, premium = neat navy bow tie, cute = sprout as usual. */
+/** The site theme dresses 阿橘 up (approved three-view sheets, 2026-11-30):
+    christmas = Santa hat + red scarf + red coat (sprout peeking out),
+    halloween = tilted witch hat + black cape (sprout fully hidden),
+    premium = black vest + white collar + black bow tie, cute = sprout. */
 export type ThemeSeason = ThemeId;
 
 const BODY = "#FF9F1C";
@@ -122,7 +134,8 @@ function Sprout() {
 }
 
 // Seasonal dress-up — INTEGRATED models, not stickers (reworked 2026-11-30
-// after Wei's feedback that the old hats looked pasted on).
+// after Wei's feedback that the old hats looked pasted on; designs locked
+// to the approved three-view sheets, 2026-11-30).
 // Each seasonal look is drawn as part of the character:
 //   - The hat's body/cone is drawn BEHIND the head (before the body
 //     circle), so the head's own outline overlaps the hat's base and the
@@ -131,10 +144,16 @@ function Sprout() {
 //     110,118), so it hugs the skull's curve like a band wrapped around it.
 //   - A soft shadow crescent on the forehead grounds the hat, and the
 //     highlight follows the same top-left light as the body's.
-//   - The sprout never shows through a hat (it is hidden, not covered).
+//   - The sprout never shows through a hat (it is hidden, not covered) —
+//     EXCEPT Christmas, where it peeks out from behind the hat at the
+//     upper-left, exactly as in the approved sheet.
 //   - The witch hat gets a lighter rim light so its dark edge still reads
 //     on the dark Halloween background.
-// The sleeping variant keeps its nightcap in every season (no double hats).
+//   - Outfits (Christmas coat + scarf, Halloween cape, premium vest) are
+//     drawn as part of the body: the back drape behind the body circle,
+//     the front pieces after it, following the body's own curves.
+// The sleeping variant keeps its nightcap in every season (no double hats);
+// the outfit (coat/scarf/cape/vest) stays on while sleeping.
 function SantaHatBack() {
   return (
     <g strokeLinejoin="round">
@@ -164,56 +183,131 @@ function SantaBrim() {
   );
 }
 
-function WitchHatBack() {
+// Christmas: the sprout PEEKS OUT from behind the Santa hat at the
+// upper-left, exactly as in the approved sheet — drawn BEFORE the hat so
+// the dome covers the stem's base and only the leaves show.
+function ChristmasSprout() {
   return (
     <g strokeLinejoin="round">
-      {/* Tall cone with a bent tip drooping to the right — the tip hangs in
-          the air beside the head, clear of the brim, so the witch-hat
-          silhouette reads instead of a flat cap. */}
-      <path d="M46 82 Q 56 30 100 8 Q 124 -4 142 12 Q 168 22 182 44 Q 192 56 196 66 Q 198 76 188 76 Q 178 76 174 66 Q 170 54 156 52 Q 132 48 108 54 Q 80 62 46 82 Z" fill="#4A2C6B" stroke={INK} strokeWidth="3" />
-      {/* Rim light on the upper-left edge — keeps the dark hat readable
+      <path d="M62 42 Q 56 32 50 26" stroke="#5FA87C" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <path d="M50 26 Q 30 8 22 20 Q 36 34 50 26" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+      <path d="M52 24 Q 46 4 58 8 Q 60 20 52 24" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+    </g>
+  );
+}
+
+// Christmas coat: a red garment hugging the body's lower curve, with two
+// gold buttons down the front — drawn after the body circle.
+function ChristmasCoat() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M50 166 Q 110 154 170 166 Q 160 186 148 190 Q 110 198 72 190 Q 60 186 50 166 Z" fill="#D9382C" stroke={INK} strokeWidth="3" />
+      <circle cx="110" cy="178" r="2.5" fill="#FFC93C" stroke={INK} strokeWidth="1.5" />
+      <circle cx="110" cy="190" r="2.5" fill="#FFC93C" stroke={INK} strokeWidth="1.5" />
+    </g>
+  );
+}
+
+// Christmas scarf: a red band around the neck with a hanging end on the
+// front-right, over the coat.
+function ChristmasScarf() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M48 154 Q 110 144 172 154 L 168 168 Q 110 158 52 168 Z" fill="#E63946" stroke={INK} strokeWidth="2.5" />
+      <path d="M126 160 L 150 160 L 154 196 Q 140 200 128 196 Z" fill="#E63946" stroke={INK} strokeWidth="2.5" />
+      <path d="M132 168 L 134 190" stroke="#B02A20" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.6" />
+    </g>
+  );
+}
+
+function WitchHatBack() {
+  return (
+    // TILTED to one side (rotate -14° around the head's top): the brim
+    // sits low on the left and high on the right, and the tall cone —
+    // mirrored so the bent tip flops to the LEFT, as in the approved
+    // Halloween v5 sheet — hangs down on the left. The broad cone fully
+    // hides the sprout underneath it: no green peeking out, in any view.
+    <g strokeLinejoin="round" transform="rotate(-14 110 60)">
+      {/* Tall, NARROW cone with a bent tip drooping to the left — narrower
+          than the brim so it reads as a distinct cone standing on the
+          brim, not a continuation of it. Never a small hat perched on top. */}
+      <path d="M156 84 Q 153 32 123 6 Q 103 -4 86 10 Q 68 22 58 44 Q 51 56 48 66 Q 47 76 54 76 Q 61 76 64 66 Q 67 54 76 52 Q 93 48 111 54 Q 131 62 156 84 Z" fill="#4A2C6B" stroke={INK} strokeWidth="3" />
+      {/* Rim light on the upper-right edge — keeps the dark hat readable
           on the dark Halloween background. */}
-      <path d="M60 40 Q 72 16 100 10" stroke="#8A6BBF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.7" />
+      <path d="M146 38 Q 138 14 118 8" stroke="#8A6BBF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.7" />
       {/* Soft shading on the bent tip. */}
-      <path d="M132 14 Q 148 24 148 44 Q 140 34 132 32 Z" fill="#3A2155" opacity="0.6" />
+      <path d="M92 12 Q 79 22 78 44 Q 85 34 92 32 Z" fill="#3A2155" opacity="0.6" />
       {/* Orange band following the cone's curve (not a straight strip),
           tucked just above the brim. */}
-      <path d="M58 26 Q 106 12 156 26 L 152 38 Q 106 24 62 38 Z" fill="#F97316" stroke={INK} strokeWidth="2.5" />
-      <rect x="100" y="20" width="14" height="11" rx="3" fill="#FFC93C" stroke={INK} strokeWidth="2.5" />
+      <path d="M148 20 Q 114 8 82 20 L 83 30 Q 114 18 145 30 Z" fill="#F97316" stroke={INK} strokeWidth="2.5" />
+      <rect x="106" y="14" width="12" height="11" rx="3" fill="#FFC93C" stroke={INK} strokeWidth="2.5" />
     </g>
   );
 }
 
 function WitchBrim() {
   return (
-    <g strokeLinejoin="round">
-      {/* Wide brim, concentric with the head (outer r=88, inner r=74) —
-          slim enough not to read as a helmet. */}
-      <path d="M22.3 110.3 A88 88 0 0 1 197.7 110.3 L183.7 111.6 A74 74 0 0 0 36.3 111.6 Z" fill="#4A2C6B" stroke={INK} strokeWidth="3" />
+    // Same -14° tilt as the cone, so hat and brim stay one piece.
+    <g strokeLinejoin="round" transform="rotate(-14 110 60)">
+      {/* Slim brim, concentric with the head (outer r=80, inner r=68) —
+          a band sitting low enough that the tall cone shows well above
+          it. It clears the eyes and lashes. */}
+      <path d="M30.3 111 A80 80 0 0 1 189.7 111 L177.7 112.1 A68 68 0 0 0 42.3 112.1 Z" fill="#4A2C6B" stroke={INK} strokeWidth="3" />
       {/* Rim light along the brim's upper-left outer edge. */}
-      <path d="M22.3 110.3 A88 88 0 0 1 110 30" stroke="#8A6BBF" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.55" />
+      <path d="M30.3 111 A80 80 0 0 1 110 38" stroke="#8A6BBF" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.55" />
       {/* Shadow the brim casts on the forehead. */}
-      <path d="M45.2 94.4 A69 69 0 0 1 174.8 94.4 L168.3 96.8 A62 62 0 0 0 51.7 96.8 Z" fill={BODY_DARK} opacity="0.12" />
+      <path d="M48.9 95.8 A65 65 0 0 1 171.1 95.8 L164.5 98.1 A58 58 0 0 0 55.5 98.1 Z" fill={BODY_DARK} opacity="0.12" />
     </g>
   );
 }
 
-// Premium: a white shirt collar + bow tie, anchored under the chin — the
-// collar triangles tuck under the chin and the tie sits on them, with a
-// soft shadow grounding the tie, so nothing floats.
-function PremiumCollarTie() {
+// Halloween cape, approved v5 sheet: a black cape draped behind the body
+// (back piece, drawn before the body circle) with a pointed collar at the
+// neck (front piece, drawn after it). The cape stays on while sleeping.
+function HalloweenCapeBack() {
   return (
     <g strokeLinejoin="round">
-      {/* Soft shadow under the chin, grounding the collar + tie. */}
-      <ellipse cx="110" cy="156" rx="26" ry="8" fill={BODY_DARK} opacity="0.1" />
+      <path d="M48 130 Q 32 170 26 206 Q 110 214 194 206 Q 188 170 172 130 Q 140 146 110 146 Q 80 146 48 130 Z" fill="#232030" stroke={INK} strokeWidth="3" />
+      <path d="M58 150 Q 54 180 56 202" stroke="#3A3348" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.6" />
+      <path d="M162 150 Q 166 180 164 202" stroke="#3A3348" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.6" />
+    </g>
+  );
+}
+
+function HalloweenCapeCollar() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M50 156 Q 110 146 170 156 L 166 170 Q 110 160 54 170 Z" fill="#232030" stroke={INK} strokeWidth="2.5" />
+      {/* Pointed collar flaps standing up at the neck, as in the sheet. */}
+      <path d="M92 154 L 78 132 L 106 146 Z" fill="#232030" stroke={INK} strokeWidth="2.5" />
+      <path d="M128 154 L 142 132 L 114 146 Z" fill="#232030" stroke={INK} strokeWidth="2.5" />
+    </g>
+  );
+}
+
+// Premium: a black vest + white shirt collar + black bow tie + gold
+// buttons, exactly as in the approved sheet — the collar triangles tuck
+// under the chin and the tie sits on them, with the vest hugging the
+// body's lower curve, so nothing floats. Sprout stays as usual.
+function PremiumOutfit() {
+  return (
+    <g strokeLinejoin="round">
+      {/* Black vest, hugging the body's lower curve. */}
+      <path d="M54 158 Q 110 146 166 158 L 150 188 Q 110 197 70 188 Z" fill="#232733" stroke={INK} strokeWidth="3" />
+      {/* White shirt V showing through the vest's neckline. */}
+      <path d="M96 156 L 110 174 L 124 156 Z" fill="#FFF8EC" stroke={INK} strokeWidth="2.5" />
       {/* Collar triangles flanking the tie. */}
       <path d="M100 146 L72 158 L100 166 Z" fill="#FFF8EC" stroke={INK} strokeWidth="2.5" />
       <path d="M120 146 L148 158 L120 166 Z" fill="#FFF8EC" stroke={INK} strokeWidth="2.5" />
-      {/* Bow tie: left wing catches the top-left light, right wing shaded. */}
-      <path d="M110 156 L88 146 L88 166 Z" fill="#2C3E66" stroke={INK} strokeWidth="2.5" />
-      <path d="M110 156 L132 146 L132 166 Z" fill="#1F2A44" stroke={INK} strokeWidth="2.5" />
-      <circle cx="110" cy="156" r="5.5" fill="#1F2A44" stroke={INK} strokeWidth="2.5" />
+      {/* Bow tie, black: left wing catches the top-left light. */}
+      <path d="M110 156 L88 146 L88 166 Z" fill="#1F1F1F" stroke={INK} strokeWidth="2.5" />
+      <path d="M110 156 L132 146 L132 166 Z" fill="#141414" stroke={INK} strokeWidth="2.5" />
+      <circle cx="110" cy="156" r="5.5" fill="#1F1F1F" stroke={INK} strokeWidth="2.5" />
       <circle cx="108" cy="154" r="1.6" fill="#FFF8EC" opacity="0.8" />
+      {/* Three gold buttons down the front. */}
+      <circle cx="110" cy="177" r="2.5" fill="#FFC93C" stroke={INK} strokeWidth="1.5" />
+      <circle cx="110" cy="184" r="2.5" fill="#FFC93C" stroke={INK} strokeWidth="1.5" />
+      <circle cx="110" cy="190" r="2.5" fill="#FFC93C" stroke={INK} strokeWidth="1.5" />
     </g>
   );
 }
@@ -292,9 +386,12 @@ export default function Mascot({
       ) : (
         <path d="M62 128 Q 40 140 38 158" stroke={BODY_DARK} strokeWidth="10" strokeLinecap="round" fill="none" />
       )}
-      {/* Seasonal headwear, integrated: the hat's body is drawn behind the
-          head so it grows out of the skull; the brim (below) hugs the
-          head's curve. Sleeping keeps its nightcap instead (no double hats). */}
+      {/* Seasonal headwear + back pieces, integrated: the hat's body is
+          drawn behind the head so it grows out of the skull; the brim
+          (below) hugs the head's curve. Sleeping keeps its nightcap
+          instead (no double hats); the outfit back pieces stay on. */}
+      {season === "halloween" ? <HalloweenCapeBack /> : null}
+      {!sleeping && season === "christmas" ? <ChristmasSprout /> : null}
       {!sleeping && season === "christmas" ? <SantaHatBack /> : null}
       {!sleeping && season === "halloween" ? <WitchHatBack /> : null}
       {/* Body: a round little orange */}
@@ -303,12 +400,16 @@ export default function Mascot({
       {/* Belly patch */}
       <ellipse cx="110" cy="168" rx="34" ry="18" fill="#FFD08A" opacity="0.55" />
       {/* Brim bands (after the body circle so they sit on the head, hugging
-          its curve) and the premium collar + tie under the chin. The sprout
-          shows only when no hat covers it. */}
+          its curve) and the seasonal outfits. The base sprout shows only
+          when no hat covers it — Christmas has its own peeking sprout
+          (back slot), Halloween hides it completely. */}
       {!sleeping && season === "christmas" ? <SantaBrim /> : null}
       {!sleeping && season === "halloween" ? <WitchBrim /> : null}
-      {season === "christmas" || season === "halloween" ? null : <Sprout />}
-      {season === "premium" ? <PremiumCollarTie /> : null}
+      {season === "halloween" ? <HalloweenCapeCollar /> : null}
+      {season === "christmas" ? <ChristmasCoat /> : null}
+      {season === "christmas" ? <ChristmasScarf /> : null}
+      {season === "halloween" || season === "christmas" ? null : <Sprout />}
+      {season === "premium" ? <PremiumOutfit /> : null}
       <Blush />
       {/* While jumping, 阿橘 flashes happy eyes for a moment. */}
       <Face sleeping={sleeping} happy={happy || boing} />
