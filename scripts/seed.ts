@@ -29,7 +29,7 @@ const PUBLIC_CONTACT_EMAIL = "r03259468@gmail.com";
 // to "online" during maintenance).
 const PROTECTED_KEYS = new Set([
   "contact_email", "site_status", "status_message_zh", "status_message_en",
-  "title", "bio", "philosophy",
+  "title", "bio", "philosophy", "vision",
   // Theme + promo (Admin → Settings can change them; re-seed never overwrites).
   "site_theme", "theme_schedules",
   "promo_enabled", "promo_label_zh", "promo_label_en",
@@ -89,8 +89,9 @@ async function main() {
     { key: "hero_text", value: null, valueZh: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。", valueEn: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects." },
     // Wei's positioning (2026-11-29): Full-Stack & AI Developer.
     { key: "title", value: "Full-Stack & AI Developer", valueZh: "全端網站開發・人工智慧整合", valueEn: "Full-Stack & AI Developer" },
-    { key: "bio", value: null, valueZh: "專注於全端網站開發、AI 系統整合與數位產品設計，具備從產品構想、介面設計、前後端架構、資料庫規劃到雲端部署的專案開發經驗。", valueEn: "Focused on full-stack web development, AI system integration, and digital product design — with hands-on experience from product idea, interface design, frontend/backend architecture, and database planning through to cloud deployment." },
-    { key: "philosophy", value: null, valueZh: "三個主要方向：\n1. Full-Stack Development：從前端介面到後端、資料庫及部署。\n2. AI Engineering & Integration：多模型 API 串接、本地 AI、AI 功能整合。\n3. Product Development：獨立規劃產品、設計 UI/UX、建立完整網站服務。", valueEn: "Three main directions:\n1. Full-Stack Development: from frontend interface to backend, database, and deployment.\n2. AI Engineering & Integration: multi-model API integration, local AI, and AI feature integration.\n3. Product Development: independently planning products, designing UI/UX, and building complete web services." },
+    { key: "bio", value: null, valueZh: "Hi, I'm Wei.\n\n一位熱愛 AI、程式設計與科技創作的開發者。我喜歡把腦中的想法化為實際的產品，從網站、工具到 AI 應用，持續探索技術能做到的更多可能。\n\n對我而言，開發不只是寫程式，更是一種創造的方式。我享受從零開始打造專案、解決問題、改善體驗，以及讓自己的想法真正被實現的過程。\n\n這個網站，記錄著我的創作、探索與成長。", valueEn: "Hi, I'm Wei.\n\nI'm a developer who loves AI, programming, and creating with technology. I enjoy turning the ideas in my head into real products — from websites and tools to AI applications — and I keep exploring what technology can do.\n\nFor me, development is more than writing code; it's a way to create. I enjoy building projects from scratch, solving problems, improving the experience, and watching my ideas truly come to life.\n\nThis website is a record of my creations, explorations, and growth." },
+    { key: "philosophy", value: null, valueZh: "我相信，創意不應該停留在想像。\n\n每個專案都源自一個想法，而我希望透過科技與程式，將這些想法轉化為真正有價值的產品。我重視功能、體驗、設計與細節，也不斷嘗試新的技術，突破既有的限制。\n\n我不追求只是完成作品，而是希望每一次開發，都能讓產品更好，也讓自己更進步。", valueEn: "I believe creativity should never stay in the imagination.\n\nEvery project starts with an idea, and I want to use technology and programming to turn those ideas into products of real value. I care about function, experience, design, and detail, and I keep trying new technologies to push past existing limits.\n\nI don't aim to merely finish a work — I hope every build makes the product better, and makes me better too." },
+    { key: "vision", value: null, valueZh: "我希望透過科技，創造更多可能。\n\n持續探索 AI、軟體開發與創新應用，打造真正能被使用、能解決問題，甚至能改變一些事情的產品。\n\n從一個想法開始，透過不斷學習與創作，走向更大的世界。", valueEn: "I hope to create more possibilities through technology.\n\nI'll keep exploring AI, software development, and innovative applications, building products that are truly used, that solve real problems, and that might even change something.\n\nStarting from one idea, learning and creating all the way, toward a bigger world." },
     { key: "seo_title", value: "WEIYUEN.DEV — Student Independent Developer" },
     { key: "seo_description", value: "Building Ideas Into Real Products. Student independent developer portfolio." },
     // Manual site status (Admin → Settings can change it; default online).
@@ -123,6 +124,35 @@ async function main() {
     }
     await db.insert(siteSettings).values({ key: s.key, value: s.value, valueZh: s.valueZh ?? null, valueEn: s.valueEn ?? null })
       .onConflictDoUpdate({ target: siteSettings.key, set: { value: s.value, updatedAt: sql`now()` } });
+  }
+  // About copy revision (2026-11-30, Wei's final copy): the old bio /
+  // philosophy seed defaults are replaced by the new copy ONLY where the
+  // stored value still equals the old default. Admin-edited values are
+  // never touched. `vision` is a new key, inserted only-if-absent above.
+  const ABOUT_COPY_REVISIONS: { key: "bio" | "philosophy"; oldZh: string; oldEn: string }[] = [
+    {
+      key: "bio",
+      oldZh: "專注於全端網站開發、AI 系統整合與數位產品設計，具備從產品構想、介面設計、前後端架構、資料庫規劃到雲端部署的專案開發經驗。",
+      oldEn: "Focused on full-stack web development, AI system integration, and digital product design — with hands-on experience from product idea, interface design, frontend/backend architecture, and database planning through to cloud deployment.",
+    },
+    {
+      key: "philosophy",
+      oldZh: "三個主要方向：\n1. Full-Stack Development：從前端介面到後端、資料庫及部署。\n2. AI Engineering & Integration：多模型 API 串接、本地 AI、AI 功能整合。\n3. Product Development：獨立規劃產品、設計 UI/UX、建立完整網站服務。",
+      oldEn: "Three main directions:\n1. Full-Stack Development: from frontend interface to backend, database, and deployment.\n2. AI Engineering & Integration: multi-model API integration, local AI, and AI feature integration.\n3. Product Development: independently planning products, designing UI/UX, and building complete web services.",
+    },
+  ];
+  const aboutNew = new Map(settings.filter((s) => s.key === "bio" || s.key === "philosophy").map((s) => [s.key, s]));
+  for (const r of ABOUT_COPY_REVISIONS) {
+    const [row] = await db.select().from(siteSettings).where(eq(siteSettings.key, r.key)).limit(1);
+    if (!row) continue;
+    const next = aboutNew.get(r.key);
+    if (!next) continue;
+    if (row.valueZh === r.oldZh && next.valueZh) {
+      await db.update(siteSettings).set({ valueZh: next.valueZh, updatedAt: sql`now()` }).where(eq(siteSettings.key, r.key));
+    }
+    if (row.valueEn === r.oldEn && next.valueEn) {
+      await db.update(siteSettings).set({ valueEn: next.valueEn, updatedAt: sql`now()` }).where(eq(siteSettings.key, r.key));
+    }
   }
   // Draft projects — Wei has NOT confirmed publish status for any of these.
   // The five original directions stay minimal (title + summary only).

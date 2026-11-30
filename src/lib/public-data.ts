@@ -181,7 +181,7 @@ export async function getPromo(): Promise<PromoInfo> {
 }
 
 export async function getAbout(locale: Locale) {
-  const keys = ["display_name", "title", "bio", "philosophy", "hero_text", "availability"];
+  const keys = ["display_name", "title", "bio", "philosophy", "vision", "hero_text", "availability"];
   const out: Record<string, string> = {};
   for (const k of keys) {
     try {

@@ -17,7 +17,7 @@ async function getMap(keys: string[]) {
 export default async function AdminAbout() {
   const locale = getAdminLocale();
   const t = (key: string) => adminT(locale, key);
-  const s = await getMap(["display_name", "title", "bio", "philosophy", "hero_text", "availability"]);
+  const s = await getMap(["display_name", "title", "bio", "philosophy", "vision", "hero_text", "availability"]);
   return (
     <div>
       <h1 className="text-2xl font-bold">About Me</h1>
@@ -28,6 +28,7 @@ export default async function AdminAbout() {
         <BilingualSettingsField settingKey="hero_text" zhLabel={t("about.heroTextZh")} enLabel={t("about.heroTextEn")} initialZh={s.hero_text.valueZh || s.hero_text.value} initialEn={s.hero_text.valueEn} multiline locale={locale} />
         <BilingualSettingsField settingKey="bio" zhLabel={t("about.bioZh")} enLabel={t("about.bioEn")} initialZh={s.bio.valueZh || s.bio.value} initialEn={s.bio.valueEn} multiline locale={locale} />
         <BilingualSettingsField settingKey="philosophy" zhLabel={t("about.philosophyZh")} enLabel={t("about.philosophyEn")} initialZh={s.philosophy.valueZh || s.philosophy.value} initialEn={s.philosophy.valueEn} multiline locale={locale} />
+        <BilingualSettingsField settingKey="vision" zhLabel={t("about.visionZh")} enLabel={t("about.visionEn")} initialZh={s.vision.valueZh || s.vision.value} initialEn={s.vision.valueEn} multiline locale={locale} />
         <BilingualSettingsField settingKey="availability" zhLabel={t("about.availabilityZh")} enLabel={t("about.availabilityEn")} initialZh={s.availability.valueZh || s.availability.value} initialEn={s.availability.valueEn} locale={locale} />
       </div>
     </div>
