@@ -17,7 +17,7 @@
 
 import { escapeHtml } from "./validation";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "./mascot";
-import type { Locale } from "./i18n";
+import { t, ORDER_TERM_KEYS, type Locale } from "./i18n";
 
 export type EmailResult = { ok: boolean; reason?: string };
 
@@ -88,6 +88,21 @@ export function orderUrlFor(siteUrl: string, locale: string, token: string): str
   return `${base}/${locale}/order/${token}`;
 }
 
+// --- Order terms (the 5 final conditions) for emails ---
+// Full terms, in the invite email footer — short enough to stay readable.
+// Shared wording with the order page via ORDER_TERM_KEYS (single source).
+export function orderTermsHtml(locale: Locale): string {
+  const items = ORDER_TERM_KEYS.map(
+    (k) => `<li style="margin:0 0 6px;line-height:1.7;font-size:14px;">${escapeHtml(t(locale, k))}</li>`,
+  ).join("");
+  return `<h2 style="margin:20px 0 8px;font-size:16px;">${escapeHtml(t(locale, "orderTermsTitle"))}</h2><ol style="margin:0;padding-left:20px;">${items}</ol>`;
+}
+
+export function orderTermsText(locale: Locale): string {
+  const lines = ORDER_TERM_KEYS.map((k, i) => `${i + 1}. ${t(locale, k)}`);
+  return `\n${t(locale, "orderTermsTitle")}:\n${lines.join("\n")}`;
+}
+
 // --- 1. Invitation (Wei → client) ---
 export async function sendInviteEmail(opts: {
   to: string; clientName: string; locale: Locale; orderUrl: string; expiresAt: Date; from?: string | null;
@@ -105,11 +120,12 @@ export async function sendInviteEmail(opts: {
       : "Thank you for reaching out! Please use the link below to fill in the details for this project (project type, description, requirements, reference links, and your desired completion date). After you review and submit, I will reply with a start date and an estimated completion date.") +
     button(locale, orderUrl, zh ? "填寫訂單需求" : "Fill in your order") +
     para(zh ? `這個連結會在 ${dateStr} 到期，到期後請再聯絡我索取新的連結。` : `This link expires on ${dateStr}. After that, please contact me for a new one.`) +
+    orderTermsHtml(locale) +
     para(zh ? "如果你沒有向我提出合作需求，請忽略這封信。" : "If you did not ask to work with me, please ignore this email.");
   return sendOrderEmail({
     to, subject, from: opts.from,
     html: shell(locale, zh ? "合作訂單邀請" : "Order Invitation", body),
-    text: `${subject}\n\n${zh ? `你好，${clientName}：` : `Hi ${clientName},`}\n${zh ? "請點下面的連結填寫這次合作的專案需求：" : "Please use the link below to fill in the details for this project:"}\n${orderUrl}\n${zh ? `連結到期日：${dateStr}` : `Link expires: ${dateStr}`}`,
+    text: `${subject}\n\n${zh ? `你好，${clientName}：` : `Hi ${clientName},`}\n${zh ? "請點下面的連結填寫這次合作的專案需求：" : "Please use the link below to fill in the details for this project:"}\n${orderUrl}\n${zh ? `連結到期日：${dateStr}` : `Link expires: ${dateStr}`}${orderTermsText(locale)}`,
   });
 }
 

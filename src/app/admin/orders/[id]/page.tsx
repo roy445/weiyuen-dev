@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { orders, orderMessages } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { getAdminLocale, adminT } from "@/lib/admin-i18n";
+import { isLocale, t as publicT, ORDER_TERM_KEYS, type Locale } from "@/lib/i18n";
 import { OrderDatesForm, OrderEmailForm, OrderRegenerateButton, type OrderRow } from "@/components/admin/OrderForms";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,10 @@ export default async function AdminOrderDetail({ params }: { params: { id: strin
     if (order) messages = await db.select().from(orderMessages).where(eq(orderMessages.orderId, order.id)).orderBy(desc(orderMessages.createdAt)).limit(100);
   } catch { /* not found below */ }
   if (!order) notFound();
+
+  // The terms that apply to this order are shown in the order's own
+  // language — the language the client saw and agreed to.
+  const orderLocale: Locale = isLocale(order.locale) ? (order.locale as Locale) : "zh-TW";
 
   // Serialize dates for the client components (plain strings, no Date objects).
   const row: OrderRow = {
@@ -79,6 +84,15 @@ export default async function AdminOrderDetail({ params }: { params: { id: strin
         <OrderDatesForm locale={locale} order={row} />
         {order.status === "invited" ? <OrderRegenerateButton locale={locale} orderId={order.id} /> : null}
         <OrderEmailForm locale={locale} orderId={order.id} />
+
+        <section className="card">
+          <h2 className="font-semibold">{t("orders.terms")}</h2>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
+            {ORDER_TERM_KEYS.map((k) => (
+              <li key={k}>{publicT(orderLocale, k)}</li>
+            ))}
+          </ol>
+        </section>
 
         <section className="card">
           <h2 className="font-semibold">{t("orders.activity")}</h2>

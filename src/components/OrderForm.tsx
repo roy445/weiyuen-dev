@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import Mascot from "@/components/Mascot";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
+import OrderTerms from "@/components/OrderTerms";
 
 type FormState = {
   clientName: string; clientEmail: string; projectType: "website" | "ai" | "other";
@@ -83,25 +84,28 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
       [t(locale, "orderDesiredDate"), form.desiredDate || "—"],
     ];
     return (
-      <div className="card mt-6">
-        <h2 className="text-lg font-bold">{t(locale, "orderReviewTitle")}</h2>
-        <p className="mt-1 text-sm text-muted">{t(locale, "orderReviewHint")}</p>
-        <dl className="mt-4 space-y-3">
-          {rows.map(([k, v]) => (
-            <div key={k} className="border-b border-line pb-3 last:border-0 last:pb-0">
-              <dt className="text-xs font-semibold text-muted">{k}</dt>
-              <dd className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        {status === "error" && <p className="mt-4 text-sm text-[#C2410C]" role="alert">{error}</p>}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button type="button" className="btn-secondary" onClick={() => setStep("form")}>{t(locale, "orderBackToEdit")}</button>
-          <button type="button" disabled={status === "sending"} className="btn-primary disabled:opacity-60" onClick={submit}>
-            {status === "sending" ? t(locale, "orderSubmitting") : t(locale, "orderConfirmSubmit")}
-          </button>
+      <>
+        <div className="card mt-6">
+          <h2 className="text-lg font-bold">{t(locale, "orderReviewTitle")}</h2>
+          <p className="mt-1 text-sm text-muted">{t(locale, "orderReviewHint")}</p>
+          <dl className="mt-4 space-y-3">
+            {rows.map(([k, v]) => (
+              <div key={k} className="border-b border-line pb-3 last:border-0 last:pb-0">
+                <dt className="text-xs font-semibold text-muted">{k}</dt>
+                <dd className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {status === "error" && <p className="mt-4 text-sm text-[#C2410C]" role="alert">{error}</p>}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button type="button" className="btn-secondary" onClick={() => setStep("form")}>{t(locale, "orderBackToEdit")}</button>
+            <button type="button" disabled={status === "sending"} className="btn-primary disabled:opacity-60" onClick={submit}>
+              {status === "sending" ? t(locale, "orderSubmitting") : t(locale, "orderConfirmSubmit")}
+            </button>
+          </div>
         </div>
-      </div>
+        <OrderTerms locale={locale} />
+      </>
     );
   }
 

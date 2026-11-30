@@ -7,6 +7,7 @@ import { isOrderExpired } from "@/lib/orders";
 import { MASCOT_NAME_EN } from "@/lib/mascot";
 import Mascot from "@/components/Mascot";
 import OrderForm from "@/components/OrderForm";
+import OrderTerms from "@/components/OrderTerms";
 
 export const dynamic = "force-dynamic";
 
@@ -29,18 +30,6 @@ const TYPE_KEY: Record<string, string> = {
   ai: "orderTypeAi",
   other: "orderTypeOther",
 };
-
-function Terms({ locale }: { locale: Locale }) {
-  return (
-    <section className="card mt-6" aria-label={t(locale, "orderTermsTitle")}>
-      <h2 className="font-bold">{t(locale, "orderTermsTitle")}</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
-        <li>{t(locale, "orderTermsPay")}</li>
-        <li>{t(locale, "orderTermsRevise")}</li>
-      </ul>
-    </section>
-  );
-}
 
 function Notice({ locale, title, text }: { locale: Locale; title: string; text: string }) {
   return (
@@ -91,7 +80,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
           </div>
         </div>
         <OrderForm locale={locale} token={token} />
-        <Terms locale={locale} />
+        <OrderTerms locale={locale} />
       </div>
     );
   }
@@ -136,7 +125,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
           ))}
         </dl>
       </div>
-      <Terms locale={locale} />
+      <OrderTerms locale={locale} />
       <p className="mt-6 text-center text-xs text-muted">{MASCOT_NAME_EN} · WEIYUEN.DEV</p>
     </div>
   );

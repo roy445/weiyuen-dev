@@ -33,6 +33,11 @@ export const dict: Record<Locale, Dict> = {
     orderLocked: "這筆訂單已送出並鎖定", orderLockedText: "內容為唯讀，無法再修改。如需調整，請直接聯絡我。",
     orderStatus: "訂單狀態", orderStartDate: "開始日期", orderEstimatedDate: "預計完成日期", orderNotSet: "尚未填寫",
     orderTermsTitle: "合作方式", orderTermsPay: "付款於作品完成並交付後才收取。", orderTermsRevise: "若不滿意可以修改，但修改有條件限制（修改範圍與次數等細節會在確認合作時說明）。",
+    orderTerms1: "付款於作品完成並交付後才收取；表單與信件不出現任何金額。",
+    orderTerms2: "免費修改限 2 回合，且限於訂單上已約定的範圍內。",
+    orderTerms3: "修改需求須於交付後 7 天內提出，逾期視為驗收完成。",
+    orderTerms4: "超出原定範圍的新需求，視為新訂單另行約定。",
+    orderTerms5: "因客戶提供資料錯誤或缺漏造成的重做，不計入免費修改。",
     orderStatusInvited: "等待填寫", orderStatusSubmitted: "已送出", orderStatusInProgress: "進行中", orderStatusDelivered: "已交付", orderStatusCompleted: "已完成",
     levelUsing: "實際使用中", levelLearning: "持續學習", levelUsed: "曾於專案使用", levelPlanned: "規劃與研究",
     footerNote: "Student Independent Developer",
@@ -79,6 +84,11 @@ export const dict: Record<Locale, Dict> = {
     orderLocked: "This order has been submitted and locked", orderLockedText: "The contents are read-only and cannot be changed. To adjust anything, please contact me directly.",
     orderStatus: "Order status", orderStartDate: "Start date", orderEstimatedDate: "Estimated completion date", orderNotSet: "Not set yet",
     orderTermsTitle: "How this works", orderTermsPay: "Payment is collected only after the work is delivered.", orderTermsRevise: "If you are not satisfied, revisions are possible, but with conditions (the scope and number of revisions will be agreed when we confirm the work).",
+    orderTerms1: "Payment is collected only after the work is completed and delivered; no amounts appear in forms or emails.",
+    orderTerms2: "Free revisions are limited to 2 rounds, within the scope agreed in the order.",
+    orderTerms3: "Revision requests must be made within 7 days after delivery; after that the work is considered accepted.",
+    orderTerms4: "New requests beyond the agreed scope are treated as a new order.",
+    orderTerms5: "Rework caused by wrong or missing information from the client does not count as free revision.",
     orderStatusInvited: "Waiting for details", orderStatusSubmitted: "Submitted", orderStatusInProgress: "In progress", orderStatusDelivered: "Delivered", orderStatusCompleted: "Completed",
     levelUsing: "Actively using", levelLearning: "Learning", levelUsed: "Used in projects", levelPlanned: "Planned & researched",
     footerNote: "Student Independent Developer",
@@ -98,6 +108,16 @@ export const dict: Record<Locale, Dict> = {
   },
 };
 export const t = (locale: Locale, key: string) => dict[locale][key] ?? dict["en"][key] ?? key;
+
+// The 5 final order conditions Wei approved on 2026-11-30 — single source
+// of truth for the keys, shared by OrderTerms and the invite email.
+export const ORDER_TERM_KEYS = [
+  "orderTerms1",
+  "orderTerms2",
+  "orderTerms3",
+  "orderTerms4",
+  "orderTerms5",
+] as const;
 export const LEVEL_LABEL: Record<Locale, Record<string, string>> = {
   "zh-TW": { using: "實際使用中", learning: "持續學習", used_in_project: "曾於專案使用", planned: "規劃與研究" },
   en: { using: "Actively using", learning: "Learning", used_in_project: "Used in projects", planned: "Planned & researched" },
