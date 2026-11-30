@@ -1,0 +1,78 @@
+# TESTING.md — 驗收測試對照表
+
+本 VM 沒有 PostgreSQL 伺服器（也沒有 Docker），因此**無法執行任何需要 live DB 的測試**。以下狀態定義：
+
+- **BUILD-VERIFIED**：在 VM 上實際執行通過（`npm install` / `npm run build` / `tsc --noEmit` / `drizzle-kit generate`）。
+- **CODE-REVIEWED**：程式碼邏輯已檢查，但未以 live DB 執行。
+- **DYNAMIC-VERIFIED**：在 VM 上以 `npm run start`（無 DB）實際以 `curl` 探測通過（未登入、跨來源、表單驗證等不需 DB 的項目）。
+- **NEEDS-LIVE-DB**：必須在有 `DATABASE_URL` 的環境（本機 Postgres 或 Supabase）執行後才能勾選。
+- **NEEDS-S3**：必須在已設定真實 S3 相容儲存（R2 / S3）的環境執行後才能勾選。
+- **NEEDS-LIVE-PROD**：必須在正式部署（Render + Supabase）後重跑（見 SECURITY.md）。
+- **NEEDS-GITHUB-TOKEN**：必須在已設定 `GITHUB_TOKEN` 的環境執行後才能勾選。
+
+## 26 項驗收測試
+
+| # | 測試 | 如何執行（DATABASE_URL 設定後） | 狀態 |
+|---|---|---|---|
+| 1 | 公開訪客可直接瀏覽首頁，不需登入 | 開 `http://localhost:3000/zh-TW` 與 `/en`，確認 Hero、作品、技能、服務皆顯示 | NEEDS-LIVE-DB |
+| 2 | 沒有一般會員註冊功能 | 全站搜尋「註冊」入口；`/api/auth/init` 在已有管理員後回 403 | CODE-REVIEWED |
+| 3 | 管理員可正常登入 | 先跑 init，再到 `/admin/login` 登入，導向 `/admin` | NEEDS-LIVE-DB |
+| 4 | 管理員可新增作品 | Admin → Projects → 新增，填 slug/標題，儲存後列表出現 | NEEDS-LIVE-DB |
+| 5 | 新作品發布後出現在前台 | 將作品設 Published，開 `/zh-TW/projects` 確認出現 | NEEDS-LIVE-DB |
+| 6 | 編輯作品後前台更新 | 改標題/簡介，重新整理前台確認更新（頁面為 force-dynamic，無快取殘留） | NEEDS-LIVE-DB |
+| 7 | 取消發布後不再公開 | 改回 Draft，確認前台與 `/sitemap.xml` 皆消失 | NEEDS-LIVE-DB |
+| 8 | 專案刪除及封存正常 | 刪除（軟刪除，`deleted_at` 設值）後前台消失；Archived 亦不公開 | NEEDS-LIVE-DB |
+| 9 | 聯絡表單真的寫入資料庫 | 前台送出表單，查 `contact_messages` 有一筆，`public_id` 唯一 | NEEDS-LIVE-DB |
+| 10 | 後台可讀取合作訊息 | Admin → Messages 看到該筆，可改狀態（未讀/洽談中/完成/封存/垃圾） | NEEDS-LIVE-DB |
+| 11 | 圖片可正常上傳及顯示 | Admin → Media 上傳 JPG/PNG，確認回傳 URL 可開；上傳 .exe 被拒 | NEEDS-LIVE-DB |
+| 12 | 中英文切換正常 | 導覽列切換 zh-TW/en，URL 為 `/zh-TW/...` / `/en/...`，內容對應 | NEEDS-LIVE-DB |
+| 13 | 手機版正常 | 以 390px 寬開啟，確認無橫向捲動、導覽列可收合、卡片不溢出；另確認：輸入框為 16px（iOS 不自動放大）、按鈕手機上 44px 高、漢堡按鈕與手機選單列 44px、頁尾連結 44px、聯絡表單同意勾選框 20px；`html, body` 有 `overflow-x: clip` 安全網 | CODE-REVIEWED（Tailwind mobile-first classes + 上述修正；未以實機測試） |
+| 26 | 手機版阿橘寵物不擋內容（右下角） | (a) 以 360px 寬開 `/zh-TW`：阿橘寵物在右下角、較小（64px），對話泡泡不超出視窗寬、不被裁切；(b) 滑到頁尾，確認寵物自動縮成小顆探頭阿橘，頁尾連結與版權行可點、未被遮住；點探頭阿橘可暫時打開，滑離頁尾後恢復；(c) 點收起按鈕，確認縮小且重整後仍維持收起；(d) 有瀏海/ home indicator 的手機確認寵物未被系統列遮住（safe-area insets）；(e) 送出聯絡表單時，確認送出按鈕在畫面底部時可點到（可收起寵物） | CODE-REVIEWED（IntersectionObserver 自動收起 + safe-area + 頁尾手機版 pb-28 已寫入程式碼並經 build 驗證；未以實機測試） |
+| 14 | 未授權者無法存取管理 API | 未登入時 `curl /api/admin/projects`、`POST /api/admin/projects` 應回 401 | DYNAMIC-VERIFIED（2026-11-29：未登入 GET 7/7 為 401；POST/PATCH/DELETE 皆 401；跨來源 Origin POST 皆 403，見 SECURITY.md P-06） |
+| 15 | 登入失敗限制有效 | 同一 IP 連續 5 次錯誤密碼，第 6 次回 429，15 分鐘後解除 | NEEDS-LIVE-DB |
+| 16 | 資料庫重連後資料仍在 | 重啟 `next dev` / 重新部署後，作品與訊息仍在（Postgres 持久化） | NEEDS-LIVE-DB |
+| 17 | 部署後所有功能正常 | 依 DEPLOY.md 上 Render + Supabase 後重跑 1–15 | NEEDS-LIVE-DB |
+| 18 | 管理員可編輯既有作品（編輯頁 + PATCH API） | 登入後到 Admin → Projects 點「編輯」，進 `/admin/projects/<id>/edit`，確認表單已帶入現有標題/簡介/狀態；改中文標題與簡介、改 slug，儲存後回到列表看到新值；開 `/zh-TW/projects/<新 slug>` 確認前台已更新；另測：把一個 Draft 作品只改標題不改狀態，儲存後確認它仍是 Draft、前台仍看不到 | NEEDS-LIVE-DB |
+| 19 | S3 上傳真的寫入儲存（非 stub） | Render 設 `STORAGE_DRIVER=s3` 及 `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_PUBLIC_BASE_URL`（R2 時 `S3_REGION=auto`），Admin → Media 上傳 JPG，確認回傳 URL 可直接開啟且檔案確實出現在 bucket；再按刪除，確認 bucket 內檔案消失；另測：`STORAGE_DRIVER=s3` 但缺任一 S3 變數時上傳應明確報錯（500，提示缺少設定），且檔案不會靜默遺失 | NEEDS-S3（需真實 S3 相容儲存；本機可用 `STORAGE_DRIVER=local` 測上傳流程，但不等於 S3 測試） |
+| 20 | 手動網站狀態切換（online / warming / maintenance / offline） | 登入後到 Admin → Settings → 網站狀態：(a) 切 `warming` 並填中文自訂訊息，開 `/zh-TW` 確認頂部出現暖機橫幅與自訂訊息，其他頁面正常；切英文確認顯示英文訊息（未填時顯示預設文字）；(b) 切 `maintenance`，開 `/zh-TW`、`/en/projects`、`/zh-TW/contact` 確認皆為維護公告頁（含自訂訊息與聯絡信箱），同時 `/admin`、`/admin/login` 仍可正常進入，登出再登入正常；(c) 切 `offline`，確認公開頁為暫時離線公告頁，後台仍可進入；(d) 切回 `online`，確認公開網站恢復；(e) 另測：非法值（如 `banana`）直接呼叫 `POST /api/admin/settings` 應回 400；(f) 重跑 `npm run seed` 後確認狀態未被重設回 online | NEEDS-LIVE-DB（狀態讀寫皆經 `site_settings`；無 DB 時前台預設 online、後台控制項載入後顯示預設值——已於無 DB 煙霧測試確認頁面不崩潰） |
+| 21 | 每個作品的 Demo 連結狀態（online / cooling / waking / offline） | (a) 先跑 `npm run db:migrate`，確認 migration `drizzle/0001_condemned_punisher.sql` 已套用（`projects` 表有 `demo_status`、`demo_status_message_zh`、`demo_status_message_en` 欄位，既有作品預設 `online`）；(b) 挑一個有 Demo 網址的已發布作品，到 Admin → Projects → 編輯 → 作品連結狀態，切 `cooling` 並填中文自訂訊息，儲存後開 `/zh-TW/projects` 確認該作品卡片出現「冷卻中」徽章與訊息，開詳細頁確認 Demo 連結仍可點、旁邊有徽章與提示；切英文確認顯示英文訊息（未填時顯示預設文字）；(c) 切 `waking`，確認顯示「喚醒中」徽章與提示；(d) 切 `offline`，確認卡片與詳細頁的 Demo 按鈕變灰不能點，顯示訊息與聯絡連結，GitHub 連結（若有）仍正常；(e) 切回 `online`，確認徽章與提示消失、Demo 按鈕恢復正常；(f) 另測：把 Demo 網址留空的作品切 `cooling`，確認前台不顯示任何連結狀態徽章；(g) 另測：非法值（如 `banana`）直接呼叫 `PATCH /api/admin/projects` 應回 400；(h) 另測：把一個 Draft 作品只改連結狀態不改發布狀態，儲存後確認它仍是 Draft、前台仍看不到；(i) 另測：確認整站狀態（Settings → 網站狀態）未被改動，兩種機制獨立運作 | NEEDS-LIVE-DB（連結狀態讀寫皆經 `projects` 表；migration 已由 `drizzle-kit generate` 產生並經 build 驗證，但套用與前台顯示需 live DB） |
+| 22 | AI Import 從 GitHub 產生作品草稿（不自動發布） | (a) 先跑 `npm run db:migrate`（確認 migration `drizzle/0002_lucky_pepper_potts.sql` 已套用；該檔已改為交易安全寫法，不需手動 psql）；(b) 未登入時 `POST /api/admin/ai-import` 應回 401，`GET /admin/ai-import` 導向 `/admin/login`；(c) 不設 `GITHUB_TOKEN` 時匯入公開 repo（例如 `roy445/StudyNova`）應成功回提案、技術標籤來自 package.json、README 摘要為前 2000 字；(d) 匯入不存在的 repo 應回 404「不存在或無權限」；(e) 設好 `GITHUB_TOKEN`（fine-grained，Contents + Metadata 唯讀）後匯入私人 repo `roy445/FLUXKIT` 應成功，提案顯示私人 repo 警告、GitHub 連結為空、Demo 連結為 repo homepage；(f) 在頁面改 slug/簡介後點「建立草稿」，確認 Admin → Projects 出現該草稿、狀態為 Draft、前台看不到；(g) 再匯入一次相同 repo，確認跳出重複提醒；(h) 確認回應與頁面皆不含 token 或任何密碼；(i) 檢查 `admin_activity_logs` 有 `ai_import_proposal` 紀錄 | NEEDS-LIVE-DB / NEEDS-GITHUB-TOKEN（未登入 401 與頁面導向已於無 DB 煙霧測試確認；GitHub 讀取需 token 與網路） |
+| 23 | 英文版全站零中文（選英文後不能有任何中文） | (a) 先跑 `npm run db:migrate` + `npm run seed`；(b) 用 `curl` 抓 `/en`、`/en/about`、`/en/projects`、`/en/skills`、`/en/services`、`/en/contact`、`/en/privacy` 與每個已發布作品的 `/en/projects/<slug>`，對回應全文 grep CJK 範圍（`[\u4e00-\u9fff]`），計數必須為 0——包含導覽列語言切換（應顯示 EN / ZH，不可出現「中文」）、頁尾、空狀態、阿橘的 aria-label（應為 A-Ju）、`<html lang="en">`、title/description；(c) 切換到中文確認 `/zh-TW` 各頁仍正常顯示中文；(d) 檢查技能頁：中文名稱的技能（如「會員驗證與權限管理」）在英文版顯示英文名；(e) 在 Admin → About 只填中文 bio、Admin → Settings 隱私權政策只填中文，確認英文版前台顯示預設英文文字、不出現中文（不跨語 fallback）；(f) 以英文版送出錯誤的聯絡表單（如無效 email），確認錯誤訊息為英文 | NEEDS-LIVE-DB（無 DB 時空狀態頁已於煙霧測試以 CJK grep 確認 0；有資料的頁面需 live DB） |
+| 24 | 阿橘右下角寵物（介紹 Wei、推薦真實內容） | 開 `/zh-TW` 與 `/en`，確認右下角有阿橘寵物：會漂浮/眨眼/揮手、對話泡泡每約 7 秒換一句介紹 Wei（學生獨立開發者、Full-Stack & AI Developer、"Building Ideas Into Real Products"）或推薦真實頁面（作品集/技術能力/關於我/聯絡我）；(b) 點阿橘，確認它開心跳一下並換一句；(c) 點收起按鈕，確認縮成小顆探頭阿橘，重整後仍維持收起，再點一次恢復；(d) 確認推薦的作品連結只包含已發布作品（FLUXKIT 為草稿時絕不出現）；(e) 手機 390px 寬確認不遮住送出按鈕等 CTA，可收起；(f) 開啟系統減動效（prefers-reduced-motion）確認動畫靜止 | NEEDS-LIVE-DB（無 DB 時寵物與泡泡已於煙霧測試確認出現；推薦已發布作品需 live DB） |
+| 25 | 技能英文名稱（`skills.name_en`，migration 0003） | (a) 先跑 `npm run db:migrate`，確認 `skills` 表有 `name_en` 欄位（migration `drizzle/0003_petite_karen_page.sql`，單純 `ADD COLUMN`，交易安全）；(b) 跑 `npm run seed`，確認 15 個中文名稱技能都有 `name_en`（如「會員驗證與權限管理」→ "Membership Auth & Permissions"）；重跑 seed 確認不重複、已存在者補填 `name_en`；(c) Admin → Skills 新增技能時填英文名稱，確認英文版技能頁顯示該英文名；(d) 另測：新增技能不填英文名且中文名含中文時，英文版該技能不顯示名稱（不出現中文） | NEEDS-LIVE-DB |
+
+## Build 驗證（已在 VM 執行）
+
+```powershell
+npm install
+npm run build
+npm run typecheck
+npm run db:generate
+```
+
+結果記錄於交付報告（build 輸出尾段）。`drizzle-kit generate` 不需要 live DB；`db:migrate`、`seed` 與上述 NEEDS-LIVE-DB 測試需要 `DATABASE_URL`。
+
+### 無 DB 運行煙霧測試（已在 VM 執行，`npm run start`，無 DATABASE_URL）
+
+- `GET /zh-TW` → 200，顯示品牌與真實空狀態「目前還沒有已發布的作品」（2026-11-29 黑色主題改版後複測仍為 200；回應標頭含 CSP、HSTS、Permissions-Policy、X-Frame-Options DENY，且無 `X-Powered-By`）
+- `GET /en/projects` → 200；`GET /admin/login` → 200（無重導迴圈）
+- `GET /admin` 未登入 → 307 導向 `/admin/login`
+- `GET /api/admin/projects` 未登入 → 401 `{"error":"Unauthorized."}`；2026-11-29 擴大探測：未登入 GET 7 支管理 API 皆 401；POST/PATCH/DELETE 皆 401；帶 `Origin: https://evil.example.com` 的 POST 到 `/api/admin/projects`、`/api/contact`、`/api/auth/login` 皆 403（見 SECURITY.md P-06）
+- `POST /api/contact` 空 body → 400、無效 email → 400、無同意 → 400；honeypot 填寫 → 200 假成功 `{"ok":true,"id":"received"}`；含 `<script>` / `<img onerror>` 的請求通過驗證（以純文字儲存，見 SECURITY.md P-05），無 DB 時因無法寫入回 500 通用錯誤（不洩漏堆疊）
+- `POST /api/auth/login` 無 DB → 500 通用錯誤（不洩漏堆疊）；連續 6 次錯誤登入皆 500（無 DB 時限流計數無法累計，需 NEEDS-LIVE-PROD）；`POST /api/auth/init` 錯誤 token → 403、短密碼 → 400
+- 未登入 `POST /api/admin/media`（檔名 `../../evil.exe`）→ 401
+- `GET /sitemap.xml` → 200；`GET /robots.txt` → 200（禁爬 /admin、/api/admin、/api/auth）
+- 公開聯絡信箱：HTML 原始碼中出現 0 次硬編碼信箱（只存在於 `scripts/seed.ts` 的 seed 預設值，寫入 `site_settings.contact_email` 後由前台讀取；重跑 seed 不會覆寫管理員已修改的值）
+- 網站狀態：無 DB 時前台預設 `online`（無橫幅、無公告頁、不崩潰）；`GET /api/admin/settings` 未登入 → 401
+- AI Import：`GET /admin/ai-import` 未登入 → 307 導向 `/admin/login`；`POST /api/admin/ai-import` 未登入 → 401（見 TESTING.md #22）
+
+## 本機 Postgres（Windows，測試用）
+
+```powershell
+# 安裝 PostgreSQL 後
+psql -U postgres -c "CREATE DATABASE weiyuen_dev;"
+# .env.local: DATABASE_URL=postgres://postgres:<密碼>@localhost:5432/weiyuen_dev
+npm run db:migrate
+npm run seed
+npm run dev
+```

@@ -1,0 +1,185 @@
+"use client";
+
+// 阿橘 (A-Ju) bottom-right pet widget — fixed on every public page.
+//
+// 阿橘 idles (floating, blinking, waving) and a speech bubble rotates
+// through lines that introduce Wei and recommend REAL site sections and
+// REAL visible projects only. Drafts (e.g. FLUXKIT) are never passed in by
+// the layout, so they are never recommended. Nothing here invents claims,
+// stats, or links: every href is a real route, every project line comes
+// from the visible-projects list the layout passes in.
+//
+// - Clicking 阿橘: happy jump + next line (celebrating variant briefly).
+// - Minimize button: collapses to a small peeking 阿橘 button; the choice
+//   is remembered in localStorage. Clicking the peeking button reopens it.
+// - Mobile: the pet is smaller, sits fixed at the bottom-right with
+//   safe-area insets, the bubble fits a 360px phone, and it auto-collapses
+//   to the peeking button whenever the footer is on screen, so it never
+//   covers footer links, the copyright line, or (with the footer's extra
+//   bottom padding) any page content at the very bottom. Tapping the
+//   peeking button while the footer is visible reopens it until the
+//   footer scrolls away again.
+// - All motion is CSS (globals.css) and the global prefers-reduced-motion
+//   rule disables it; the line rotation itself is a content change, not
+//   motion, and pauses while minimized.
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Minus } from "lucide-react";
+import Mascot, { MASCOT_NAME, MASCOT_NAME_EN, type MascotVariant } from "@/components/Mascot";
+import type { Locale } from "@/lib/i18n";
+
+type PetLine = { zh: string; en: string; href?: string; variant: MascotVariant };
+type PetProject = { slug: string; title: string };
+
+const STORAGE_KEY = "aju-pet-minimized";
+const ROTATE_MS = 7000;
+
+function buildLines(locale: Locale, projects: PetProject[]): PetLine[] {
+  const lines: PetLine[] = [
+    { zh: "嗨，我是阿橘！Wei 是一名學生獨立開發者，喜歡把想法做成真正的產品。", en: "Hi, I'm A-Ju! Wei is a student independent developer who loves turning ideas into real products.", variant: "wave" },
+    { zh: "「Building Ideas Into Real Products.」是 Wei 的信念！", en: "\u201CBuilding Ideas Into Real Products.\u201D — that's Wei's motto!", variant: "happy" },
+    { zh: "Wei 是全端網站開發・人工智慧整合的開發者，正在持續做作品！", en: "Wei is a Full-Stack & AI Developer, always building something new!", variant: "coding" },
+    { zh: "想看看 Wei 做了什麼？去作品集逛逛吧！", en: "Want to see what Wei has built? Come browse the Projects page!", href: `/${locale}/projects`, variant: "pointing" },
+  ];
+  // Real visible projects only — the layout passes published projects;
+  // drafts are never in this list, so they are never recommended.
+  for (const p of projects.slice(0, 3)) {
+    lines.push({
+      zh: `推薦作品「${p.title}」，點我去看看！`,
+      en: `Featured project: \u201C${p.title}\u201D — tap me to take a look!`,
+      href: `/${locale}/projects/${p.slug}`,
+      variant: "celebrating",
+    });
+  }
+  lines.push(
+    { zh: "好奇 Wei 會哪些技術？技術能力頁有完整清單！", en: "Curious what tech Wei uses? The Skills page has the full list!", href: `/${locale}/skills`, variant: "pointing" },
+    { zh: "想更認識 Wei？關於我頁面有他的介紹！", en: "Want to know Wei better? The About page has his story!", href: `/${locale}/about`, variant: "thinking" },
+    { zh: "有合作想法嗎？寫信給 Wei 吧，他會回覆你！", en: "Got a collaboration idea? Send Wei a message — he'll reply!", href: `/${locale}/contact`, variant: "happy" },
+    { zh: "讓我想想今天要推薦什麼…", en: "Let me think about what to recommend today…", variant: "thinking" },
+    { zh: "我在這裡喔！點我聊聊！", en: "I'm right here! Tap me to chat!", variant: "peeking" },
+  );
+  return lines;
+}
+
+export default function PetWidget({ locale, projects }: { locale: Locale; projects: PetProject[] }) {
+  const lines = useMemo(() => buildLines(locale, projects), [locale, projects]);
+  const [ready, setReady] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [celebrating, setCelebrating] = useState(false);
+  const celebrateTimer = useRef<number | null>(null);
+
+  // Auto-collapse near the footer (see header comment): on a phone the pet
+  // must never sit on top of the footer links or copyright. `footerInView`
+  // is true while any part of <footer> is on screen; `peekOverride` lets
+  // a visitor reopen the pet anyway until the footer scrolls away again.
+  const [footerInView, setFooterInView] = useState(false);
+  const [peekOverride, setPeekOverride] = useState(false);
+  const collapsed = minimized || (footerInView && !peekOverride);
+
+  // localStorage is client-only: read it after mount so server and client
+  // render the same HTML (no hydration mismatch).
+  useEffect(() => {
+    try { setMinimized(window.localStorage.getItem(STORAGE_KEY) === "1"); } catch { /* private mode */ }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const io = new IntersectionObserver(
+      (entries) => setFooterInView(entries[0]?.isIntersecting ?? false),
+      { threshold: 0 },
+    );
+    io.observe(footer);
+    return () => io.disconnect();
+  }, []);
+
+  // Once the footer is gone, a manual reopen near it is forgotten.
+  useEffect(() => { if (!footerInView) setPeekOverride(false); }, [footerInView]);
+
+  useEffect(() => {
+    if (!ready || collapsed) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % lines.length), ROTATE_MS);
+    return () => window.clearInterval(id);
+  }, [ready, collapsed, lines.length]);
+
+  useEffect(() => () => { if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current); }, []);
+
+  const poke = () => {
+    setCelebrating(true);
+    if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
+    celebrateTimer.current = window.setTimeout(() => setCelebrating(false), 900);
+    setIndex((i) => (i + 1) % lines.length);
+  };
+
+  const toggleMinimized = (next: boolean) => {
+    setMinimized(next);
+    try { window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0"); } catch { /* private mode */ }
+  };
+
+  if (!ready) return null;
+  const zh = locale === "zh-TW";
+  const name = zh ? MASCOT_NAME : MASCOT_NAME_EN;
+
+  // Collapsed = visitor minimized it, or the footer is on screen (the pet
+  // shrinks to the peeking button so the footer stays fully tappable).
+  // Tapping the peeking button reopens it: permanently when the visitor had
+  // minimized it, or just until the footer scrolls away when it was the
+  // auto-collapse.
+  if (collapsed) {
+    return (
+      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 sm:bottom-5 sm:right-5" role="complementary" aria-label={name}>
+        <button
+          type="button"
+          onClick={() => { if (minimized) toggleMinimized(false); else setPeekOverride(true); }}
+          aria-label={zh ? "打開阿橘" : "Open A-Ju"}
+          title={name}
+          className="pet-wiggle block rounded-full border-2 border-line bg-card p-1 shadow-sticker transition hover:-translate-y-0.5"
+        >
+          <span className="block w-12 sm:w-14"><Mascot variant="peeking" size={56} locale={locale} interactive={false} className="h-auto w-full" /></span>
+        </button>
+      </div>
+    );
+  }
+
+  const line = lines[index % lines.length];
+  const variant: MascotVariant = celebrating ? "celebrating" : line.variant;
+  const bubble = (
+    <div key={index} className="pet-bubble-in relative rounded-3xl rounded-br-lg border-2 border-line bg-card px-4 py-3 shadow-sticker">
+      <p className="text-xs font-bold text-accent">{name}</p>
+      <p className="mt-1 break-words text-sm leading-relaxed">{zh ? line.zh : line.en}</p>
+      {line.href ? (
+        <span className="mt-1 inline-block text-xs font-medium text-accent">{zh ? "點我去看看 →" : "Tap to visit →"}</span>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex w-[calc(100vw-1.5rem)] max-w-[248px] flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:w-[300px]" role="complementary" aria-label={name}>
+      {line.href ? (
+        <Link href={line.href} className="block w-full" aria-label={zh ? line.zh : line.en}>{bubble}</Link>
+      ) : bubble}
+      <div className="flex items-end gap-1">
+        <button
+          type="button"
+          onClick={() => toggleMinimized(true)}
+          aria-label={zh ? "收起阿橘" : "Minimize A-Ju"}
+          title={zh ? "收起阿橘" : "Minimize A-Ju"}
+          className="mb-2 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-card p-1.5 text-muted shadow-soft transition hover:text-ink"
+        >
+          <Minus size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={poke}
+          aria-label={zh ? `${name}：點我換一句話` : `${name}: tap me for another line`}
+          className="pet-wiggle block rounded-full border-2 border-line bg-sunny-soft p-1 shadow-sticker transition hover:-translate-y-0.5"
+        >
+          <span className="block w-16 sm:w-[84px]"><Mascot variant={variant} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
+        </button>
+      </div>
+    </div>
+  );
+}

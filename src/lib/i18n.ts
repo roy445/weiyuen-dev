@@ -1,0 +1,66 @@
+export const locales = ["zh-TW", "en"] as const;
+export type Locale = (typeof locales)[number];
+export const isLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
+export const defaultLocale: Locale = "zh-TW";
+type Dict = Record<string, string>;
+export const dict: Record<Locale, Dict> = {
+  "zh-TW": {
+    tagline: "Building Ideas Into Real Products.",
+    heroIntro: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。",
+    explore: "Explore My Projects", exploreZh: "瀏覽我的作品", contactMe: "聯絡我",
+    home: "首頁", about: "關於我", projects: "作品集", skills: "技術能力", services: "合作服務", contact: "聯絡我", privacy: "隱私權政策",
+    featured: "精選作品", latest: "最新專案", noProjects: "目前還沒有已發布的作品。請稍後再來，或到管理後台新增作品。",
+    noSkills: "尚未公開任何技能。", noServices: "尚未公開任何服務。",
+    viewDetails: "查看詳情", backToProjects: "回到作品集",
+    contactTitle: "合作邀請", contactIntro: "有網站、AI 或產品合作的想法嗎？歡迎透過表單聯絡我，我會盡快回覆。",
+    name: "姓名或稱呼", email: "聯絡電子郵件", type: "合作類型", projectName: "專案名稱（選填）", budget: "預算範圍（選填）", timeline: "預計時程（選填）", details: "詳細需求", consent: "我同意網站依隱私權政策使用我提供的聯絡資料，僅用於回覆本次合作需求。",
+    submit: "送出合作需求", sending: "送出中…", success: "已收到你的合作需求，謝謝！我會盡快回覆。", failed: "送出失敗，請稍後再試。",
+    levelUsing: "實際使用中", levelLearning: "持續學習", levelUsed: "曾於專案使用", levelPlanned: "規劃與研究",
+    footerNote: "Student Independent Developer",
+    warmingBanner: "服務正在暖機中，部分功能可能較慢，請稍候。",
+    demoStatusOnline: "正常", demoStatusCooling: "冷卻中", demoStatusWaking: "喚醒中", demoStatusOffline: "暫時離線",
+    demoCoolingNote: "這個作品放在免費主機上，第一次點開可能要等一下下暖機。",
+    demoWakingNote: "正在喚醒這個作品的網站，請稍等一下再點開看看。",
+    demoOfflineNote: "這個作品的展示連結目前暫時離線，想了解更多歡迎聯絡我。",
+    demoVisit: "前往作品網站", demoDisabled: "展示連結暫時離線",
+    maintenanceTitle: "網站維護中",
+    maintenanceDefault: "網站目前正在維護，稍後就會回來。需要聯絡我請寫信。",
+    offlineTitle: "網站暫時離線",
+    offlineDefault: "網站目前暫時離線，稍後就會回來。需要聯絡我請寫信。",
+    backLater: "請稍後再回來。",
+    seoTitle: "WEIYUEN.DEV — 學生獨立開發者",
+    seoDescription: "把想法做成真正的產品。學生獨立開發者的作品集。",
+  },
+  en: {
+    tagline: "Building Ideas Into Real Products.",
+    heroIntro: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects.",
+    explore: "Explore My Projects", exploreZh: "Explore My Projects", contactMe: "Contact Me",
+    home: "Home", about: "About", projects: "Projects", skills: "Skills", services: "Services", contact: "Contact", privacy: "Privacy Policy",
+    featured: "Featured Projects", latest: "Latest Projects", noProjects: "No published projects yet. Please check back later.",
+    noSkills: "No skills published yet.", noServices: "No services published yet.",
+    viewDetails: "View details", backToProjects: "Back to Projects",
+    contactTitle: "Work With Me", contactIntro: "Have an idea for a website, AI, or product collaboration? Send me a message and I'll get back to you.",
+    name: "Name", email: "Email", type: "Cooperation type", projectName: "Project name (optional)", budget: "Budget range (optional)", timeline: "Timeline (optional)", details: "Details", consent: "I agree that this site may use my contact details only to reply to this request, as described in the Privacy Policy.",
+    submit: "Send request", sending: "Sending…", success: "Thank you — your request has been received. I'll reply soon.", failed: "Sending failed. Please try again later.",
+    levelUsing: "Actively using", levelLearning: "Learning", levelUsed: "Used in projects", levelPlanned: "Planned & researched",
+    footerNote: "Student Independent Developer",
+    warmingBanner: "The service is warming up — some features may be slow for a moment, please wait.",
+    demoStatusOnline: "Live", demoStatusCooling: "Cooling", demoStatusWaking: "Waking up", demoStatusOffline: "Temporarily offline",
+    demoCoolingNote: "This demo runs on free hosting — the first visit may take a moment to warm up.",
+    demoWakingNote: "Waking up this demo site — please give it a moment, then try again.",
+    demoOfflineNote: "This demo link is temporarily offline — feel free to contact me to learn more.",
+    demoVisit: "Visit live demo", demoDisabled: "Demo link temporarily offline",
+    maintenanceTitle: "Under Maintenance",
+    maintenanceDefault: "The site is under maintenance and will be back shortly. To reach me, please send an email.",
+    offlineTitle: "Temporarily Offline",
+    offlineDefault: "The site is temporarily offline and will be back shortly. To reach me, please send an email.",
+    backLater: "Please check back later.",
+    seoTitle: "WEIYUEN.DEV — Student Independent Developer",
+    seoDescription: "Building Ideas Into Real Products. Student independent developer portfolio.",
+  },
+};
+export const t = (locale: Locale, key: string) => dict[locale][key] ?? dict["en"][key] ?? key;
+export const LEVEL_LABEL: Record<Locale, Record<string, string>> = {
+  "zh-TW": { using: "實際使用中", learning: "持續學習", used_in_project: "曾於專案使用", planned: "規劃與研究" },
+  en: { using: "Actively using", learning: "Learning", used_in_project: "Used in projects", planned: "Planned & researched" },
+};

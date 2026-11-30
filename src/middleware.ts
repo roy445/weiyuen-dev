@@ -1,0 +1,41 @@
+import { NextRequest, NextResponse } from "next/server";
+import { locales, defaultLocale } from "./lib/i18n";
+// Locale redirect for the public site root paths, and expose the pathname to layouts
+// via a REQUEST header (layouts read request headers, not response headers).
+//
+// CSRF defense for state-changing API calls (P-06): any POST/PATCH/PUT/DELETE
+// to /api/* that carries an Origin header must come from the same host the
+// request was sent to. Requests without Origin (curl, server-to-server) pass;
+// the admin session cookie is additionally SameSite=Lax + HttpOnly, so a
+// cross-site form cannot ride an admin session either. GETs are unaffected.
+function badApiOrigin(req: NextRequest): boolean {
+  if (!req.nextUrl.pathname.startsWith("/api/")) return false;
+  if (!["POST", "PATCH", "PUT", "DELETE"].includes(req.method)) return false;
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== req.nextUrl.host;
+  } catch {
+    return true;
+  }
+}
+export function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (badApiOrigin(req)) {
+    return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+  }
+  if (pathname === "/") { return NextResponse.redirect(new URL(`/${defaultLocale}`, req.url)); }
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname === "/sitemap.xml" || pathname === "/robots.txt") {
+    const headers = new Headers(req.headers);
+    headers.set("x-pathname", pathname);
+    return NextResponse.next({ request: { headers } });
+  }
+  const first = pathname.split("/")[1];
+  if (!(locales as readonly string[]).includes(first)) {
+    return NextResponse.redirect(new URL(`/${defaultLocale}${pathname}`, req.url));
+  }
+  const headers = new Headers(req.headers);
+  headers.set("x-pathname", pathname);
+  return NextResponse.next({ request: { headers } });
+}
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot.svg|uploads).*)"] };

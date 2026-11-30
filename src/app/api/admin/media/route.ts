@@ -1,0 +1,42 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { mediaAssets } from "@/lib/db/schema";
+import { requireAdmin, logActivity } from "@/lib/auth";
+import { getStorage, validateImageFile, safeFilename, MAX_UPLOAD_BYTES } from "@/lib/storage";
+import { eq, desc } from "drizzle-orm";
+export const dynamic = "force-dynamic";
+export async function GET() {
+  try { await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized." }, { status: 401 }); }
+  const rows = await getDb().select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt)).limit(200);
+  return NextResponse.json({ assets: rows });
+}
+export async function POST(req: NextRequest) {
+  let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized." }, { status: 401 }); }
+  // Reject oversized bodies BEFORE parsing them into memory (P-09): the
+  // 5 MB file check inside validateImageFile only runs after the whole body
+  // has been read, so a huge upload could exhaust memory first.
+  const contentLength = Number(req.headers.get("content-length") ?? 0);
+  if (contentLength > MAX_UPLOAD_BYTES + 1024 * 1024) return NextResponse.json({ error: "File too large (max 5 MB)." }, { status: 413 });
+  const form = await req.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!file || !(file instanceof File)) return NextResponse.json({ error: "No file uploaded." }, { status: 400 });
+  const buf = Buffer.from(await file.arrayBuffer());
+  const err = validateImageFile(buf, file.type);
+  if (err) return NextResponse.json({ error: err }, { status: 400 });
+  const filename = safeFilename(file.type);
+  try {
+    const url = await getStorage().save(buf, filename, file.type);
+    const [row] = await getDb().insert(mediaAssets).values({ filename, originalName: file.name.slice(0, 255), mimeType: file.type, sizeBytes: buf.length, url, storageDriver: process.env.STORAGE_DRIVER ?? "local" }).returning();
+    await logActivity(admin.id, "media_upload", "media", row.id, filename);
+    return NextResponse.json({ ok: true, asset: row }, { status: 201 });
+  } catch (e) { console.error(e); return NextResponse.json({ error: "Upload failed. Check storage configuration (see DEPLOY.md)." }, { status: 500 }); }
+}
+export async function DELETE(req: NextRequest) {
+  let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized." }, { status: 401 }); }
+  const id = new URL(req.url).searchParams.get("id");
+  if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
+  const [row] = await getDb().select().from(mediaAssets).where(eq(mediaAssets.id, id)).limit(1);
+  if (row) { await getStorage().delete(row.url).catch(() => {}); await getDb().delete(mediaAssets).where(eq(mediaAssets.id, id)); }
+  await logActivity(admin.id, "media_delete", "media", id);
+  return NextResponse.json({ ok: true });
+}

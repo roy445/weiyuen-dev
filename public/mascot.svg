@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="阿橘 (A-Ju)">
+  <style>
+    /* Same motion as the Mascot component (see src/app/globals.css): gentle
+       bob, waving arm, blinking eyes. Disabled under reduced motion. */
+    @keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes mascot-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-24deg); } }
+    @keyframes mascot-blink { 0%, 91%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } 97% { transform: scaleY(1); } }
+    .mascot-bob { animation: mascot-bob 2.4s ease-in-out infinite; }
+    .mascot-wave-arm { transform-box: fill-box; transform-origin: bottom left; animation: mascot-wave 1.4s ease-in-out infinite; }
+    .mascot-eyes { transform-box: fill-box; transform-origin: center; animation: mascot-blink 4.2s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g stroke="#EA7A28" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M30 52 l 0 14 M23 59 l 14 0"/>
+    <path d="M192 44 l 0 12 M186 50 l 12 0"/>
+  </g>
+  <g class="mascot-bob">
+    <ellipse cx="86" cy="200" rx="14" ry="7" fill="#EA7A28"/>
+    <ellipse cx="134" cy="200" rx="14" ry="7" fill="#EA7A28"/>
+    <g class="mascot-wave-arm">
+      <path d="M158 128 Q 186 116 188 88" stroke="#EA7A28" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <circle cx="188" cy="82" r="11" fill="#FF9F1C" stroke="#EA7A28" stroke-width="3"/>
+    </g>
+    <path d="M62 128 Q 40 140 38 158" stroke="#EA7A28" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <circle cx="110" cy="118" r="78" fill="#FF9F1C" stroke="#3D2C1E" stroke-width="4"/>
+    <path d="M52 96 Q 66 44 110 40 Q 154 44 168 96 Q 140 66 110 66 Q 80 66 52 96" fill="#FFC93C" opacity="0.7"/>
+    <ellipse cx="110" cy="168" rx="34" ry="18" fill="#FFD08A" opacity="0.55"/>
+    <path d="M110 34 Q 110 22 110 16" stroke="#5FA87C" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M110 22 Q 92 10 84 20 Q 96 32 110 22" fill="#8CC9A8" stroke="#5FA87C" stroke-width="2"/>
+    <path d="M110 20 Q 128 6 136 18 Q 124 30 110 20" fill="#8CC9A8" stroke="#5FA87C" stroke-width="2"/>
+    <g fill="#FFB27A" opacity="0.9">
+      <ellipse cx="68" cy="122" rx="9" ry="5"/>
+      <ellipse cx="152" cy="122" rx="9" ry="5"/>
+    </g>
+    <g class="mascot-eyes">
+      <ellipse cx="86" cy="106" rx="6" ry="8" fill="#3D2C1E"/>
+      <ellipse cx="134" cy="106" rx="6" ry="8" fill="#3D2C1E"/>
+      <circle cx="88.5" cy="103" r="2" fill="#FFF8EC"/>
+      <circle cx="136.5" cy="103" r="2" fill="#FFF8EC"/>
+    </g>
+    <path d="M96 124 Q 110 136 124 124" stroke="#3D2C1E" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

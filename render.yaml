@@ -1,0 +1,41 @@
+# Render Blueprint — WEIYUEN.DEV (see DEPLOY.md §0).
+# Deploy: push this repo to GitHub, then in Render → New → Blueprint and
+# point it at the repo. Render creates one Web Service (Node, Free plan)
+# from this file. This file contains NO secrets: every variable marked
+# `sync: false` must be set in the Render dashboard (service → Environment)
+# before the first deploy — never commit real values here.
+services:
+  - type: web
+    name: weiyuen-dev
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_IMAGE_HOSTS
+        sync: false
+      - key: ADMIN_SETUP_TOKEN
+        sync: false
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
