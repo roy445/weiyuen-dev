@@ -31,7 +31,6 @@ export default function AdminLoginPage() {
         {error && <p className="text-sm text-[#C2410C]" role="alert">{error}</p>}
         <button className="btn-primary w-full justify-center" disabled={busy}>{busy ? t("login.busy") : t("login.submit")}</button>
       </form>
-      <p className="mt-4 text-xs leading-relaxed text-muted">{t("login.setup")}</p>
     </div>
   );
 }
