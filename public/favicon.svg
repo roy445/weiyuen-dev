@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="阿橘 (A-Ju)">
   <!-- Favicon 阿橘 — new base model (2026-11-30, approved base sheet):
-       big starry eyes, large warm blush, broad two-leaf sprout, stubby
+       smaller softer starry eyes (eye fix 2026-11-30, r 5.5 → 3.6), large
+       warm blush, broad two-leaf sprout, stubby
        legs, warm dark-brown outline. -->
   <rect width="64" height="64" rx="14" fill="#FFF8EC"/>
   <g stroke-linecap="round" fill="none">
@@ -17,12 +18,12 @@
     <path d="M32 9 Q 23 1 19 7 Q 24 14 32 9" fill="#8CC96A" stroke="#4E9A5F" stroke-width="1.5"/>
     <path d="M32 8 Q 41 0 45 6 Q 40 13 32 8" fill="#8CC96A" stroke="#4E9A5F" stroke-width="1.5"/>
   </g>
-  <circle cx="24" cy="33" r="5.5" fill="#1B120C"/>
-  <circle cx="40" cy="33" r="5.5" fill="#1B120C"/>
-  <path d="M 24 28.5 L 25 31.5 L 28 32.5 L 25 33.5 L 24 36.5 L 23 33.5 L 20 32.5 L 23 31.5 Z" fill="#FFFFFF"/>
-  <path d="M 40 28.5 L 41 31.5 L 44 32.5 L 41 33.5 L 40 36.5 L 39 33.5 L 36 32.5 L 39 31.5 Z" fill="#FFFFFF"/>
-  <path d="M 20 37 Q 24 41 28 37 Q 24 38.5 20 37 Z" fill="#E8734A"/>
-  <path d="M 36 37 Q 40 41 44 37 Q 40 38.5 36 37 Z" fill="#E8734A"/>
+  <circle cx="24" cy="33" r="3.6" fill="#1B120C"/>
+  <circle cx="40" cy="33" r="3.6" fill="#1B120C"/>
+  <path d="M 24 29.9 L 24.7 31.8 L 26.6 32.5 L 24.7 33.2 L 24 35.1 L 23.3 33.2 L 21.4 32.5 L 23.3 31.8 Z" fill="#FFFFFF"/>
+  <path d="M 40 29.9 L 40.7 31.8 L 42.6 32.5 L 40.7 33.2 L 40 35.1 L 39.3 33.2 L 37.4 32.5 L 39.3 31.8 Z" fill="#FFFFFF"/>
+  <path d="M 21.4 37 Q 24 39.6 26.6 37 Q 24 38 21.4 37 Z" fill="#E8734A"/>
+  <path d="M 37.4 37 Q 40 39.6 42.6 37 Q 40 38 37.4 37 Z" fill="#E8734A"/>
   <path d="M27 42 Q 32 47 37 42 Q 32 45 27 42 Z" fill="#E2572B" stroke="#3D2C1E" stroke-width="1.5" stroke-linejoin="round"/>
   <ellipse cx="19" cy="39" rx="4.5" ry="2.8" fill="#FF9A5C"/>
   <ellipse cx="45" cy="39" rx="4.5" ry="2.8" fill="#FF9A5C"/>

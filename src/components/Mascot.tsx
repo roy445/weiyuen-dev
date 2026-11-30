@@ -29,7 +29,8 @@
 //   "premium" — black vest + white shirt collar + black bow tie + gold
 //     buttons; sprout as usual.
 //   "cute" — sprout as usual.
-// The base model (round body, big starry eyes, smile, blush) is
+// The base model (round body, smaller softer starry eyes — eye fix
+// 2026-11-30, r 17 → 11 — smile, blush) is
 // IDENTICAL in every season — only the integrated costume changes. Never
 // an overlay layer (see the note above SantaHatBack). Base redrawn
 // 2026-11-30 from the approved base three-view sheet (front view):
@@ -77,9 +78,11 @@ const LAPTOP = "#FFF8EC";
 const SCREEN = "#FFE08A";
 
 // BASE MODEL — redrawn 2026-11-30 from the APPROVED base three-view sheet
-// (front view, left figure): round chubby body, BIG round starry eyes
-// (black with a large white 4-point sparkle + a small sparkle + a warm
-// orange crescent at the bottom of each eye), large warm blush ovals
+// (front view, left figure): round chubby body, smaller softer starry
+// eyes — eye fix 2026-11-30 (Wei: the r=17 eyes were too big and too
+// black, they looked scary): radius 11, black with a small white 4-point
+// sparkle + a tinier sparkle + a warm orange crescent at the bottom of
+// each eye — large warm blush ovals
 // below the eyes, a small open smile, a broad two-leaf sprout, stubby
 // filled arms at the sides and short stub legs under the body, warm
 // orange with a dark-brown outline and a darker-orange shaded band at
@@ -98,28 +101,32 @@ function StarSparkle({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   );
 }
 
-// One big starry eye, centred at (cx, cy), radius 17 — as in the sheet:
-// black eye, white crescent at the upper-left, a large sparkle, a small
-// sparkle at the lower-right, and a warm orange crescent along the bottom.
+// One starry eye, centred at (cx, cy), radius 11 — SMALLER and softer
+// than the first redraw (2026-11-30 eye fix, Wei's call: the r=17 eyes
+// were too big and too black, they looked scary). Diameter is ~35%
+// smaller (34 → 22); the white sparkles shrank with it (large r 8 → 4.5,
+// small r 4 → 2.5) and the extra shine dot was dropped, so the eyes read
+// friendly instead of staring. Same centres (84/136, 106) and same
+// construction: black eye, white crescent upper-left, warm orange
+// crescent along the bottom.
 function StarryEye({ cx, cy }: { cx: number; cy: number }) {
   return (
     <g>
       <defs>
         <clipPath id={`aju-eye-${cx}`}>
-          <circle cx={cx} cy={cy} r="17" />
+          <circle cx={cx} cy={cy} r="11" />
         </clipPath>
       </defs>
-      <circle cx={cx} cy={cy} r="17" fill="#1B120C" />
+      <circle cx={cx} cy={cy} r="11" fill="#1B120C" />
       <g clipPath={`url(#aju-eye-${cx})`}>
         {/* White crescent, upper-left. */}
-        <path d={`M ${cx - 15} ${cy - 6} Q ${cx - 12} ${cy - 16} ${cx - 2} ${cy - 15} Q ${cx - 10} ${cy - 10} ${cx - 11} ${cy - 2} Z`} fill="#FFFFFF" opacity="0.95" />
+        <path d={`M ${cx - 10} ${cy - 4} Q ${cx - 8} ${cy - 10} ${cx - 1} ${cy - 10} Q ${cx - 6} ${cy - 6} ${cx - 7} ${cy - 1} Z`} fill="#FFFFFF" opacity="0.95" />
         {/* Warm orange crescent along the bottom of the eye. */}
-        <path d={`M ${cx - 15} ${cy + 8} Q ${cx} ${cy + 17} ${cx + 15} ${cy + 8} Q ${cx} ${cy + 12} ${cx - 15} ${cy + 8} Z`} fill="#E8734A" />
-        <ellipse cx={cx} cy={cy + 15} rx="10" ry="4" fill="#C75B2A" opacity="0.8" />
+        <path d={`M ${cx - 10} ${cy + 5} Q ${cx} ${cy + 11} ${cx + 10} ${cy + 5} Q ${cx} ${cy + 8} ${cx - 10} ${cy + 5} Z`} fill="#E8734A" />
+        <ellipse cx={cx} cy={cy + 9.5} rx="6.5" ry="2.5" fill="#C75B2A" opacity="0.7" />
       </g>
-      <StarSparkle cx={cx - 1} cy={cy - 2} r={8} />
-      <StarSparkle cx={cx + 8} cy={cy + 7} r={4} />
-      <circle cx={cx - 9} cy={cy - 9} r="1.6" fill="#FFFFFF" opacity="0.9" />
+      <StarSparkle cx={cx - 1} cy={cy - 2} r={4.5} />
+      <StarSparkle cx={cx + 5} cy={cy + 5} r={2.5} />
     </g>
   );
 }
