@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
-import Mascot, { MASCOT_NAME, MASCOT_NAME_EN } from "@/components/Mascot";
+import Mascot from "@/components/Mascot";
+import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 export default function Footer({ locale, githubUrl, email }: { locale: Locale; githubUrl?: string | null; email?: string | null }) {
   return (
     <footer className="border-t border-line bg-card">

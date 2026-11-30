@@ -3,7 +3,8 @@ import { ArrowRight, Mail } from "lucide-react";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 import { getVisibleProjects, getSkills, getServices, getAbout } from "@/lib/public-data";
 import ProjectCard from "@/components/ProjectCard";
-import Mascot, { MASCOT_NAME, MASCOT_NAME_EN } from "@/components/Mascot";
+import Mascot from "@/components/Mascot";
+import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import { Reveal, Squish, Stagger, StaggerItem } from "@/components/motion";
 import { notFound } from "next/navigation";
 

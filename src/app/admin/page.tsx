@@ -3,7 +3,8 @@ import { getDb } from "@/lib/db";
 import { projects, contactMessages, analyticsEvents, adminActivityLogs } from "@/lib/db/schema";
 import { eq, desc, gte, sql, count } from "drizzle-orm";
 import { AnimatedNumber } from "@/components/motion";
-import Mascot, { MASCOT_NAME, MASCOT_NAME_EN } from "@/components/Mascot";
+import Mascot from "@/components/Mascot";
+import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import { getAdminLocale, adminT, adminActivityLabel } from "@/lib/admin-i18n";
 export const dynamic = "force-dynamic";
 function Stat({ label, value }: { label: string; value: number | string }) {

@@ -26,7 +26,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Minus } from "lucide-react";
-import Mascot, { MASCOT_NAME, MASCOT_NAME_EN, type MascotVariant } from "@/components/Mascot";
+import Mascot, { type MascotVariant } from "@/components/Mascot";
+import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import type { Locale } from "@/lib/i18n";
 
 type PetLine = { zh: string; en: string; href?: string; variant: MascotVariant };

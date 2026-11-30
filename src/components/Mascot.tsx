@@ -4,8 +4,9 @@
 //
 // Concept: 一顆愛寫程式的小橘子 — a round, cheerful little orange who loves
 // to code. Warm yellow-orange body, tiny laptop / `</>` details.
-// Renaming: change MASCOT_NAME / MASCOT_NAME_EN below and the caption text
-// where it is used; the art itself lives in this file and public/mascot.svg.
+// Renaming: change MASCOT_NAME / MASCOT_NAME_EN in src/lib/mascot.ts
+// (NOT here — see the note above the imports); the art itself lives in
+// this file and public/mascot.svg.
 // To replace the mascot entirely, swap this component and public/mascot.svg.
 //
 // Variants: "wave" (waving hello, hero), "coding" (with laptop, admin),
@@ -33,9 +34,7 @@
 
 import { useCallback, useRef, useState, type AnimationEvent } from "react";
 import type { Locale } from "@/lib/i18n";
-
-export const MASCOT_NAME = "阿橘";
-export const MASCOT_NAME_EN = "A-Ju";
+import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 
 export type MascotVariant = "wave" | "coding" | "sleeping" | "happy" | "thinking" | "pointing" | "celebrating" | "peeking";
 
