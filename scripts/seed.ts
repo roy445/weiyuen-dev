@@ -34,6 +34,8 @@ const PROTECTED_KEYS = new Set([
   "site_theme", "theme_schedules",
   "promo_enabled", "promo_label_zh", "promo_label_en",
   "promo_message_zh", "promo_message_en", "promo_theme",
+  // Order system (Admin → Settings can change them; re-seed never overwrites).
+  "order_link_expiry_days", "order_email_from",
 ]);
 
 type Tr = {
@@ -108,6 +110,11 @@ async function main() {
     { key: "promo_message_zh", value: null },
     { key: "promo_message_en", value: null },
     { key: "promo_theme", value: null },
+    // Order / commission system (phase 2): invite links live 7 days by
+    // default; the sender address is empty by default (ORDER_EMAIL_FROM
+    // env wins when set). No prices anywhere.
+    { key: "order_link_expiry_days", value: "7" },
+    { key: "order_email_from", value: null },
   ];
   for (const s of settings) {
     if (PROTECTED_KEYS.has(s.key)) {

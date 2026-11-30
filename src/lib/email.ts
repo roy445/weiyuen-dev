@@ -1,0 +1,168 @@
+// Order emails — Resend HTTP API via fetch (no new dependency).
+//
+// Env: RESEND_API_KEY (required to actually send) + ORDER_EMAIL_FROM
+// (sender address, e.g. a verified domain address). The admin may also set
+// a sender in Settings → order_email_from; the API routes pass that in as
+// `from` when the env var is empty. When no key is configured, sending is
+// skipped gracefully: sendOrderEmail returns { ok: false, reason:
+// "provider_unset" } and NEVER throws, so the order flow (invite creation,
+// client submit, admin updates) always works — the admin inbox
+// notification still happens and the UI reports the email as not sent.
+// No credential is ever logged, stored, or returned to the client.
+//
+// All user-supplied text is HTML-escaped before it enters an HTML body
+// (see escapeHtml in validation.ts); the plain-text body is raw text.
+// Templates are bilingual (zh-TW / en), yellow-orange cute branding with
+// 阿橘, and contain NO price or amount anywhere, by design.
+
+import { escapeHtml } from "./validation";
+import { MASCOT_NAME, MASCOT_NAME_EN } from "./mascot";
+import type { Locale } from "./i18n";
+
+export type EmailResult = { ok: boolean; reason?: string };
+
+export function emailConfigured(from?: string | null): boolean {
+  return Boolean(process.env.RESEND_API_KEY) && Boolean(from ?? process.env.ORDER_EMAIL_FROM);
+}
+
+function resolveFrom(from?: string | null): string | null {
+  return from ?? process.env.ORDER_EMAIL_FROM ?? null;
+}
+
+export async function sendOrderEmail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  from?: string | null;
+}): Promise<EmailResult> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = resolveFrom(opts.from);
+  if (!apiKey || !from) return { ok: false, reason: "provider_unset" };
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [opts.to], subject: opts.subject, html: opts.html, text: opts.text }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.error("resend error", res.status, detail.slice(0, 200));
+      return { ok: false, reason: `provider_error_${res.status}` };
+    }
+    return { ok: true };
+  } catch (e) {
+    console.error("resend error", e);
+    return { ok: false, reason: "provider_error" };
+  }
+}
+
+// --- Branded template shell (yellow-orange cute, 阿橘 header) ---
+function shell(locale: Locale, title: string, bodyHtml: string): string {
+  const mascot = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Nunito','Zen Maru Gothic',system-ui,sans-serif;color:#3D2C1E;">
+<div style="max-width:560px;margin:0 auto;padding:24px 16px;">
+<div style="background:#FF9F1C;border-radius:24px 24px 0 0;padding:20px 24px;text-align:center;">
+<div style="font-size:28px;font-weight:800;color:#FFF8EC;">WEIYUEN.DEV</div>
+<div style="margin-top:4px;font-size:14px;color:#FFF8EC;">${mascot} · ${locale === "zh-TW" ? "把想法做成真正的產品" : "Building Ideas Into Real Products."}</div>
+</div>
+<div style="background:#ffffff;border:2px solid #FFD08A;border-top:none;border-radius:0 0 24px 24px;padding:24px;">
+<h1 style="margin:0 0 12px;font-size:20px;">${escapeHtml(title)}</h1>
+${bodyHtml}
+</div>
+<p style="margin:16px 4px 0;font-size:12px;color:#8A7A68;text-align:center;">WEIYUEN.DEV · ${locale === "zh-TW" ? "學生獨立開發者" : "Student Independent Developer"}</p>
+</div></body></html>`;
+}
+
+function para(text: string): string {
+  return `<p style="margin:0 0 12px;line-height:1.7;font-size:15px;">${escapeHtml(text)}</p>`;
+}
+
+function button(locale: Locale, url: string, label: string): string {
+  return `<p style="margin:20px 0;text-align:center;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#FF9F1C;color:#FFF8EC;font-weight:800;font-size:15px;text-decoration:none;padding:12px 28px;border-radius:999px;">${escapeHtml(label)}</a></p>
+<p style="margin:0 0 12px;line-height:1.6;font-size:13px;color:#8A7A68;">${locale === "zh-TW" ? "如果按鈕無法點擊，請複製以下連結到瀏覽器開啟：" : "If the button does not work, copy this link into your browser:"}<br><span style="word-break:break-all;">${escapeHtml(url)}</span></p>`;
+}
+
+export function orderUrlFor(siteUrl: string, locale: string, token: string): string {
+  const base = (siteUrl || "https://weiyuen.dev").replace(/\/+$/, "");
+  return `${base}/${locale}/order/${token}`;
+}
+
+// --- 1. Invitation (Wei → client) ---
+export async function sendInviteEmail(opts: {
+  to: string; clientName: string; locale: Locale; orderUrl: string; expiresAt: Date; from?: string | null;
+}): Promise<EmailResult> {
+  const { to, clientName, locale, orderUrl, expiresAt } = opts;
+  const zh = locale === "zh-TW";
+  const dateStr = expiresAt.toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
+  const subject = zh
+    ? `【WEIYUEN.DEV】你的合作訂單連結 — 請填寫專案需求`
+    : `[WEIYUEN.DEV] Your order link — please fill in your project details`;
+  const body =
+    para(zh ? `你好，${clientName}：` : `Hi ${clientName},`) +
+    para(zh
+      ? "謝謝你聯絡我！請點下面的連結，填寫這次合作的專案需求（專案類型、內容、需求、參考連結、希望完成日期等）。填寫完成並確認送出後，我會再回覆你開始日期與預計完成日期。"
+      : "Thank you for reaching out! Please use the link below to fill in the details for this project (project type, description, requirements, reference links, and your desired completion date). After you review and submit, I will reply with a start date and an estimated completion date.") +
+    button(locale, orderUrl, zh ? "填寫訂單需求" : "Fill in your order") +
+    para(zh ? `這個連結會在 ${dateStr} 到期，到期後請再聯絡我索取新的連結。` : `This link expires on ${dateStr}. After that, please contact me for a new one.`) +
+    para(zh ? "如果你沒有向我提出合作需求，請忽略這封信。" : "If you did not ask to work with me, please ignore this email.");
+  return sendOrderEmail({
+    to, subject, from: opts.from,
+    html: shell(locale, zh ? "合作訂單邀請" : "Order Invitation", body),
+    text: `${subject}\n\n${zh ? `你好，${clientName}：` : `Hi ${clientName},`}\n${zh ? "請點下面的連結填寫這次合作的專案需求：" : "Please use the link below to fill in the details for this project:"}\n${orderUrl}\n${zh ? `連結到期日：${dateStr}` : `Link expires: ${dateStr}`}`,
+  });
+}
+
+// --- 2. Client submitted (system → Wei) ---
+export async function sendSubmittedNoticeEmail(opts: {
+  to: string; clientName: string; clientEmail: string; locale: Locale; orderUrl: string; projectTitle?: string | null; from?: string | null;
+}): Promise<EmailResult> {
+  const { to, clientName, clientEmail, locale, orderUrl, projectTitle } = opts;
+  const zh = locale === "zh-TW";
+  const subject = zh
+    ? `【WEIYUEN.DEV】${clientName} 已送出合作訂單`
+    : `[WEIYUEN.DEV] ${clientName} submitted an order`;
+  const body =
+    para(zh ? `${clientName}（${clientEmail}）已填寫並送出合作訂單，訂單已鎖定為唯讀。` : `${clientName} (${clientEmail}) has filled in and submitted an order. The order is now locked read-only.`) +
+    (projectTitle ? para(zh ? `專案：${projectTitle}` : `Project: ${projectTitle}`) : "") +
+    para(zh ? "請到管理後台 → 訂單查看完整內容，並填寫開始日期與預計完成日期，客戶會收到通知信。" : "Please open Admin → Orders to read the full order and fill in the start date and estimated completion date — the client will be notified by email.") +
+    button(locale, orderUrl, zh ? "查看訂單" : "View order");
+  // The notice goes to Wei; the order page link here is the admin detail
+  // page, so the admin URL is passed in as orderUrl by the caller.
+  return sendOrderEmail({
+    to, subject, from: opts.from,
+    html: shell(locale, zh ? "收到新的合作訂單" : "New order submitted", body),
+    text: `${subject}\n\n${zh ? `${clientName}（${clientEmail}）已送出合作訂單。` : `${clientName} (${clientEmail}) has submitted an order.`}\n${orderUrl}`,
+  });
+}
+
+// --- 3. Wei updates / questions (Wei → client) ---
+// The client already holds their order link from the invite email (it stays
+// valid for viewing after submit). This update email therefore links to the
+// contact page for questions — the raw order token is never stored, so no
+// update email can rebuild the order link.
+export async function sendClientUpdateEmail(opts: {
+  to: string; clientName: string; locale: Locale; orderUrl: string; subject: string; message: string;
+  startDate?: string | null; estimatedDate?: string | null; statusLabel?: string | null; from?: string | null;
+}): Promise<EmailResult> {
+  const { to, clientName, locale, orderUrl, subject, message, startDate, estimatedDate, statusLabel } = opts;
+  const zh = locale === "zh-TW";
+  const body =
+    para(zh ? `你好，${clientName}：` : `Hi ${clientName},`) +
+    para(message) +
+    (startDate || estimatedDate || statusLabel
+      ? `<p style="margin:0 0 12px;line-height:1.7;font-size:15px;">${[
+          startDate ? (zh ? `開始日期：${escapeHtml(startDate)}` : `Start date: ${escapeHtml(startDate)}`) : "",
+          estimatedDate ? (zh ? `預計完成日期：${escapeHtml(estimatedDate)}` : `Estimated completion date: ${escapeHtml(estimatedDate)}`) : "",
+          statusLabel ? (zh ? `訂單狀態：${escapeHtml(statusLabel)}` : `Order status: ${escapeHtml(statusLabel)}`) : "",
+        ].filter(Boolean).join("<br>")}</p>`
+      : "") +
+    para(zh ? "你可以用原本的訂單連結查看訂單內容。" : "You can view your order with the order link from your invitation email.") +
+    button(locale, orderUrl, zh ? "聯絡我" : "Contact me") +
+    para(zh ? "如有問題，請直接回覆這封信。" : "If you have any questions, just reply to this email.");
+  return sendOrderEmail({
+    to, subject, from: opts.from,
+    html: shell(locale, subject, body),
+    text: `${subject}\n\n${zh ? `你好，${clientName}：` : `Hi ${clientName},`}\n${message}\n${startDate ? (zh ? `開始日期：${startDate}` : `Start date: ${startDate}`) + "\n" : ""}${estimatedDate ? (zh ? `預計完成日期：${estimatedDate}` : `Estimated completion date: ${estimatedDate}`) + "\n" : ""}${orderUrl}`,
+  });
+}

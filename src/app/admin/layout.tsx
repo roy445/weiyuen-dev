@@ -14,6 +14,7 @@ const NAV_KEYS = [
   { href: "/admin/skills", key: "nav.skills" },
   { href: "/admin/services", key: "nav.services" },
   { href: "/admin/messages", key: "nav.messages" },
+  { href: "/admin/orders", key: "nav.orders" },
   { href: "/admin/media", key: "nav.media" },
   { href: "/admin/analytics", key: "nav.analytics" },
   { href: "/admin/seo", key: "nav.seo" },

@@ -3,7 +3,8 @@
 import { eq, desc, asc, and, isNull } from "drizzle-orm";
 import { getDb } from "./db";
 import { resolveTheme, parseSchedules, type ThemeId } from "./theme";
-import { projects, projectTranslations, projectCategories, skills, skillCategories, services, siteSettings, projectImages } from "./db/schema";
+import { projects, projectTranslations, projectCategories, skills, skillCategories, services, siteSettings, projectImages, orders } from "./db/schema";
+import { hashOrderToken, parseExpiryDays } from "./orders";
 import type { Locale } from "./i18n";
 
 export type PublicProjectRow = {
@@ -190,4 +191,30 @@ export async function getAbout(locale: Locale) {
     } catch { out[k] = ""; }
   }
   return out;
+}
+
+// --- Order / commission system (phase 2) ---
+// Token lookup is by SHA-256 hash only; the raw token never touches the DB.
+// A missing/unreachable DB returns null, which the order page renders as
+// the same generic "link not valid" state as an unknown token — invalid
+// and expired tokens reveal nothing about any order (no enumeration).
+export type PublicOrder = typeof orders.$inferSelect;
+export async function getOrderByToken(token: string): Promise<PublicOrder | null> {
+  try {
+    if (!token || token.length > 200) return null;
+    const [row] = await getDb().select().from(orders).where(eq(orders.tokenHash, hashOrderToken(token))).limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Invite-link lifetime in days, from the `order_link_expiry_days`
+    setting (default 7). A missing/unreachable DB falls back to 7. */
+export async function getOrderExpiryDays(): Promise<number> {
+  try {
+    return parseExpiryDays(await getSetting("order_link_expiry_days"));
+  } catch {
+    return 7;
+  }
 }

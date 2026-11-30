@@ -4,6 +4,12 @@ import { relations } from "drizzle-orm";
 export const projectStatus = pgEnum("project_status", ["draft", "published", "in_development", "paused", "archived"]);
 export const messageStatus = pgEnum("message_status", ["unread", "read", "in_progress", "done", "archived", "spam"]);
 export const skillLevel = pgEnum("skill_level", ["using", "learning", "used_in_project", "planned"]);
+// Order / commission system (phase 2, 2026-11-30). Status machine, server-enforced:
+//   invited → submitted (locked) → in_progress → delivered → completed.
+// The client fills the form while "invited"; once submitted the order is
+// read-only for both sides (only dates / status / internal notes change).
+export const orderStatus = pgEnum("order_status", ["invited", "submitted", "in_progress", "delivered", "completed"]);
+export const orderProjectType = pgEnum("order_project_type", ["website", "ai", "other"]);
 
 export const admins = pgTable("admins", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -216,6 +222,57 @@ export const adminActivityLogs = pgTable("admin_activity_logs", {
   ipAddress: varchar("ip_address", { length: 64 }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("admin_activity_created_idx").on(t.createdAt)]);
+
+// --- Order / commission system (phase 2) ---
+// tokenHash is the SHA-256 of the invite token; the raw token is NEVER stored
+// (it is shown once to the admin at creation and sent once by email). A token
+// is scoped to exactly one order, expires (default 7 days, setting
+// `order_link_expiry_days`), and is useless after the client submits — the
+// order page then shows the locked read-only view. NO price/amount field
+// exists anywhere in this system, by design.
+export const orders = pgTable("orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tokenHash: text("token_hash").notNull().unique(),
+  clientName: varchar("client_name", { length: 100 }).notNull(),
+  clientEmail: varchar("client_email", { length: 255 }).notNull(),
+  locale: varchar("locale", { length: 10 }).default("zh-TW").notNull(),
+  projectType: orderProjectType("project_type").default("website").notNull(),
+  projectTitle: varchar("project_title", { length: 200 }),
+  description: text("description"),
+  requirements: text("requirements"),
+  referenceLinks: text("reference_links"),
+  desiredDate: varchar("desired_date", { length: 10 }),
+  status: orderStatus("status").default("invited").notNull(),
+  startDate: varchar("start_date", { length: 10 }),
+  estimatedDate: varchar("estimated_date", { length: 10 }),
+  internalNotes: text("internal_notes"),
+  contactMessageId: uuid("contact_message_id").references(() => contactMessages.id, { onDelete: "set null" }),
+  inviteEmailSentAt: timestamp("invite_email_sent_at", { withTimezone: true }),
+  // invite_email_status: "sent" | "not_sent_provider_unset" | "failed"
+  inviteEmailStatus: varchar("invite_email_status", { length: 40 }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("orders_status_idx").on(t.status), index("orders_email_idx").on(t.clientEmail), index("orders_expires_idx").on(t.expiresAt), index("orders_created_idx").on(t.createdAt)]);
+
+// Activity / message log for an order: invite + submit + status/date updates
+// + every email Wei sends the client from the order page. direction:
+// "system" (invite/submit/status), "admin_to_client" (email from Wei),
+// "client_to_admin" (reserved — the client has no message channel yet).
+export const orderMessages = pgTable("order_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  direction: varchar("direction", { length: 20 }).notNull(),
+  kind: varchar("kind", { length: 30 }).notNull(),
+  subject: varchar("subject", { length: 200 }),
+  body: text("body"),
+  emailSent: boolean("email_sent").default(false).notNull(),
+  emailError: text("email_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("order_messages_order_idx").on(t.orderId), index("order_messages_created_idx").on(t.createdAt)]);
 
 export const projectsRelations = relations(projects, ({ many, one }) => ({
   translations: many(projectTranslations),

@@ -37,6 +37,13 @@
 | P-12 | Info | 登入與聯絡限流是行程內記憶體 Map（`auth.ts`、`contact/route.ts`）：Vercel serverless 多實例時，鎖定以實例為單位，攻擊者可分散請求 | 程式碼審查 | 不修復（單一管理員網站可接受；引入 Redis 違反「不加不需要的架構」原則）。已在文件註明；未來流量變大再改 DB 計數 | 限流計數本身需 **NEEDS-LIVE-PROD**（無 DB 時登入在查庫前即 500，無法累計失敗次數；本次 6 次暴力嘗試皆回通用 500，無洩漏） |
 | P-13 | Info | `POST /api/analytics/event` 不需登入（設計如此：匿名第一方統計、30 分鐘去重、忽略 `/admin` 路徑、不存 PII） | 程式碼審查 | 不修復；濫用上限為寫入無意義的統計事件，已去重。動態探測：`/admin/secret` 路徑回 `{"ok":true}` 但不寫入 | — |
 | P-14 | Info | 伺服器 log 以 `console.error` 印出完整錯誤堆疊（僅伺服器端可見） | `/tmp/weiyuen-server.log`：`contact error Error: DATABASE_URL is not set...` + 堆疊 | 不修復（伺服器端記錄是正常做法）；回應端已驗證為通用訊息，無洩漏。正式環境請注意 log 保存期限，不要把 log 公開 | 動態驗證通過：所有錯誤回應皆為通用文字，grep 回應內容無 `stack`、`node_modules`、`drizzle` 字樣 |
+| P-15 | High | 訂單邀請 token 若以明文儲存或可猜測，攻擊者可冒充客戶填寫、查看他人訂單（IDOR / token guessing） | 審查：訂單系統新增 `orders.token_hash` 欄位 | 只存 SHA-256 雜湊，原始 token 永不寫入 DB、不進 log、不回傳給前端；token 為 `crypto.randomBytes(32)` base64url（43 字元、約 256 bit 熵）；比對用 `timingSafeEqual`；查詢只認雜湊；無效/過期 token 一律回通用 404，不洩漏訂單是否存在 | 動態驗證通過：`GET /api/order/<43 個 a>` 回 404 `{"error":"Order not found."}`；`GET /zh-TW/order/<43 個 a>` 與 `/en/...` 回 200 通用「連結無效」頁（0 `[object Object]`、en CJK=0），不含任何訂單資料；單元測試 59/59（token 唯一性、雜湊比對、錯誤 token 不匹配） |
+| P-16 | High | 送出後的訂單若只在 UI 鎖定，攻擊者可直接呼叫 API 改寫已送出的客戶資料 | 審查：`orderUpdateSchema` 曾被考慮納入客戶欄位 | 客戶欄位根本不在更新 schema 內；送出時 UPDATE 帶 `WHERE status = 'invited'`（雙重送出只有一筆成功，另一筆回 409）；狀態機 `canTransition` 只允許向前（invited → submitted → in_progress → delivered → completed），無後退、無跳級 | 程式碼驗證通過；單元測試覆蓋狀態機 12 項（後退/跳級/未知狀態皆拒）；完整送出→鎖定流程需 **NEEDS-LIVE-DB**（無 DB 時送出在查庫後回 500 通用錯誤，見下方複測） |
+| P-17 | Medium | 過期邀請連結若仍可填寫，邀請時效形同虛設 | 審查：`isOrderExpired` 只在 invited 狀態生效 | 過期（invited 且 `expiresAt <= now`）的連結：頁面顯示通用過期公告（不洩漏訂單內容）、POST 回 409；已送出的訂單不受過期影響（鎖定檢視頁持續有效）；預設效期 7 天，`order_link_expiry_days` 設定限 1–30 天 | 單元測試覆蓋（到期邊界、已送出不受過期影響）；真實過期連結頁面需 **NEEDS-LIVE-DB**（需 DB 建立過期訂單） |
+| P-18 | Medium | 訂單公開表單的 CSRF / 暴力送出 / 垃圾訊息 | 審查：新 `POST /api/order/[token]` | 與聯絡表單相同防禦：middleware 全站 Origin 檢查（P-06）+ 路由內雙重檢查、每 IP 每小時 10 次 + 每 token 5 次限流、honeypot `website`（填寫者靜默回 200 假成功）、Zod 伺服器驗證（含參考連結逐行 `https?://` 檢查、日期格式驗證、需同意隱私權） | 動態驗證通過：跨來源 Origin 回 403；honeypot 回 200 `{"ok":true}`；無效 email 回 400；未登入管理訂單 API（GET/POST/PATCH/email/regenerate）皆回 401，管理頁回 307 → `/admin/login` |
+| P-19 | Low | 儲存型 XSS：訂單欄位（描述、需求、備註、信件主旨/內容）含 `<script>` 等字串 | 審查：訂單欄位皆為自由文字 | 防禦與 P-05 相同：全站 `dangerouslySetInnerHTML` 0 次（訂單頁/後台皆以 React 文字節點渲染）；Email HTML 內文一律經 `escapeHtml`（`src/lib/email.ts` 的 `para`/`button`/`shell`）；CSP（P-01）為縱深防禦 | 程式碼驗證通過；含 `<script>` 的訂單在後台以純文字顯示需 **NEEDS-LIVE-DB**（需 DB + 登入後查看） |
+| P-20 | Low | 管理員從訂單頁寄信給客戶時，信件可能夾帶未跳脫的客戶資料或洩漏原始 token | 審查：`sendClientUpdateEmail` 的連結來源 | 更新信不重建訂單連結（原始 token 永不儲存，故無法重建）：信內按鈕指向聯絡頁，內文提醒客戶用原本邀請信的連結查看訂單；信件主旨/內文/日期皆經 `escapeHtml`；Resend API key 只從環境變數讀取，失敗時回 `provider_unset`，絕不印出 key | 程式碼驗證通過；真實寄信需 **NEEDS-LIVE-PROD**（需 `RESEND_API_KEY` + 已驗證網域） |
+| P-21 | Info | 訂單限流是行程內記憶體 Map（與 P-12 相同限制） | 程式碼審查 | 不修復（單一管理員網站可接受；Render 免費方案只有一個實例）。限流計數本身需 **NEEDS-LIVE-PROD** | — |
 
 ## 通過的檢查（無發現）
 
@@ -47,8 +54,16 @@
 - **Secrets：** `grep r03259468 src/` 為 0（信箱只在 `scripts/seed.ts` 的 seed 預設值）；`src/` 無 API key / secret 硬編碼；`.gitignore` 涵蓋 `.env*`、`node_modules/`、`.next/`、`public/uploads/*`。**注意：本 repo 尚未 `git init`，請在第一次提交前確認 `.env.local` 不存在於提交清單。**
 - **聯絡表單：** Zod 伺服器驗證、honeypot（填寫者靜默回 200 假成功）、每 IP 每小時 10 次限流、Origin 檢查（P-06）、需同意隱私權；探測結果：空 body 400、無效 email 400、無同意 400、honeypot 200 假成功。
 - **管理員初始化：** 錯誤 token 回 403 `Setup is disabled`、短密碼回 400；未設定 `ADMIN_SETUP_TOKEN` 時 init 一律 403。
-- **robots / sitemap：** `/robots.txt` 禁爬 `/admin`、`/api/admin`、`/api/auth`；sitemap 只含已發布作品。
+- **robots / sitemap：** `/robots.txt` 禁爬 `/admin`、`/api/admin`、`/api/auth`，以及 `/*/order/`（訂單連結為不可猜測的 token 連結，仍禁止搜尋引擎索引）；sitemap 只含已發布作品。
+- **訂單系統（2026-11-30 新增，見 P-15–P-21）：** token 只存 SHA-256 雜湊（原始 token 永不儲存）、狀態機伺服器端強制向前、送出以 `WHERE status='invited'` 原子鎖定、公開表單與聯絡表單相同 CSRF/限流/honeypot/Zod 防禦、Email 內文全經 `escapeHtml`、未設定 Resend 時流程仍可運作且明確標示未寄出。
 - **上傳：** 僅允許 JPG/PNG/WebP/GIF/AVIF、MIME + magic bytes 雙重驗證、5 MB 上限、隨機 UUID 檔名、不使用使用者檔名、可執行檔拒絕；未登入上傳回 401（連檔名 `../../evil.exe` 的嘗試也一樣）。
+
+## 本次複測（2026-11-30，訂單系統，無 DB 環境）
+
+- `npx tsc --noEmit` exit 0；`npm run build` exit 0（新增路由：`/[locale]/order/[token]`、`/admin/orders`、`/admin/orders/[id]`、`/api/order/[token]`、`/api/admin/orders`、`/api/admin/orders/[id]`、`/api/admin/orders/[id]/email`、`/api/admin/orders/[id]/regenerate`）。
+- 單元測試 `npx tsx scripts/order.test.ts`：59/59 通過（token 生成/雜湊比對、到期邊界、送出條件、鎖定、狀態機、效期解析與夾限、日期驗證、公開檢視去敏）。
+- 無 DB 煙霧測試（`npm run start`，未設定 `DATABASE_URL`）：`GET /zh-TW/order/<無效 token>` 與 `/en/...` 皆 200 通用「連結無效」頁（0 `[object Object]`、en CJK=0、`<html data-theme="cute">`、無粉色 token）；`GET /api/order/<無效 token>` 回 404 通用訊息；`POST /api/order/<無效 token>`（有效表單）回 404（修復前因 `getDb()` 在查庫前拋出而回 500，已修正）；跨來源 Origin 回 403；honeypot 回 200 假成功；無效 email 回 400；未登入管理訂單 API（GET/POST/PATCH/email/regenerate）皆回 401，管理頁回 307 → `/admin/login`；`/robots.txt` 含 `Disallow: /*/order/`。
+- 未驗證（需 live DB / 真實登入）：過期連結頁面、完整送出流程（表單 → 檢查畫面 → 送出 → 阿橘慶祝 → 鎖定唯讀檢視）、管理員建立邀請/重產生連結/填日期/改狀態/寫信給客戶、Resend 真實寄信、含 `<script>` 的訂單在後台純文字顯示。見 TESTING.md #33–#38。
 
 ## 本次複測（2026-11-29，無 DB 環境）
 
@@ -67,3 +82,4 @@
 5. 登入時序量測（P-02）：存在與不存在的 email 回應時間應無系統性差異。
 6. 以 `securityheaders.com` 或 `curl -D -` 檢查正式網域回應標頭（P-01、P-11）。
 7. 部署後 30 天內建議做一次外部弱點掃描（例如 OWASP ZAP）做為第二輪驗證。
+8. 訂單系統上線後重跑（TESTING.md #33–#38）：先跑 `npm run db:migrate` 確認 migration 0004 已套用（`orders` / `order_messages` 表存在），再跑 `npm run seed` 確認 `order_link_expiry_days` / `order_email_from` 已補上；完整邀請→填寫→檢查→送出→鎖定流程、過期連結、重產生連結、日期/狀態更新、寫信給客戶、Resend 真實寄信（設好 `RESEND_API_KEY` + 已驗證網域後）。

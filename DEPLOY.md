@@ -46,6 +46,20 @@ npm run build
 
 > **正式環境不要用 `STORAGE_DRIVER=local`**：`public/uploads` 會在重新部署時消失。先用 R2（或 Supabase Storage，見 0.6）設定好再上線。`src/lib/storage.ts` 的 S3 介面卡已用 `@aws-sdk/client-s3` 實作（`PutObjectCommand` / `DeleteObjectCommand`，上傳前仍會驗證 MIME + 檔案實際內容、5 MB 上限、隨機安全檔名、可執行檔拒絕）；未設定 S3 環境變數時上傳會明確報錯而非靜默丟檔。`S3_PUBLIC_BASE_URL` 留空時，回傳的公開網址為 `<S3_ENDPOINT>/<S3_BUCKET>/<檔名>`；有設公開網域（例如 R2 的 `https://pub-<id>.r2.dev`）時回傳 `<S3_PUBLIC_BASE_URL>/<檔名>`。
 
+### 0.4a 訂單系統上線（migration 0004 + 訂單信件）
+
+> **部署新版程式碼後，正式 DB 必須先套用 migration 0004，訂單系統才會運作。** 在本機對正式 DB 執行一次（`DATABASE_URL` 先設為 Supabase Direct 字串）：
+>
+> ```powershell
+> $env:DATABASE_URL=<redacted>
+> npm run db:migrate
+> npm run seed   # 補上 order_link_expiry_days（預設 7 天）與 order_email_from 兩個設定鍵；重跑不會覆寫已改過的值
+> ```
+>
+> 未套用 migration 時，訂單頁會顯示「連結無效」（不會崩潰），管理後台訂單 API 會回 500 通用錯誤。Supabase SQL Editor 備援檔（`weiyuen-dev-supabase-part*.sql`）是舊版 seed 產生的，**不含** 0004 的 `orders` / `order_messages` 表——不要用它重建訂單表，務必用 `npm run db:migrate`。
+>
+> 訂單信件（邀請信、送出通知、客戶更新信）走 Resend HTTP API，需在 Render 設定 `RESEND_API_KEY` 與 `ORDER_EMAIL_FROM`（寄件者必須是 Resend 已驗證網域的信箱；或在 Admin → Settings → 訂單信件寄件者填寫，環境變數優先）。**未設定時訂單流程仍可正常運作**：邀請連結會顯示在管理後台、送出時仍會通知管理後台與 webhook，只是不寄 Email，介面會明確顯示「未寄出 — 尚未設定 Email 服務」。`RESEND_API_KEY` 是機密，絕對不要寫進程式碼、文件或對話。
+
 ### 0.4 上線後執行 migration、seed、建立管理員（PowerShell）
 
 ```powershell

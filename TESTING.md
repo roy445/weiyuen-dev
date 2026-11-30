@@ -10,7 +10,7 @@
 - **NEEDS-LIVE-PROD**：必須在正式部署（Render + Supabase）後重跑（見 SECURITY.md）。
 - **NEEDS-GITHUB-TOKEN**：必須在已設定 `GITHUB_TOKEN` 的環境執行後才能勾選。
 
-## 32 項驗收測試
+## 38 項驗收測試
 
 | # | 測試 | 如何執行（DATABASE_URL 設定後） | 狀態 |
 |---|---|---|---|
@@ -46,6 +46,12 @@
 | 30 | 主題系統 + 後台切換 + 自動排程 + 季節阿橘 | (a) 登入後到 Admin → Settings → 網站主題：切 `christmas`，開 `/zh-TW` 確認整站變暖紅＋聖誕綠、阿橘戴聖誕帽；切 `halloween` 確認南瓜橘配色、阿橘戴巫師帽；切 `premium` 確認米白＋深藍＋銅金、按鈕與卡片變方形、阿橘繫領結；切回「自動」確認恢復可愛黃橘；(b) 切換主題時 `/admin`、`/admin/login` 永遠可進入，登出再登入正常；(c) 主題自動排程：新增一筆「christmas、今天～明天、啟用」，在手動主題為「自動」時開前台確認顯示聖誕主題；把該筆停用，確認恢復預設；手動選 `halloween` 後確認排程不再覆蓋（手動永遠優先）；(d) 另測：非法值（如 `banana`）直接呼叫 `POST /api/admin/settings` 應回 400；(e) 重跑 `npm run seed` 後確認手動主題與排程未被重設；(f) 另測：系統日期在 10 月時（或改排程日期覆蓋今天）確認萬聖節自動生效，12 月時聖誕節自動生效 | NEEDS-LIVE-DB（主題讀寫皆經 `site_settings`；無 DB 時前台預設 cute、後台控制項載入後顯示預設值——已於無 DB 煙霧測試確認頁面不崩潰；排程邏輯已由單元測試覆蓋） |
 | 31 | 優惠公告橫幅（無價格） | (a) 登入後到 Admin → Settings → 優惠公告：勾選顯示、填中文標籤與中英文訊息（不含任何價格或金額），儲存後開 `/zh-TW` 確認頂部出現公告橫幅（標籤＋訊息），開 `/en` 確認顯示英文訊息；(b) 點橫幅的 ×，確認橫幅消失、重整後恢復（僅當次造訪關閉）；(c) 把公告綁定 `christmas` 主題，確認在可愛主題下不顯示、切聖誕主題後顯示；(d) 取消勾選，確認橫幅消失；(e) 全站 grep 價格相關欄位，確認公告流程沒有任何價格/金額欄位或文字 | NEEDS-LIVE-DB（公告讀寫皆經 `site_settings`；無 DB 時橫幅不顯示、前台不崩潰——已於無 DB 煙霧測試確認） |
 | 32 | 合作推薦區塊（僅用已核實事實） | 開 `/zh-TW` 與 `/en` 首頁，確認服務區下方出現合作推薦區塊：阿橘 pointing 造型、標題「想找人做網站或 AI 整合嗎？」/ "Need a website or AI integration?"、介紹 Wei 為學生獨立開發者與 Full-Stack & AI Developer、邀請訪客推薦他給需要網站或 AI 整合的人、聯絡 CTA 與公開信箱 r03259468@gmail.com；(b) 確認區塊內沒有客戶、數據、見證、年資或證照等未經核實的內容；(c) 點聯絡 CTA 確認進 `/contact`；(d) 英文版該區塊 CJK 計數為 0 | NEEDS-LIVE-DB（無 DB 時首頁已於煙霧測試確認推薦區塊出現且含正確文字；信箱為 seed 預設值） |
+| 33 | 訂單邀請建立與寄信（管理後台） | (a) 先跑 `npm run db:migrate`，確認 migration `drizzle/0004_order_system.sql` 已套用（`orders` / `order_messages` 表存在，`orders.token_hash` 唯一）；再跑 `npm run seed`，確認 `order_link_expiry_days`（預設 7）與 `order_email_from` 已補上，重跑不覆寫；(b) 登入後到 Admin → Orders 建立邀請（姓名/Email/類型），確認回傳一次性連結、列表出現該訂單（狀態 invited、到期日正確）；(c) 未設定 `RESEND_API_KEY` 時建立邀請，確認流程仍成功、介面明確顯示「未寄出 — 尚未設定 Email 服務」、不崩潰；設定好 Resend（`RESEND_API_KEY` + 已驗證網域的 `ORDER_EMAIL_FROM`）後再建一筆，確認客戶收到黃橘品牌邀請信（主旨正確、含連結與到期日、無任何價格文字）；(d) 從 Admin → Messages 點某則訊息的「建立邀請」，確認訂單表單已帶入該聯絡人姓名/Email；(e) 未登入時 `GET /api/admin/orders`、`POST /api/admin/orders` 皆回 401，`/admin/orders` 導向 `/admin/login` | NEEDS-LIVE-DB（未登入 401 與頁面導向已於無 DB 煙霧測試確認；建立邀請與寄信需 live DB + Resend 設定） |
+| 34 | 訂單公開頁：填寫 → 檢查 → 送出 → 鎖定 | (a) 用邀請連結開 `/zh-TW/order/<token>`，確認表單出現（姓名/Email/專案類型/專案名稱/內容/需求/參考連結/希望完成日期），樣式跟隨當前主題、手機 360px 無橫向溢出、輸入框 16px、按鈕 44px；(b) 填寫後點送出，確認先出現檢查畫面（全部內容一覽），點「回去修改」可改、點「確認送出」才送出；(c) 送出後看到阿橘慶祝動畫 + 謝謝畫面（開減動效時動畫靜止）；(d) 再開同一連結，確認為鎖定唯讀檢視（內容不可改、顯示「已送出」狀態）；(e) 直接呼叫 `POST /api/order/<token>` 再送一次，確認回 409；(f) 開 `/en/order/<token>` 確認英文版 CJK 為 0、無 `[object Object]`；(g) 訂單頁只顯示兩個合作原則（交付後才付款、可修改但有條件），不出現任何金額或詳細條件全文 | NEEDS-LIVE-DB（無 DB 時無效 token 已於煙霧測試確認回通用「連結無效」頁；完整流程需 live DB） |
+| 35 | 訂單連結安全：無效 / 過期 / 猜測 / 重新產生 | (a) 亂打一個 token 開訂單頁，確認顯示通用「連結無效」，不洩漏任何訂單資料；`GET /api/order/<亂 token>` 回 404 通用訊息；(b) 建一個效期 1 天的邀請、等過期（或改 DB 的 `expires_at` 為過去），開連結確認顯示過期公告、POST 回 409；(c) 用已送出訂單的連結確認仍可看鎖定檢視（不受過期影響）；(d) 在 Admin → 訂單詳情點「重新產生連結」，確認舊連結立即失效（開舊連結顯示無效）、新連結可用、客戶收到新邀請信；(e) 檢查 DB：`orders.token_hash` 為 SHA-256（64 字元 hex），原始 token 不存在於 DB、log 或任何回應中 | NEEDS-LIVE-DB（無效 token 已於無 DB 煙霧測試確認；過期/重產生需 live DB） |
+| 36 | 管理員訂單管理：日期、狀態、寫信、內部備註 | (a) 客戶送出後，Wei 收到通知（管理後台訂單列表出現已送出訂單；有設 Resend 時公開聯絡信箱收到通知信）；(b) 到訂單詳情填開始日期與預計完成日期，儲存後客戶開鎖定檢視頁可看到兩個日期；(c) 狀態依序切 submitted → in_progress → delivered → completed，確認每步皆可、跳級（如 submitted → delivered）與後退（如 delivered → in_progress）皆被拒（API 回 409）；(d) 在訂單頁寫信給客戶（主旨+內容、勾選附上日期與狀態），確認客戶收到信（黃橘品牌、含日期與狀態、無價格文字）、訂單活動紀錄出現該信；未設 Resend 時確認介面顯示未寄出、訊息仍記錄在案；(e) 內部備註只在後台可見，客戶鎖定檢視頁絕不出現；(f) 嘗試用 PATCH 改客戶填寫的內容（如 description），確認 API 拒絕或忽略（客戶欄位不在更新 schema 內）；(g) 含 `<script>` 的訂單內容在後台與客戶頁皆以純文字顯示 | NEEDS-LIVE-DB（狀態機已由單元測試覆蓋；其餘需 live DB + 登入 + Resend 設定） |
+| 37 | 訂單信件服務未設定時的優雅降級 | 不設 `RESEND_API_KEY` / `ORDER_EMAIL_FROM`：(a) 建立邀請、客戶送出、管理員寫信皆不崩潰；(b) 介面明確顯示信件未寄出（原因為 provider 未設定），訂單活動紀錄標示 email 未寄出；(c) 管理後台訂單列表仍即時出現新送出的訂單（不依賴 Email）；(d) 設定好 Resend 後重試，確認信件可寄出 | NEEDS-LIVE-DB（未設 provider 時建立邀請的降級行為需 live DB 驗證；無 DB 時訂單 API 在查庫後回 500 通用錯誤） |
+| 38 | 訂單系統英文版零中文 + 無價格 | (a) 用 `curl` 抓 `/en/order/<有效 token>`（填寫頁、檢查頁、鎖定檢視頁）與邀請信英文版全文，對回應 grep CJK 範圍（`[\u4e00-\u9fff]`），計數必須為 0（包含阿橘 aria-label 應為 A-Ju、按鈕、狀態標籤、合作原則）；(b) 全站 grep 訂單相關程式碼、表單、信件範本，確認沒有任何價格/金額欄位或文字（只有註解寫明「無價格」）；(c) 切換到中文確認 `/zh-TW/order/<token>` 各狀態頁仍正常顯示中文 | NEEDS-LIVE-DB（無 DB 時無效 token 的英文頁已於煙霧測試確認 CJK=0；有效訂單頁面需 live DB） |
 
 ## Build 驗證（已在 VM 執行）
 
@@ -73,6 +79,7 @@ npm run db:generate
 - 網站狀態：無 DB 時前台預設 `online`（無橫幅、無公告頁、不崩潰）；`GET /api/admin/settings` 未登入 → 401
 - 主題與公告（2026-11-30 主題改版）：無 DB 時前台預設可愛黃橘主題（`<html data-theme="cute">`，無粉色、無黑色主題 token）、優惠公告預設不顯示、首頁出現合作推薦區塊（含「想找人做網站或 AI 整合嗎？」與公開信箱），且無 `[object Object]`；英文版 CJK 仍為 0。主題解析邏輯（手動優先 > 排程 > 預設節日 > cute）由 `src/lib/theme.ts` 單元測試覆蓋（見下方）。
 - AI Import：`GET /admin/ai-import` 未登入 → 307 導向 `/admin/login`；`POST /api/admin/ai-import` 未登入 → 401（見 TESTING.md #22）
+- 訂單系統（2026-11-30，見 #33–#38）：`GET /zh-TW/order/<43 個 a>` 與 `/en/...` 皆 200 通用「連結無效」頁（0 `[object Object]`、en CJK=0、`<html data-theme="cute">`、無粉色 token）；`GET /api/order/<無效 token>` 回 404 通用訊息；`POST /api/order/<無效 token>`（有效表單）回 404（修復前因 `getDb()` 在查庫前拋出而回 500，已修正並重測）；跨來源 Origin 回 403；honeypot 回 200 假成功；無效 email 回 400；未登入管理訂單 API（`GET/POST /api/admin/orders`、`PATCH /api/admin/orders/[id]`、`POST .../email`、`POST .../regenerate`）皆回 401，管理頁回 307 → `/admin/login`；`/robots.txt` 含 `Disallow: /*/order/`；單元測試 `npx tsx scripts/order.test.ts` 59/59 通過。未驗證（需 live DB）：過期連結、完整送出流程、鎖定後檢視、檢查畫面、阿橘慶祝動畫、管理員建立/重產生/填日期/改狀態/寫信、Resend 真實寄信。
 
 ## 本機 Postgres（Windows，測試用）
 

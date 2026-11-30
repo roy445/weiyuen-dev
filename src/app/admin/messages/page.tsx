@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
@@ -26,7 +27,7 @@ export default async function AdminMessages({ searchParams }: { searchParams: { 
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{m.name} <span className="font-normal text-muted">· {m.email}</span></p><MessageStatus id={m.id} status={m.status} /></div>
             <p className="mt-1 text-xs text-muted">{m.publicId} · {m.type} · {m.createdAt ? new Date(m.createdAt).toLocaleString(locale) : ""}{m.projectName ? ` · ${m.projectName}` : ""}{m.budget ? ` · ${t("messages.budget")} ${m.budget}` : ""}{m.timeline ? ` · ${t("messages.timeline")} ${m.timeline}` : ""}</p>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{m.details}</p>
-            <div className="mt-3 flex gap-3 text-xs"><DeleteButton url={`/api/admin/messages?id=${m.id}`} label={t("messages.delete")} locale={locale} /></div>
+            <div className="mt-3 flex gap-3 text-xs"><DeleteButton url={`/api/admin/messages?id=${m.id}`} label={t("messages.delete")} locale={locale} /><Link href={`/admin/orders?from=${m.id}`} className="font-medium text-accent underline">{t("orders.fromMessage")}</Link></div>
           </article>
         ))}</div>
       )}

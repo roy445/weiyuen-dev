@@ -64,4 +64,57 @@ export const aiImportSchema = z.object({
 });
 export const serviceSchema = z.object({ slug: z.string().regex(/^[a-z0-9-]+$/), titleZh: z.string().min(1).max(200), titleEn: z.string().min(1).max(200), descriptionZh: z.string().max(2000).optional(), descriptionEn: z.string().max(2000).optional(), isPublic: z.boolean().optional() });
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(200) });
+
+// --- Order / commission system (phase 2) ---
+// Public client form: detailed enough to avoid later disputes. There is
+// deliberately NO price/amount field anywhere — payment is only after
+// delivery and never appears in a form or email.
+const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Invalid date." }).refine((v) => {
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}, { message: "Invalid date." });
+const optionalDate = dateString.optional().or(z.literal(""));
+export const orderFormSchema = z.object({
+  clientName: z.string().trim().min(1).max(100),
+  clientEmail: z.string().trim().email().max(255),
+  projectType: z.enum(["website", "ai", "other"]),
+  projectTitle: z.string().trim().max(200).optional().or(z.literal("")),
+  description: z.string().trim().min(10).max(5000),
+  requirements: z.string().trim().max(5000).optional().or(z.literal("")),
+  referenceLinks: z.string().trim().max(2000).optional().or(z.literal("")).refine((v) => {
+    if (!v) return true;
+    return v.split("\n").map((l) => l.trim()).filter(Boolean).every((l) => /^https?:\/\/\S+$/.test(l));
+  }, { message: "Reference links must be http(s) URLs, one per line." }),
+  desiredDate: optionalDate,
+  consent: z.literal(true, { errorMap: () => ({ message: "Privacy consent is required." }) }),
+  honeypot: z.string().max(0).optional().or(z.literal("")),
+});
+// Admin creates an invite: the raw token is returned ONCE in the response
+// (and sent by email); only its hash is stored.
+export const orderCreateSchema = z.object({
+  clientName: z.string().trim().min(1).max(100),
+  clientEmail: z.string().trim().email().max(255),
+  locale: z.enum(["zh-TW", "en"]).optional(),
+  projectType: z.enum(["website", "ai", "other"]).optional(),
+  expiryDays: z.number().int().min(1).max(30).optional(),
+  contactMessageId: z.string().uuid().optional().or(z.literal("")),
+  sendInvite: z.boolean().optional(),
+});
+// Admin updates an order: ONLY dates, status and internal notes. The
+// client-submitted fields are locked server-side once submitted — they are
+// not in this schema at all, so no request can change them.
+export const orderUpdateSchema = z.object({
+  id: z.string().uuid(),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().or(z.literal("")),
+  estimatedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().or(z.literal("")),
+  status: z.enum(["invited", "submitted", "in_progress", "delivered", "completed"]).optional(),
+  internalNotes: z.string().max(5000).optional().or(z.literal("")),
+});
+// Admin emails the client from the order page (questions / updates).
+export const orderEmailSchema = z.object({
+  id: z.string().uuid(),
+  subject: z.string().trim().min(1).max(200),
+  message: z.string().trim().min(1).max(5000),
+  includeDates: z.boolean().optional(),
+});
 export function escapeHtml(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }

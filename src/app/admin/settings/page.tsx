@@ -14,7 +14,7 @@ async function getMap(keys: string[]) {
 export default async function AdminSettings() {
   const locale = getAdminLocale();
   const t = (key: string) => adminT(locale, key);
-  const s = await getMap(["site_name", "tagline", "contact_email", "github_url", "announcement", "footer_text", "privacy_policy"]);
+  const s = await getMap(["site_name", "tagline", "contact_email", "github_url", "announcement", "footer_text", "privacy_policy", "order_link_expiry_days", "order_email_from"]);
   return (
     <div>
       <h1 className="text-2xl font-bold">Settings</h1>
@@ -24,6 +24,8 @@ export default async function AdminSettings() {
         <ThemeControl locale={locale} />
         <ThemeScheduleControl locale={locale} />
         <PromoControl locale={locale} />
+        <SettingsField settingKey="order_link_expiry_days" label={t("settings.orderExpiry")} initial={s.order_link_expiry_days.value || "7"} locale={locale} />
+        <SettingsField settingKey="order_email_from" label={t("settings.orderEmailFrom")} initial={s.order_email_from.value} locale={locale} />
         <SettingsField settingKey="site_name" label={t("settings.siteName")} initial={s.site_name.value || "WEIYUEN.DEV"} locale={locale} />
         <SettingsField settingKey="tagline" label={t("settings.tagline")} initial={s.tagline.value || "Building Ideas Into Real Products."} locale={locale} />
         <SettingsField settingKey="contact_email" label={t("settings.contactEmail")} initial={s.contact_email.value} locale={locale} />
