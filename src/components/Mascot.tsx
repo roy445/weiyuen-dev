@@ -29,9 +29,14 @@
 //   "premium" — black vest + white shirt collar + black bow tie + gold
 //     buttons; sprout as usual.
 //   "cute" — sprout as usual.
-// The base model (round body, face, big sparkly eyes, smile, blush) is
+// The base model (round body, big starry eyes, smile, blush) is
 // IDENTICAL in every season — only the integrated costume changes. Never
-// an overlay layer (see the note above SantaHatBack).
+// an overlay layer (see the note above SantaHatBack). Base redrawn
+// 2026-11-30 from the approved base three-view sheet (front view):
+// big starry eyes, large warm blush, broad two-leaf sprout, stubby
+// filled arms + short stub legs, warm dark-brown outline, shaded
+// bottom band. The old base (small oval eyes with lashes, thin line
+// arms, dark ellipse feet) did not match the sheet.
 //
 // Animation: CSS keyframes in globals.css — gentle bobbing on every variant,
 // blinking eyes, waving arm (wave), typing laptop + blinking cursor (coding),
@@ -62,18 +67,70 @@ export type ThemeSeason = ThemeId;
 const BODY = "#FF9F1C";
 const BODY_LIGHT = "#FFC93C";
 const BODY_DARK = "#EA7A28";
+// Warm dark-brown outline of the approved base sheet (front view): the
+// sheet's outline is a reddish brown, not near-black — it is what makes
+// the round body read as a little orange rather than a cartoon ball.
+const OUTLINE = "#7C3410";
 const INK = "#3D2C1E";
-const BLUSH = "#FFB27A";
+const BLUSH = "#FF9A5C";
 const LAPTOP = "#FFF8EC";
 const SCREEN = "#FFE08A";
 
+// BASE MODEL — redrawn 2026-11-30 from the APPROVED base three-view sheet
+// (front view, left figure): round chubby body, BIG round starry eyes
+// (black with a large white 4-point sparkle + a small sparkle + a warm
+// orange crescent at the bottom of each eye), large warm blush ovals
+// below the eyes, a small open smile, a broad two-leaf sprout, stubby
+// filled arms at the sides and short stub legs under the body, warm
+// orange with a dark-brown outline and a darker-orange shaded band at
+// the bottom of the body. The previous base (small vertical-oval eyes
+// with lashes, thin line arms, dark ellipse feet, pale blush, thin
+// sprout) did NOT match the sheet — that was the bug this redraw fixes.
+// The base is IDENTICAL in every season; only the integrated costume
+// (see the seasonal components below) changes.
+function StarSparkle({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  // A 4-point star: two overlapping diamonds read as one sparkle.
+  return (
+    <path
+      d={`M ${cx} ${cy - r} L ${cx + r * 0.28} ${cy - r * 0.28} L ${cx + r} ${cy} L ${cx + r * 0.28} ${cy + r * 0.28} L ${cx} ${cy + r} L ${cx - r * 0.28} ${cy + r * 0.28} L ${cx - r} ${cy} L ${cx - r * 0.28} ${cy - r * 0.28} Z`}
+      fill="#FFFFFF"
+    />
+  );
+}
+
+// One big starry eye, centred at (cx, cy), radius 17 — as in the sheet:
+// black eye, white crescent at the upper-left, a large sparkle, a small
+// sparkle at the lower-right, and a warm orange crescent along the bottom.
+function StarryEye({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <g>
+      <defs>
+        <clipPath id={`aju-eye-${cx}`}>
+          <circle cx={cx} cy={cy} r="17" />
+        </clipPath>
+      </defs>
+      <circle cx={cx} cy={cy} r="17" fill="#1B120C" />
+      <g clipPath={`url(#aju-eye-${cx})`}>
+        {/* White crescent, upper-left. */}
+        <path d={`M ${cx - 15} ${cy - 6} Q ${cx - 12} ${cy - 16} ${cx - 2} ${cy - 15} Q ${cx - 10} ${cy - 10} ${cx - 11} ${cy - 2} Z`} fill="#FFFFFF" opacity="0.95" />
+        {/* Warm orange crescent along the bottom of the eye. */}
+        <path d={`M ${cx - 15} ${cy + 8} Q ${cx} ${cy + 17} ${cx + 15} ${cy + 8} Q ${cx} ${cy + 12} ${cx - 15} ${cy + 8} Z`} fill="#E8734A" />
+        <ellipse cx={cx} cy={cy + 15} rx="10" ry="4" fill="#C75B2A" opacity="0.8" />
+      </g>
+      <StarSparkle cx={cx - 1} cy={cy - 2} r={8} />
+      <StarSparkle cx={cx + 8} cy={cy + 7} r={4} />
+      <circle cx={cx - 9} cy={cy - 9} r="1.6" fill="#FFFFFF" opacity="0.9" />
+    </g>
+  );
+}
+
 function Face({ sleeping, happy }: { sleeping?: boolean; happy?: boolean }) {
   if (sleeping) {
-    // Closed sleepy eyes + small "o" mouth.
+    // Closed sleepy eyes + small "o" mouth, at the starry-eye centres.
     return (
       <g stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none">
-        <path d="M78 108 Q 86 114 94 108" />
-        <path d="M126 108 Q 134 114 142 108" />
+        <path d="M70 106 Q 84 114 98 106" />
+        <path d="M122 106 Q 136 114 150 106" />
         <ellipse cx="110" cy="128" rx="5" ry="6" fill={INK} stroke="none" />
       </g>
     );
@@ -82,53 +139,58 @@ function Face({ sleeping, happy }: { sleeping?: boolean; happy?: boolean }) {
     // Happy closed eyes (⌒ ⌒) + open smile.
     return (
       <g stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none">
-        <path d="M76 106 Q 86 96 96 106" />
-        <path d="M124 106 Q 134 96 144 106" />
-        <path d="M96 124 Q 110 140 124 124" />
+        <path d="M68 108 Q 84 94 100 108" />
+        <path d="M120 108 Q 136 94 152 108" />
+        <path d="M94 122 Q 110 142 126 122" />
       </g>
     );
   }
-  // Default open eyes + smile. Big round eyes with two highlights and tiny
-  // lashes (the cute DEMO look); the eyes live in their own group so the
-  // CSS blink (a quick scaleY squash) only affects them, not the smile.
+  // Default open starry eyes + small open smile. The eyes live in their
+  // own group so the CSS blink (a quick scaleY squash) only affects
+  // them, not the smile.
   return (
     <g>
       <g className="mascot-eyes">
-        <ellipse cx="86" cy="106" rx="7.5" ry="10" fill={INK} />
-        <ellipse cx="134" cy="106" rx="7.5" ry="10" fill={INK} />
-        <circle cx="88.5" cy="102" r="2.6" fill="#FFF8EC" />
-        <circle cx="136.5" cy="102" r="2.6" fill="#FFF8EC" />
-        <circle cx="83.5" cy="109" r="1.4" fill="#FFF8EC" />
-        <circle cx="131.5" cy="109" r="1.4" fill="#FFF8EC" />
+        <StarryEye cx={84} cy={106} />
+        <StarryEye cx={136} cy={106} />
       </g>
-      {/* Tiny eyelashes above the outer eye corners. */}
-      <g stroke={INK} strokeWidth="2.5" strokeLinecap="round" fill="none">
-        <path d="M76 96 L 72 91" />
-        <path d="M82 94 L 80 88" />
-        <path d="M144 96 L 148 91" />
-        <path d="M138 94 L 140 88" />
-      </g>
-      <path d="M94 124 Q 110 138 126 124" stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />
+      {/* Small open smile, filled warm red-orange with a tongue hint. */}
+      <path d="M94 122 Q 110 141 126 122 Q 110 129 94 122 Z" fill="#E2572B" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      <ellipse cx="110" cy="130" rx="6" ry="3" fill="#FF8A5C" />
     </g>
   );
 }
 
 function Blush() {
+  // Large warm blush ovals below the eyes, as in the sheet, each with
+  // two tiny white shine dots.
   return (
-    <g fill={BLUSH} opacity="0.95">
-      <ellipse cx="66" cy="122" rx="11" ry="6.5" />
-      <ellipse cx="154" cy="122" rx="11" ry="6.5" />
+    <g>
+      <g fill={BLUSH} opacity="0.9">
+        <ellipse cx="62" cy="126" rx="14" ry="8.5" />
+        <ellipse cx="158" cy="126" rx="14" ry="8.5" />
+      </g>
+      <g fill="#FFFFFF" opacity="0.85">
+        <circle cx="58" cy="123" r="1.5" />
+        <circle cx="65" cy="127" r="1.2" />
+        <circle cx="154" cy="123" r="1.5" />
+        <circle cx="161" cy="127" r="1.2" />
+      </g>
     </g>
   );
 }
 
-// Tiny green sprout on top of the orange — the "just picked, still growing" bit.
+// Broad two-leaf sprout on top of the orange, as in the sheet: a short
+// thick stem with two wide leaves spreading left and right, each with a
+// lighter highlight. The "just picked, still growing" bit.
 function Sprout() {
   return (
-    <g>
-      <path d="M110 34 Q 110 20 110 14" stroke="#5FA87C" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M110 22 Q 90 8 80 20 Q 94 34 110 22" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
-      <path d="M110 20 Q 130 4 140 18 Q 126 32 110 20" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+    <g strokeLinejoin="round">
+      <path d="M110 44 Q 110 28 110 16" stroke="#4E9A5F" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d="M110 26 Q 86 2 74 14 Q 84 34 110 26" fill="#8CC96A" stroke="#4E9A5F" strokeWidth="2.5" />
+      <path d="M110 24 Q 134 0 146 12 Q 136 32 110 24" fill="#8CC96A" stroke="#4E9A5F" strokeWidth="2.5" />
+      <path d="M82 16 Q 92 10 102 16" stroke="#B5E39A" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.8" />
+      <path d="M118 14 Q 128 8 138 14" stroke="#B5E39A" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.8" />
     </g>
   );
 }
@@ -185,13 +247,15 @@ function SantaBrim() {
 
 // Christmas: the sprout PEEKS OUT from behind the Santa hat at the
 // upper-left, exactly as in the approved sheet — drawn BEFORE the hat so
-// the dome covers the stem's base and only the leaves show.
+// the dome covers the stem's base and only the broad leaves show. Same
+// broad-leaf sprout style as the new base Sprout.
 function ChristmasSprout() {
   return (
     <g strokeLinejoin="round">
-      <path d="M62 42 Q 56 32 50 26" stroke="#5FA87C" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M50 26 Q 30 8 22 20 Q 36 34 50 26" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
-      <path d="M52 24 Q 46 4 58 8 Q 60 20 52 24" fill="#8CC9A8" stroke="#5FA87C" strokeWidth="2" />
+      <path d="M62 44 Q 54 32 48 24" stroke="#4E9A5F" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d="M48 26 Q 26 6 16 18 Q 28 36 48 26" fill="#8CC96A" stroke="#4E9A5F" strokeWidth="2.5" />
+      <path d="M50 24 Q 42 2 56 6 Q 60 20 50 24" fill="#8CC96A" stroke="#4E9A5F" strokeWidth="2.5" />
+      <path d="M26 20 Q 34 14 44 18" stroke="#B5E39A" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.8" />
     </g>
   );
 }
@@ -360,31 +424,57 @@ export default function Mascot({
   // artwork shifted down behind a ledge (see below).
   const inner = (
     <>
-      {/* Feet */}
-      <ellipse cx="86" cy="200" rx="14" ry="7" fill={BODY_DARK} />
-      <ellipse cx="134" cy="200" rx="14" ry="7" fill={BODY_DARK} />
+      {/* Short stub legs under the body (sheet front view): drawn before
+          the body circle so their tops tuck behind it and only the stubs
+          show below. Outlined capsules: a dark-brown under-stroke, then
+          the body orange on top. */}
+      <g strokeLinecap="round" fill="none">
+        <path d="M86 184 L 86 206" stroke={OUTLINE} strokeWidth="24" />
+        <path d="M86 184 L 86 206" stroke={BODY} strokeWidth="17" />
+        <path d="M134 184 L 134 206" stroke={OUTLINE} strokeWidth="24" />
+        <path d="M134 184 L 134 206" stroke={BODY} strokeWidth="17" />
+      </g>
       {/* Right arm: pointing (pointing variant), waving (wave), raised
-          (happy / celebrating), resting otherwise. */}
+          (happy / celebrating), resting otherwise. Stubby filled
+          capsules at the body's sides (sheet front view), same double-
+          stroke outline technique as the legs; the hand is a round
+          orange ball. Drawn before the body so the shoulder tucks
+          behind it. */}
       {variant === "pointing" ? (
         <g className="mascot-point-arm">
-          <path d="M158 126 L 190 122" stroke={BODY_DARK} strokeWidth="10" strokeLinecap="round" fill="none" />
-          <circle cx="194" cy="122" r="10" fill={BODY} stroke={BODY_DARK} strokeWidth="3" />
-          <path d="M206 116 l 8 0 M206 122 l 10 0 M206 128 l 8 0" stroke={BODY_DARK} strokeWidth="3" strokeLinecap="round" />
+          <path d="M162 126 L 190 122" stroke={OUTLINE} strokeWidth="17" strokeLinecap="round" fill="none" />
+          <path d="M162 126 L 190 122" stroke={BODY} strokeWidth="11" strokeLinecap="round" fill="none" />
+          <circle cx="194" cy="122" r="10" fill={BODY} stroke={OUTLINE} strokeWidth="3" />
+          <path d="M206 116 l 8 0 M206 122 l 10 0 M206 128 l 8 0" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" />
         </g>
       ) : (
         <g className={variant === "wave" || variant === "celebrating" ? "mascot-wave-arm" : undefined}>
-          <path d="M158 128 Q 186 116 188 88" stroke={BODY_DARK} strokeWidth="10" strokeLinecap="round" fill="none" />
-          <circle cx="188" cy="82" r="11" fill={BODY} stroke={BODY_DARK} strokeWidth="3" />
+          {variant === "wave" || variant === "celebrating" ? (
+            <>
+              <path d="M160 122 Q 182 112 186 88" stroke={OUTLINE} strokeWidth="17" strokeLinecap="round" fill="none" />
+              <path d="M160 122 Q 182 112 186 88" stroke={BODY} strokeWidth="11" strokeLinecap="round" fill="none" />
+              <circle cx="188" cy="80" r="11" fill={BODY} stroke={OUTLINE} strokeWidth="3" />
+            </>
+          ) : (
+            <>
+              <path d="M164 130 Q 182 142 182 162" stroke={OUTLINE} strokeWidth="17" strokeLinecap="round" fill="none" />
+              <path d="M164 130 Q 182 142 182 162" stroke={BODY} strokeWidth="11" strokeLinecap="round" fill="none" />
+            </>
+          )}
         </g>
       )}
       {/* Left arm: hand on chin (thinking), resting otherwise. */}
       {variant === "thinking" ? (
         <g>
-          <path d="M62 128 Q 42 122 52 100" stroke={BODY_DARK} strokeWidth="10" strokeLinecap="round" fill="none" />
-          <circle cx="54" cy="96" r="10" fill={BODY} stroke={BODY_DARK} strokeWidth="3" />
+          <path d="M62 128 Q 42 122 52 100" stroke={OUTLINE} strokeWidth="17" strokeLinecap="round" fill="none" />
+          <path d="M62 128 Q 42 122 52 100" stroke={BODY} strokeWidth="11" strokeLinecap="round" fill="none" />
+          <circle cx="54" cy="96" r="10" fill={BODY} stroke={OUTLINE} strokeWidth="3" />
         </g>
       ) : (
-        <path d="M62 128 Q 40 140 38 158" stroke={BODY_DARK} strokeWidth="10" strokeLinecap="round" fill="none" />
+        <g strokeLinecap="round" fill="none">
+          <path d="M56 130 Q 38 142 38 162" stroke={OUTLINE} strokeWidth="17" />
+          <path d="M56 130 Q 38 142 38 162" stroke={BODY} strokeWidth="11" />
+        </g>
       )}
       {/* Seasonal headwear + back pieces, integrated: the hat's body is
           drawn behind the head so it grows out of the skull; the brim
@@ -394,11 +484,25 @@ export default function Mascot({
       {!sleeping && season === "christmas" ? <ChristmasSprout /> : null}
       {!sleeping && season === "christmas" ? <SantaHatBack /> : null}
       {!sleeping && season === "halloween" ? <WitchHatBack /> : null}
-      {/* Body: a round little orange */}
-      <circle cx="110" cy="118" r="78" fill={BODY} stroke={INK} strokeWidth="4" />
-      <path d="M52 96 Q 66 44 110 40 Q 154 44 168 96 Q 140 66 110 66 Q 80 66 52 96" fill={BODY_LIGHT} opacity="0.7" />
-      {/* Belly patch */}
-      <ellipse cx="110" cy="168" rx="34" ry="18" fill="#FFD08A" opacity="0.55" />
+      {/* Body: a round little orange (sheet front view). Warm dark-brown
+          outline; a soft top-left light (gloss spots) and a darker
+          orange shaded band along the bottom, both clipped to the body
+          circle so they never spill past the outline. */}
+      <defs>
+        <clipPath id="aju-body">
+          <circle cx="110" cy="118" r="78" />
+        </clipPath>
+      </defs>
+      <circle cx="110" cy="118" r="78" fill={BODY} stroke={OUTLINE} strokeWidth="5" />
+      <g clipPath="url(#aju-body)">
+        <path d="M40 160 Q 110 196 180 160 L 180 200 L 40 200 Z" fill="#E8730C" opacity="0.45" />
+        <path d="M52 96 Q 66 44 110 40 Q 154 44 168 96 Q 140 66 110 66 Q 80 66 52 96" fill={BODY_LIGHT} opacity="0.7" />
+      </g>
+      {/* Gloss highlights, upper-left — same light as the sheet. */}
+      <g fill="#FFFFFF">
+        <ellipse cx="74" cy="66" rx="11" ry="6" transform="rotate(-28 74 66)" opacity="0.55" />
+        <circle cx="60" cy="86" r="4" opacity="0.4" />
+      </g>
       {/* Brim bands (after the body circle so they sit on the head, hugging
           its curve) and the seasonal outfits. The base sprout shows only
           when no hat covers it — Christmas has its own peeking sprout
@@ -408,7 +512,7 @@ export default function Mascot({
       {season === "halloween" ? <HalloweenCapeCollar /> : null}
       {season === "christmas" ? <ChristmasCoat /> : null}
       {season === "christmas" ? <ChristmasScarf /> : null}
-      {season === "halloween" || season === "christmas" ? null : <Sprout />}
+      {!sleeping && season !== "halloween" && season !== "christmas" ? <Sprout /> : null}
       {season === "premium" ? <PremiumOutfit /> : null}
       <Blush />
       {/* While jumping, 阿橘 flashes happy eyes for a moment. */}
@@ -433,9 +537,10 @@ export default function Mascot({
       ) : null}
       {/* Happy / celebrating: left arm up too. */}
       {happy ? (
-        <g>
-          <path d="M62 128 Q 38 112 36 92" stroke={BODY_DARK} strokeWidth="10" strokeLinecap="round" fill="none" />
-          <circle cx="36" cy="86" r="10" fill={BODY} stroke={BODY_DARK} strokeWidth="3" />
+        <g strokeLinecap="round" fill="none">
+          <path d="M60 122 Q 38 112 36 90" stroke={OUTLINE} strokeWidth="17" />
+          <path d="M60 122 Q 38 112 36 90" stroke={BODY} strokeWidth="11" />
+          <circle cx="36" cy="84" r="10" fill={BODY} stroke={OUTLINE} strokeWidth="3" />
         </g>
       ) : null}
       {/* Thinking: a little thought bubble with a "?". */}
