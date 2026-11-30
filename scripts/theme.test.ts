@@ -17,6 +17,7 @@ check("defaults: Christmas Dec 1", resolveTheme(null, [], "2026-12-01"), "christ
 check("defaults: Christmas Dec 26 (inclusive)", resolveTheme(null, [], "2026-12-26"), "christmas");
 check("defaults: Christmas Dec 27 → cute", resolveTheme(null, [], "2026-12-27"), "cute");
 check("defaults: Nov 1 → cute", resolveTheme(null, [], "2026-11-01"), "cute");
+check("defaults: Nov 30 → cute (regression: Halloween ends Oct 31)", resolveTheme(null, [], "2026-11-30"), "cute");
 check("defaults: Jan 15 → cute", resolveTheme(null, [], "2027-01-15"), "cute");
 check("defaults: empty manual string = auto", resolveTheme("", [], "2026-12-10"), "christmas");
 check("defaults: explicit DEFAULT_SCHEDULES same as []", resolveTheme(null, DEFAULT_SCHEDULES, "2026-10-20"), "halloween");

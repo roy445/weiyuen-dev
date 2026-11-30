@@ -19,6 +19,12 @@
 //   bottom padding) any page content at the very bottom. Tapping the
 //   peeking button while the footer is visible reopens it until the
 //   footer scrolls away again.
+//   The mobile bottom offset is 4.5rem (not 0.75rem): in-app browsers such
+//   as Samsung Internet overlay a bottom toolbar (~56px) that
+//   env(safe-area-inset-bottom) does not account for on Android, and with
+//   the old offset the pet was half cut off at the bottom edge (seen in
+//   Wei's 2026-11-30 screenshots). 4.5rem clears the toolbar; desktop
+//   keeps sm:bottom-5.
 // - All motion is CSS (globals.css) and the global prefers-reduced-motion
 //   rule disables it; the line rotation itself is a content change, not
 //   motion, and pauses while minimized.
@@ -132,7 +138,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
   // auto-collapse.
   if (collapsed) {
     return (
-      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 sm:bottom-5 sm:right-5" role="complementary" aria-label={name}>
+      <div className="fixed bottom-[max(4.5rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 sm:bottom-5 sm:right-5" role="complementary" aria-label={name}>
         <button
           type="button"
           onClick={() => { if (minimized) toggleMinimized(false); else setPeekOverride(true); }}
@@ -159,7 +165,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
   );
 
   return (
-    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex w-[calc(100vw-1.5rem)] max-w-[248px] flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:w-[300px]" role="complementary" aria-label={name}>
+    <div className="fixed bottom-[max(4.5rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex w-[calc(100vw-1.5rem)] max-w-[248px] flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:w-[300px]" role="complementary" aria-label={name}>
       {line.href ? (
         <Link href={line.href} className="block w-full" aria-label={zh ? line.zh : line.en}>{bubble}</Link>
       ) : bubble}
