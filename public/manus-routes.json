@@ -1,0 +1,30 @@
+{
+  "routes": [
+    { "path": "/" },
+    { "path": "/:locale" },
+    { "path": "/:locale/about" },
+    { "path": "/:locale/contact" },
+    { "path": "/:locale/order/:token" },
+    { "path": "/:locale/privacy" },
+    { "path": "/:locale/projects" },
+    { "path": "/:locale/projects/:slug" },
+    { "path": "/:locale/services" },
+    { "path": "/:locale/skills" },
+    { "path": "/admin" },
+    { "path": "/admin/about" },
+    { "path": "/admin/ai-import" },
+    { "path": "/admin/analytics" },
+    { "path": "/admin/login" },
+    { "path": "/admin/media" },
+    { "path": "/admin/messages" },
+    { "path": "/admin/orders" },
+    { "path": "/admin/orders/:id" },
+    { "path": "/admin/projects" },
+    { "path": "/admin/projects/:id/edit" },
+    { "path": "/admin/security" },
+    { "path": "/admin/seo" },
+    { "path": "/admin/services" },
+    { "path": "/admin/settings" },
+    { "path": "/admin/skills" }
+  ]
+}

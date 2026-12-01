@@ -215,3 +215,63 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 /* Announcement banner slides down gently when it appears. */
 @keyframes banner-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .banner-in { animation: banner-in 0.4s ease-out; }
+
+/* A-Ju image-free CSS 3D model. The layered primitives keep the mascot
+   lightweight while still giving it depth, seasonal costumes and motion. */
+.aju-mascot { display: inline-block; position: relative; contain: layout paint; user-select: none; }
+.aju-scene { position: relative; width: 100%; height: 100%; perspective: 520px; }
+.aju-model { position: absolute; inset: 13% 10% 5%; transform-style: preserve-3d; animation: aju-idle 2.8s ease-in-out infinite; }
+.aju-body { position: absolute; left: 12%; top: 18%; width: 76%; height: 68%; border: clamp(2px, 3%, 5px) solid #7c3410; border-radius: 48% 48% 45% 45%; background: radial-gradient(circle at 31% 22%, #ffc93c 0 8%, transparent 9%), radial-gradient(circle at 35% 28%, #ffb52a 0 20%, transparent 42%), linear-gradient(160deg, #ffb52a 0%, #ff9f1c 57%, #df650e 100%); box-shadow: inset -10px -16px 18px rgba(177, 67, 5, .25), inset 10px 8px 12px rgba(255, 238, 142, .3), 8px 13px 0 rgba(124, 52, 16, .16); transform: translateZ(10px) rotateX(3deg); }
+.aju-body::before { content: ""; position: absolute; left: 15%; top: 10%; width: 18%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.58); transform: rotate(-28deg); }
+.aju-body::after { content: ""; position: absolute; inset: auto 6% 4%; height: 17%; border-radius: 50%; background: rgba(193, 76, 8, .18); filter: blur(3px); }
+.aju-leaf { position: absolute; z-index: 3; top: 5%; width: 28%; height: 24%; border: clamp(2px, 2.5%, 4px) solid #245b2d; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #8aca4a, #2e8b57); box-shadow: inset 5px 3px 5px rgba(227,255,178,.45), 3px 5px 0 rgba(36,91,45,.18); transform-origin: 100% 100%; }
+.aju-leaf::after { content: ""; position: absolute; left: 44%; top: 12%; width: 2px; height: 80%; background: rgba(255,255,255,.45); transform: rotate(25deg); }
+.aju-leaf-left { left: 28%; transform: rotate(-31deg); }
+.aju-leaf-right { right: 27%; transform: scaleX(-1) rotate(-31deg); }
+.aju-arm, .aju-leg { position: absolute; z-index: 1; display: block; border: clamp(2px, 2.8%, 5px) solid #7c3410; background: linear-gradient(145deg, #ffb52a, #e8750d); box-shadow: inset 3px 2px 3px rgba(255,235,120,.35); }
+.aju-arm { top: 51%; width: 20%; height: 10%; border-radius: 999px; transform-origin: 15% 50%; }
+.aju-arm-left { left: 2%; transform: rotate(72deg); }
+.aju-arm-right { right: 2%; transform: rotate(105deg); transform-origin: 85% 50%; }
+.aju-wave .aju-arm-right, .aju-celebrating .aju-arm-right { transform: rotate(-55deg); animation: aju-wave 1.2s ease-in-out infinite; }
+.aju-pointing .aju-arm-right { width: 26%; transform: rotate(-8deg); }
+.aju-pointing-arm::after { content: ""; position: absolute; right: -22%; top: -45%; width: 45%; height: 135%; border-radius: 50%; background: #ff9f1c; border: inherit; }
+.aju-thinking .aju-arm-left { transform: rotate(-70deg); }
+.aju-happy .aju-arm-left, .aju-celebrating .aju-arm-left { transform: rotate(-55deg); }
+.aju-leg { z-index: 0; top: 80%; width: 15%; height: 20%; border-radius: 999px; }
+.aju-leg-left { left: 28%; transform: rotate(5deg); }
+.aju-leg-right { right: 28%; transform: rotate(-5deg); }
+.aju-eye { position: absolute; z-index: 5; top: 43%; width: 11%; aspect-ratio: 1; border: clamp(1px, 1.5%, 3px) solid #3d2c1e; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 13%, transparent 14%), radial-gradient(circle at 66% 72%, #e8734a 0 16%, transparent 17%), #1b120c; transform: translateZ(24px); animation: mascot-blink 4.2s ease-in-out infinite; }
+.aju-eye-left { left: 32%; }
+.aju-eye-right { right: 32%; }
+.aju-blush { position: absolute; z-index: 4; top: 59%; width: 14%; height: 7%; border-radius: 50%; background: rgba(255, 119, 79, .55); filter: blur(1px); transform: translateZ(22px); }
+.aju-blush-left { left: 22%; }
+.aju-blush-right { right: 22%; }
+.aju-mouth { position: absolute; z-index: 5; left: 45%; top: 60%; width: 10%; height: 7%; border-bottom: clamp(2px, 2%, 4px) solid #3d2c1e; border-radius: 0 0 50% 50%; transform: translateZ(25px); }
+.aju-spark { position: absolute; z-index: 6; width: 8%; aspect-ratio: 1; background: #ea7a28; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .8; }
+.aju-spark-left { left: 5%; top: 25%; }
+.aju-spark-right { right: 5%; top: 20%; }
+.aju-laptop { position: absolute; z-index: 8; left: 27%; top: 64%; width: 46%; height: 27%; padding-top: 7%; border: 3px solid #3d2c1e; border-radius: 8px 8px 4px 4px; background: #fff8ec; color: #3d2c1e; text-align: center; font: 700 clamp(8px, 14%, 18px)/1 monospace; transform: translateZ(35px); animation: mascot-typing .7s ease-in-out infinite; }
+.aju-laptop::after { content: ""; position: absolute; left: -12%; bottom: -25%; width: 124%; height: 12%; border-radius: 999px; background: #3d2c1e; }
+.aju-laptop i { display: inline-block; width: 4px; height: 30%; margin-left: 3px; background: #3d2c1e; animation: mascot-caret 1s steps(1) infinite; }
+.aju-bowtie { position: absolute; z-index: 7; left: 42%; top: 62%; width: 16%; height: 9%; background: #171717; clip-path: polygon(0 18%, 40% 30%, 50% 0, 60% 30%, 100% 18%, 82% 100%, 50% 73%, 18% 100%); transform: translateZ(30px); }
+.aju-santa-hat, .aju-witch-hat, .aju-festival-hat { position: absolute; z-index: 8; transform: translateZ(30px); }
+.aju-santa-hat { left: 29%; top: -5%; width: 42%; height: 25%; border: 3px solid #7c3410; border-radius: 70% 25% 0 0; background: #d9484f; transform: translateZ(30px) rotate(-8deg); }
+.aju-santa-hat::after { content: ""; position: absolute; right: -10%; top: -20%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #fff8ec; border: 2px solid #7c3410; }
+.aju-witch-hat { left: 22%; top: -20%; width: 58%; height: 34%; background: #332442; border: 3px solid #24172e; clip-path: polygon(0 92%, 100% 92%, 70% 74%, 52% 0, 38% 63%); transform: translateZ(30px) rotate(-8deg); }
+.aju-festival-hat { left: 39%; top: 0; padding: 3px 6px; border: 2px solid #7c3410; border-radius: 6px; background: #d9484f; color: #ffd65a; font-size: clamp(8px, 15%, 16px); font-weight: 900; }
+.aju-scarf { position: absolute; z-index: 7; left: 21%; top: 70%; width: 58%; height: 10%; border: 3px solid #7c3410; border-radius: 999px; background: #d9484f; transform: translateZ(28px) rotate(3deg); }
+.aju-cape { position: absolute; z-index: 2; left: 12%; top: 28%; width: 76%; height: 64%; background: #332442; opacity: .82; clip-path: polygon(0 7%, 20% 18%, 50% 7%, 80% 18%, 100% 7%, 88% 100%, 12% 100%); transform: translateZ(1px); }
+.aju-lantern, .aju-moon, .aju-dragon { position: absolute; z-index: 8; right: 11%; top: 38%; width: 16%; aspect-ratio: 1; border: 2px solid #7c3410; transform: translateZ(34px); }
+.aju-lantern { border-radius: 50%; background: #ef5b35; box-shadow: 0 0 0 3px #ffd65a inset; }
+.aju-moon { border-radius: 50%; background: #ffe08a; box-shadow: 5px -2px 0 #fff0b2 inset; }
+.aju-dragon { border-radius: 40% 60% 40% 60%; background: #2e8b57; }
+.aju-thought { position: absolute; z-index: 10; right: 0; top: -12%; width: 20%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #3d2c1e; border-radius: 50%; background: #fff8ec; color: #3d2c1e; font-weight: 900; transform: translateZ(40px); animation: mascot-think 2.6s ease-in-out infinite; }
+.aju-confetti { position: absolute; z-index: 10; left: 0; top: 10%; color: #d9484f; font-size: clamp(18px, 35%, 40px); transform: translateZ(40px); animation: mascot-confetti 1.4s ease-in-out infinite; }
+.aju-zzz { position: absolute; z-index: 10; right: 10%; top: 7%; color: #ea7a28; font: 900 clamp(14px, 25%, 28px)/1 sans-serif; animation: mascot-zzz 2.8s ease-in-out infinite; }
+.aju-zzz span { display: inline-block; font-size: .7em; animation: mascot-zzz 2.8s ease-in-out 1.4s infinite; }
+.aju-ledge { position: absolute; z-index: 12; left: 4%; right: 4%; bottom: 0; height: 25%; border: 3px solid #3d2c1e; border-radius: 999px; background: #fff8ec; box-shadow: 0 -4px 0 rgba(255,255,255,.35) inset; }
+.aju-peeking .aju-model { transform: translateY(22%) scale(.98); animation-name: mascot-peek; }
+.aju-peeking .aju-spark { opacity: .5; }
+@keyframes aju-idle { 0%, 100% { transform: translateY(0) rotateX(2deg) rotateY(-2deg); } 50% { transform: translateY(-3%) rotateX(-2deg) rotateY(2deg); } }
+@keyframes aju-wave { 0%, 100% { rotate: -55deg; } 50% { rotate: -38deg; } }
+@media (prefers-reduced-motion: reduce) { .aju-model, .aju-arm-right, .aju-laptop, .aju-eye, .aju-thought, .aju-confetti, .aju-zzz, .aju-zzz span { animation: none !important; } .aju-mascot.mascot-boing { animation: none !important; } }

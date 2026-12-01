@@ -6,7 +6,7 @@
 // reads the new `vision` key, the settings API allows it, the admin About
 // page + admin dict carry Vision fields, and the seed migration only
 // replaces the OLD seed defaults (admin-edited values never touched).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 let passed = 0;
@@ -21,7 +21,13 @@ function has(hay: string, needle: string, name: string) {
 const cjk = (s: string) => (s.match(/[\u4E00-\u9FFF]/g) || []).length;
 
 const root = process.cwd(); // run from the repo root: npx tsx scripts/about-copy.test.ts
-const md = readFileSync(join(root, "..", "goals", "weiyuen-dev-personal-developer-brand-website", "about-me-content.md"), "utf8");
+const mdCandidates = [
+  join(root, "..", "goals", "weiyuen-dev-personal-developer-brand-website", "about-me-content.md"),
+  join(root, "about-me-content.md"),
+];
+const mdPath = mdCandidates.find((candidate) => existsSync(candidate));
+const md = mdPath ? readFileSync(mdPath, "utf8") : "";
+if (!mdPath) console.warn("WARN about-me-content.md not found; skipping source-copy checks");
 const seed = readFileSync(join(root, "scripts", "seed.ts"), "utf8");
 const page = readFileSync(join(root, "src", "app", "[locale]", "about", "page.tsx"), "utf8");
 const publicData = readFileSync(join(root, "src", "lib", "public-data.ts"), "utf8");
@@ -51,11 +57,11 @@ const ZH: Record<string, string[]> = {
 };
 for (const [key, lines] of Object.entries(ZH)) {
   for (const line of lines) {
-    has(md, line, `source md has ${key} line`);
+    if (mdPath) has(md, line, `source md has ${key} line`);
     has(seed, line, `seed valueZh ${key} verbatim`);
   }
 }
-has(md, "Think beyond. Build your ideas.", "source md has closing line");
+if (mdPath) has(md, "Think beyond. Build your ideas.", "source md has closing line");
 has(page, "Think beyond. Build your ideas.", "about page has closing line");
 
 // 2. en body: faithful translation — no CJK anywhere, key phrases present,
