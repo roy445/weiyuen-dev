@@ -51,19 +51,19 @@ export function OrderCreateForm({ locale, prefillName, prefillEmail, contactMess
       <h2 className="font-semibold">{tt(locale, "orders.createTitle")}</h2>
       <p className="text-xs text-muted">{tt(locale, "orders.createNote")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-medium">{tt(locale, "orders.client")} — {locale === "zh-TW" ? "姓名" : "Name"}
+        <label className="block text-sm font-medium">{tt(locale, "orders.client")} — 姓名
           <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} className="mt-1" />
         </label>
-        <label className="block text-sm font-medium">Email
+        <label className="block text-sm font-medium">信箱
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} className="mt-1" />
         </label>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium">{tt(locale, "orders.type")}
           <select value={projectType} onChange={(e) => setProjectType(e.target.value)} className="mt-1">
-            <option value="website">Website Development</option>
-            <option value="ai">AI Integration</option>
-            <option value="other">Other</option>
+            <option value="website">{tt(locale, "orders.type.website")}</option>
+            <option value="ai">{tt(locale, "orders.type.ai")}</option>
+            <option value="other">{tt(locale, "orders.type.other")}</option>
           </select>
         </label>
         <label className="block text-sm font-medium">{tt(locale, "settings.orderExpiry")}
@@ -122,7 +122,7 @@ export function OrderDatesForm({ locale, order }: WithLocale & { order: OrderRow
         </label>
         <label className="block text-sm font-medium">{tt(locale, "orders.status")}
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1">
-            {(NEXT_STATUS[order.status] ?? [order.status]).map((s) => (<option key={s} value={s}>{s}</option>))}
+            {(NEXT_STATUS[order.status] ?? [order.status]).map((s) => (<option key={s} value={s}>{tt(locale, `orders.status.${s}`)}</option>))}
           </select>
         </label>
       </div>

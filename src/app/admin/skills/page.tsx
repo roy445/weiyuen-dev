@@ -12,7 +12,7 @@ export default async function AdminSkills() {
   const levelLabel: Record<string, string> = { using: t("level.using"), learning: t("level.learning"), used_in_project: t("level.used_in_project"), planned: t("level.planned") };
   return (
     <div>
-      <h1 className="text-2xl font-bold">Skills</h1>
+      <h1 className="text-2xl font-bold">{t("nav.skills")}</h1>
       <p className="mt-1 text-sm text-muted">{t("skills.note")}</p>
       <div className="mt-6"><SimpleCreateForm endpoint="/api/admin/skills" buttonLabel={t("skills.add")} locale={locale} fields={[
         { name: "name", label: t("skills.name") },

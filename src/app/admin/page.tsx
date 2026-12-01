@@ -4,7 +4,7 @@ import { projects, contactMessages, analyticsEvents, adminActivityLogs } from "@
 import { eq, desc, gte, sql, count } from "drizzle-orm";
 import { AnimatedNumber } from "@/components/motion";
 import Mascot from "@/components/Mascot";
-import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
+import { MASCOT_NAME } from "@/lib/mascot";
 import { getAdminLocale, adminT, adminActivityLabel } from "@/lib/admin-i18n";
 export const dynamic = "force-dynamic";
 function Stat({ label, value }: { label: string; value: number | string }) {
@@ -13,7 +13,7 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 export default async function AdminDashboard() {
   const locale = getAdminLocale();
   const t = (key: string) => adminT(locale, key);
-  const mascotName = locale === "en" ? MASCOT_NAME_EN : MASCOT_NAME;
+  const mascotName = MASCOT_NAME;
   let stats = { total: 0, published: 0, drafts: 0, messages: 0, unread: 0, today: 0, week: 0, month: 0 };
   let recentMessages: { id: string; publicId: string; name: string; type: string; createdAt: Date | null }[] = [];
   let topProjects: { slug: string; views: number }[] = [];
@@ -36,10 +36,18 @@ export default async function AdminDashboard() {
       <div className="card flex items-center gap-4 bg-sunny-soft">
         <Mascot variant="coding" size={84} className="shrink-0" locale={locale} />
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <h1 className="text-2xl font-bold">{t("nav.dashboard")}</h1>
           <p className="mt-1 text-sm text-muted">{t("dash.intro").replace("{NAME}", mascotName)}</p>
         </div>
       </div>
+      <section className="card mt-6" aria-label={t("dash.quickTitle")}>
+        <h2 className="font-semibold">{t("dash.quickTitle")}</h2>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Link href="/admin/projects" className="btn-primary">{t("dash.newProject")}</Link>
+          <Link href="/admin/messages?status=unread" className="btn-secondary">{t("dash.viewUnread")}</Link>
+          <Link href="/admin/orders" className="btn-secondary">{t("dash.viewOrders")}</Link>
+        </div>
+      </section>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t("dash.todayVisitors")} value={stats.today} /><Stat label={t("dash.weekVisitors")} value={stats.week} /><Stat label={t("dash.monthVisitors")} value={stats.month} /><Stat label={t("dash.totalProjects")} value={stats.total} />
         <Stat label={t("dash.published")} value={stats.published} /><Stat label={t("dash.drafts")} value={stats.drafts} /><Stat label={t("dash.messagesTotal")} value={stats.messages} /><Stat label={t("dash.unread")} value={stats.unread} />

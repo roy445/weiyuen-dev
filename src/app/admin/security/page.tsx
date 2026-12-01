@@ -19,7 +19,7 @@ export default async function AdminSecurity() {
   } catch { /* empty */ }
   return (
     <div>
-      <h1 className="text-2xl font-bold">Admin Security</h1>
+      <h1 className="text-2xl font-bold">{t("nav.security")}</h1>
       <p className="mt-1 text-sm text-muted">{t("security.note")}</p>
       <div className="mt-6"><ChangePasswordForm locale={locale} /></div>
       <section className="card mt-6"><h2 className="font-semibold">{t("security.sessions")}</h2>{sessions.length === 0 ? <p className="mt-3 text-sm text-muted">{t("security.noSessions")}</p> : <ul className="mt-3 space-y-2 text-sm text-muted">{sessions.map((s) => (<li key={s.id}>{s.createdAt ? new Date(s.createdAt).toLocaleString(locale) : ""} — {t("security.expires")} {new Date(s.expiresAt).toLocaleString(locale)} — {s.userAgent ?? ""}</li>))}</ul>}</section>

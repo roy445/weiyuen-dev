@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Loading">
+    <div className="animate-pulse" aria-busy="true" aria-label="載入中">
       <div className="h-8 w-48 rounded bg-[#F3E3D3]" />
       <div className="mt-2 h-4 w-72 rounded bg-[#F3E3D3]" />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

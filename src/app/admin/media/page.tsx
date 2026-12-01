@@ -12,7 +12,7 @@ export default async function AdminMedia() {
   try { rows = await getDb().select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt)).limit(100); } catch { /* empty */ }
   return (
     <div>
-      <h1 className="text-2xl font-bold">Media</h1>
+      <h1 className="text-2xl font-bold">{t("nav.media")}</h1>
       <p className="mt-1 text-sm text-muted">{t("media.driver").replace("{DRIVER}", process.env.STORAGE_DRIVER ?? "local")}</p>
       <div className="mt-6"><MediaUpload locale={locale} /></div>
       {rows.length === 0 ? <div className="card mt-6 text-center text-sm text-muted">{t("media.empty")}</div> : (

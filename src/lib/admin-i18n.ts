@@ -2,7 +2,6 @@
 // Only server components and route handlers may import this file.
 // Client components must import the dictionary from ./admin-dict instead;
 // importing this file from a client component breaks `next build`.
-import { cookies } from "next/headers";
 import type { Locale } from "@/lib/i18n";
 
 export {
@@ -13,12 +12,9 @@ export {
   adminLocaleFromRequest,
 } from "./admin-dict";
 
-// Server helper: "en" only when the admin-locale cookie is exactly "en",
-// otherwise "zh-TW".
+// Server helper: the admin UI is Chinese-only (2026-12-01 decision), so
+// this always returns "zh-TW". Kept as a function so server pages keep
+// calling getAdminLocale() unchanged.
 export function getAdminLocale(): Locale {
-  try {
-    return cookies().get("admin-locale")?.value === "en" ? "en" : "zh-TW";
-  } catch {
-    return "zh-TW";
-  }
+  return "zh-TW";
 }

@@ -11,7 +11,7 @@ export default async function AdminServices() {
   try { rows = await getDb().select().from(services).orderBy(desc(services.createdAt)); } catch { /* empty */ }
   return (
     <div>
-      <h1 className="text-2xl font-bold">Services</h1>
+      <h1 className="text-2xl font-bold">{t("nav.services")}</h1>
       <div className="mt-6"><SimpleCreateForm endpoint="/api/admin/services" buttonLabel={t("services.add")} locale={locale} fields={[
         { name: "slug", label: t("services.slug") }, { name: "titleZh", label: t("services.titleZh") }, { name: "titleEn", label: t("services.titleEn") },
         { name: "descriptionZh", label: t("services.descriptionZh"), type: "textarea" }, { name: "descriptionEn", label: t("services.descriptionEn"), type: "textarea" },

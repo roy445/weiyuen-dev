@@ -9,14 +9,28 @@ import { OrderDatesForm, OrderEmailForm, OrderRegenerateButton, type OrderRow } 
 
 export const dynamic = "force-dynamic";
 
-const STATUS_LABEL: Record<string, string> = {
-  invited: "invited", submitted: "submitted", in_progress: "in_progress",
-  delivered: "delivered", completed: "completed",
-};
-
 export default async function AdminOrderDetail({ params }: { params: { id: string } }) {
   const locale = getAdminLocale();
   const t = (key: string) => adminT(locale, key);
+  const statusLabel: Record<string, string> = {
+    invited: t("orders.status.invited"), submitted: t("orders.status.submitted"),
+    in_progress: t("orders.status.in_progress"), delivered: t("orders.status.delivered"),
+    completed: t("orders.status.completed"),
+  };
+  const typeLabel: Record<string, string> = {
+    website: t("orders.type.website"), ai: t("orders.type.ai"), other: t("orders.type.other"),
+  };
+  const emailStatusLabel: Record<string, string> = {
+    sent: t("orders.emailStatus.sent"), not_sent: t("orders.emailStatus.notSent"),
+    not_sent_provider_unset: t("orders.emailStatus.notSent"), failed: t("orders.emailStatus.failed"),
+  };
+  const directionLabel: Record<string, string> = {
+    system: t("orders.direction.system"), admin_to_client: t("orders.direction.adminToClient"),
+    client_to_admin: t("orders.direction.clientToAdmin"),
+  };
+  const kindLabel: Record<string, string> = {
+    invite: t("orders.kind.invite"), status: t("orders.kind.status"), question: t("orders.kind.question"),
+  };
   let order: typeof orders.$inferSelect | null = null;
   let messages: typeof orderMessages.$inferSelect[] = [];
   try {
@@ -44,31 +58,31 @@ export default async function AdminOrderDetail({ params }: { params: { id: strin
   };
   const fields: [string, string | null][] = [
     [t("orders.client"), `${order.clientName} · ${order.clientEmail}`],
-    [t("orders.type"), order.projectType],
-    ["Project", order.projectTitle],
-    ["Description", order.description],
-    ["Requirements", order.requirements],
-    ["Reference links", order.referenceLinks],
-    ["Desired date", order.desiredDate],
+    [t("orders.type"), typeLabel[order.projectType] ?? order.projectType],
+    [t("orders.field.project"), order.projectTitle],
+    [t("orders.field.description"), order.description],
+    [t("orders.field.requirements"), order.requirements],
+    [t("orders.field.referenceLinks"), order.referenceLinks],
+    [t("orders.field.desiredDate"), order.desiredDate],
   ];
   return (
     <div>
       <p className="text-sm"><Link href="/admin/orders" className="text-accent underline">← {t("orders.title")}</Link></p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{order.clientName}</h1>
-        <span className="rounded-full bg-sunny-soft px-3 py-1 text-xs font-bold">{STATUS_LABEL[order.status] ?? order.status}</span>
+        <span className="rounded-full bg-sunny-soft px-3 py-1 text-xs font-bold">{statusLabel[order.status] ?? order.status}</span>
       </div>
       <p className="mt-1 text-xs text-muted">
         {order.clientEmail} · {t("orders.expires")}: {new Date(order.expiresAt).toLocaleString(locale)}
         {order.submittedAt ? ` · ${t("orders.submitted")}: ${new Date(order.submittedAt).toLocaleString(locale)}` : ""}
-        {order.inviteEmailStatus ? ` · email: ${order.inviteEmailStatus}` : ""}
+        {order.inviteEmailStatus ? ` · ${t("orders.emailStatusLabel")}：${emailStatusLabel[order.inviteEmailStatus] ?? order.inviteEmailStatus}` : ""}
       </p>
 
       <div className="mt-6 space-y-4">
         <section className="card">
-          <h2 className="font-semibold">{locale === "zh-TW" ? "客戶填寫的內容" : "Client-submitted details"}</h2>
+          <h2 className="font-semibold">客戶填寫的內容</h2>
           {order.status === "invited" ? (
-            <p className="mt-1 text-sm text-muted">{locale === "zh-TW" ? "客戶尚未填寫。" : "The client has not filled in the form yet."}</p>
+            <p className="mt-1 text-sm text-muted">客戶尚未填寫。</p>
           ) : (
             <dl className="mt-3 space-y-3">
               {fields.map(([k, v]) => (
@@ -103,8 +117,8 @@ export default async function AdminOrderDetail({ params }: { params: { id: strin
               {messages.map((m) => (
                 <li key={m.id} className="border-b border-line pb-3 text-sm last:border-0 last:pb-0">
                   <p className="text-xs text-muted">
-                    {m.createdAt ? new Date(m.createdAt).toLocaleString(locale) : ""} · {m.direction} · {m.kind}
-                    {m.emailSent ? " · email sent" : m.direction === "admin_to_client" ? " · email NOT sent" : ""}
+                    {m.createdAt ? new Date(m.createdAt).toLocaleString(locale) : ""} · {directionLabel[m.direction] ?? m.direction} · {kindLabel[m.kind] ?? m.kind}
+                    {m.emailSent ? ` · ${t("orders.emailStatus.sent")}` : m.direction === "admin_to_client" ? ` · ${t("orders.emailStatus.notSent")}` : ""}
                   </p>
                   {m.subject ? <p className="mt-1 font-medium">{m.subject}</p> : null}
                   {m.body ? <p className="mt-1 whitespace-pre-line break-words leading-relaxed">{m.body}</p> : null}

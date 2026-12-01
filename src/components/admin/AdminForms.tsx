@@ -56,6 +56,7 @@ export function SiteStatusControl({ locale }: WithLocale) {
   return (
     <div className="card space-y-3">
       <h2 className="font-semibold">{tt(locale, "siteStatus.title")}</h2>
+      <p className="text-xs leading-relaxed text-muted">{tt(locale, "settings.hint.siteStatus")}</p>
       <p className="text-xs leading-relaxed text-muted">{tt(locale, "siteStatus.intro")}</p>
       <label className="block text-sm font-medium">{tt(locale, "siteStatus.current")}
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1" disabled={!loaded}>
@@ -67,7 +68,7 @@ export function SiteStatusControl({ locale }: WithLocale) {
         <textarea value={msgZh} onChange={(e) => setMsgZh(e.target.value)} rows={2} maxLength={500} className="mt-1" placeholder={tt(locale, "siteStatus.msgZhPlaceholder")} />
       </label>
       <label className="block text-sm font-medium">{tt(locale, "siteStatus.msgEn")}
-        <textarea value={msgEn} onChange={(e) => setMsgEn(e.target.value)} rows={2} maxLength={500} className="mt-1" placeholder="e.g. The database is waking up — back in about 30 seconds." />
+        <textarea value={msgEn} onChange={(e) => setMsgEn(e.target.value)} rows={2} maxLength={500} className="mt-1" placeholder={tt(locale, "siteStatus.msgEnPlaceholder")} />
       </label>
       <div>
         <button className="btn-primary" onClick={save} disabled={!loaded}>{tt(locale, "siteStatus.save")}</button>
@@ -81,10 +82,6 @@ function themeOptions(locale: Locale | undefined) {
   return [
     { value: "", label: tt(locale, "theme.auto"), desc: tt(locale, "theme.autoDesc") },
     { value: "cute", label: tt(locale, "theme.cute"), desc: tt(locale, "theme.cuteDesc") },
-    { value: "spring-festival", label: tt(locale, "theme.spring-festival"), desc: tt(locale, "theme.spring-festivalDesc") },
-    { value: "lantern", label: tt(locale, "theme.lantern"), desc: tt(locale, "theme.lanternDesc") },
-    { value: "dragon-boat", label: tt(locale, "theme.dragon-boat"), desc: tt(locale, "theme.dragon-boatDesc") },
-    { value: "mid-autumn", label: tt(locale, "theme.mid-autumn"), desc: tt(locale, "theme.mid-autumnDesc") },
     { value: "christmas", label: tt(locale, "theme.christmas"), desc: tt(locale, "theme.christmasDesc") },
     { value: "halloween", label: tt(locale, "theme.halloween"), desc: tt(locale, "theme.halloweenDesc") },
     { value: "premium", label: tt(locale, "theme.premium"), desc: tt(locale, "theme.premiumDesc") },
@@ -111,6 +108,7 @@ export function ThemeControl({ locale }: WithLocale) {
   return (
     <div className="card space-y-3">
       <h2 className="font-semibold">{tt(locale, "theme.title")}</h2>
+      <p className="text-xs leading-relaxed text-muted">{tt(locale, "settings.hint.theme")}</p>
       <p className="text-xs leading-relaxed text-muted">{tt(locale, "theme.intro")}</p>
       <label className="block text-sm font-medium">{tt(locale, "theme.current")}
         <select value={theme} onChange={(e) => setTheme(e.target.value)} className="mt-1" disabled={!loaded}>
@@ -131,7 +129,7 @@ export function ThemeControl({ locale }: WithLocale) {
 }
 
 type ScheduleRow = { theme: string; start: string; end: string; enabled: boolean };
-const SCHEDULE_THEMES = ["cute", "spring-festival", "lantern", "dragon-boat", "mid-autumn", "christmas", "halloween", "premium"] as const;
+const SCHEDULE_THEMES = ["cute", "christmas", "halloween", "premium"] as const;
 
 // Auto theme scheduling (Admin → Settings → 主題自動排程）. Each row is a
 // theme + start/end date (YYYY-MM-DD, type="date") + enabled flag, stored
@@ -158,6 +156,7 @@ export function ThemeScheduleControl({ locale }: WithLocale) {
   return (
     <div className="card space-y-3">
       <h2 className="font-semibold">{tt(locale, "themeSchedule.title")}</h2>
+      <p className="text-xs leading-relaxed text-muted">{tt(locale, "settings.hint.themeSchedule")}</p>
       <p className="text-xs leading-relaxed text-muted">{tt(locale, "themeSchedule.intro")}</p>
       {loaded && rows.length === 0 ? <p className="text-xs text-muted">{tt(locale, "themeSchedule.empty")}</p> : null}
       {rows.map((r, i) => (
@@ -180,7 +179,7 @@ export function ThemeScheduleControl({ locale }: WithLocale) {
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn-secondary" onClick={() => setRows((rs) => [...rs, { theme: "spring-festival", start: "", end: "", enabled: true }])} disabled={!loaded}>{tt(locale, "themeSchedule.add")}</button>
+        <button className="btn-secondary" onClick={() => setRows((rs) => [...rs, { theme: "christmas", start: "", end: "", enabled: true }])} disabled={!loaded}>{tt(locale, "themeSchedule.add")}</button>
         <button className="btn-primary" onClick={async () => {
           setSaved("");
           const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "theme_schedules", value: JSON.stringify(rows) }) });
@@ -236,6 +235,7 @@ export function PromoControl({ locale }: WithLocale) {
   return (
     <div className="card space-y-3">
       <h2 className="font-semibold">{tt(locale, "promo.title")}</h2>
+      <p className="text-xs leading-relaxed text-muted">{tt(locale, "settings.hint.promo")}</p>
       <p className="text-xs leading-relaxed text-muted">{tt(locale, "promo.intro")}</p>
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="!w-auto" disabled={!loaded} />
@@ -251,7 +251,7 @@ export function PromoControl({ locale }: WithLocale) {
         <textarea value={messageZh} onChange={(e) => setMessageZh(e.target.value)} rows={2} maxLength={300} className="mt-1" placeholder={tt(locale, "promo.messageZhPlaceholder")} disabled={!loaded} />
       </label>
       <label className="block text-sm font-medium">{tt(locale, "promo.messageEn")}
-        <textarea value={messageEn} onChange={(e) => setMessageEn(e.target.value)} rows={2} maxLength={300} className="mt-1" placeholder={tt(locale, "promo.messageZhPlaceholder")} disabled={!loaded} />
+        <textarea value={messageEn} onChange={(e) => setMessageEn(e.target.value)} rows={2} maxLength={300} className="mt-1" placeholder={tt(locale, "promo.messageEnPlaceholder")} disabled={!loaded} />
       </label>
       <label className="block text-sm font-medium">{tt(locale, "promo.theme")}
         <select value={theme} onChange={(e) => setTheme(e.target.value)} className="mt-1" disabled={!loaded}>
@@ -272,17 +272,22 @@ export function DeleteButton({ url, label, locale }: { url: string; label: strin
   const [confirming, setConfirming] = useState(false);
   return confirming ? (
     <span className="inline-flex gap-2">
-      <button className="text-xs font-medium text-[#C2410C] underline" onClick={async () => { await fetch(url, { method: "DELETE" }); router.refresh(); }}>{tt(locale, "common.confirmDelete")}</button>
-      <button className="text-xs text-muted underline" onClick={() => setConfirming(false)}>{tt(locale, "common.cancel")}</button>
+      <button className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-[#C2410C] underline" onClick={async () => { await fetch(url, { method: "DELETE" }); router.refresh(); }}>{tt(locale, "common.confirmDelete")}</button>
+      <button className="inline-flex min-h-11 items-center px-2 text-xs text-muted underline" onClick={() => setConfirming(false)}>{tt(locale, "common.cancel")}</button>
     </span>
-  ) : (<button className="text-xs text-[#C2410C] underline" onClick={() => setConfirming(true)}>{label}</button>);
+  ) : (<button className="inline-flex min-h-11 items-center px-2 text-xs text-[#C2410C] underline" onClick={() => setConfirming(true)}>{label}</button>);
 }
 
-export function MessageStatus({ id, status }: { id: string; status: string }) {
+export function MessageStatus({ id, status, locale = "zh-TW" }: { id: string; status: string; locale?: Locale }) {
   const router = useRouter();
+  const statusLabel: Record<string, string> = {
+    unread: adminT(locale, "messages.status.unread"), read: adminT(locale, "messages.status.read"),
+    in_progress: adminT(locale, "messages.status.in_progress"), done: adminT(locale, "messages.status.done"),
+    archived: adminT(locale, "messages.status.archived"), spam: adminT(locale, "messages.status.spam"),
+  };
   return (
     <select value={status} onChange={async (e) => { await fetch("/api/admin/messages", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: e.target.value }) }); router.refresh(); }} className="!w-auto !py-1 text-xs">
-      {["unread", "read", "in_progress", "done", "archived", "spam"].map((s) => (<option key={s} value={s}>{s}</option>))}
+      {["unread", "read", "in_progress", "done", "archived", "spam"].map((s) => (<option key={s} value={s}>{statusLabel[s] ?? s}</option>))}
     </select>
   );
 }
@@ -308,7 +313,7 @@ export function MediaUpload({ locale }: WithLocale) {
   );
 }
 
-export function SettingsField({ settingKey, label, initial, multiline, locale }: { settingKey: string; label: string; initial: string; multiline?: boolean } & WithLocale) {
+export function SettingsField({ settingKey, label, initial, multiline, hint, locale }: { settingKey: string; label: string; initial: string; multiline?: boolean; hint?: string } & WithLocale) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState("");
   return (
@@ -316,6 +321,7 @@ export function SettingsField({ settingKey, label, initial, multiline, locale }:
       <label className="block text-sm font-medium">{label}
         {multiline ? <textarea value={value} onChange={(e) => setValue(e.target.value)} rows={4} className="mt-1" /> : <input value={value} onChange={(e) => setValue(e.target.value)} className="mt-1" />}
       </label>
+      {hint ? <p className="mt-1 text-xs leading-relaxed text-muted">{hint}</p> : null}
       <button className="btn-secondary mt-3" onClick={async () => {
         const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: settingKey, value }) });
         setSaved(res.ok ? tt(locale, "common.saved") : tt(locale, "common.saveFailed"));

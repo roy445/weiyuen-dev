@@ -5,9 +5,8 @@
 // the existing POST /api/admin/projects with status "draft". Nothing is
 // ever auto-published, and no token or secret ever reaches this page.
 "use client";
-import { useEffect, useState } from "react";
-import { ADMIN_LOCALE_COOKIE, adminT } from "@/lib/admin-dict";
-import type { Locale } from "@/lib/i18n";
+import { useState } from "react";
+import { adminT } from "@/lib/admin-dict";
 
 type Proposal = {
   name: string; slug: string; tagline: string; categorySlug: string;
@@ -20,11 +19,8 @@ type Proposal = {
 const CATEGORIES = ["web", "ai", "app", "uiux", "tools", "experimental", "other"];
 
 export default function AiImportPage() {
-  const [locale, setLocale] = useState<Locale>("zh-TW");
-  useEffect(() => {
-    const match = new RegExp(`(?:^|;\\s*)${ADMIN_LOCALE_COOKIE}=([^;]+)`).exec(document.cookie);
-    if (match?.[1] === "en") setLocale("en");
-  }, []);
+  // Admin UI is Chinese-only: locale is always zh-TW (no toggle, no cookie).
+  const locale = "zh-TW" as const;
   const t = (key: string) => adminT(locale, key);
   const [owner, setOwner] = useState("roy445");
   const [repo, setRepo] = useState("");
@@ -76,7 +72,7 @@ export default function AiImportPage() {
   const set = (patch: Partial<Proposal>) => setProposal((p) => (p ? { ...p, ...patch } : p));
   return (
     <div>
-      <h1 className="text-2xl font-bold">AI Import</h1>
+      <h1 className="text-2xl font-bold">{t("nav.aiImport")}</h1>
       <p className="mt-1 text-sm text-muted">
         {t("ai.intro").split("GITHUB_TOKEN")[0]}<code>GITHUB_TOKEN</code>{t("ai.intro").split("GITHUB_TOKEN")[1]}
       </p>

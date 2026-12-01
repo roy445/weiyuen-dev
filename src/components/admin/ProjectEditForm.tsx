@@ -42,14 +42,14 @@ const STATUS_KEYS: Record<string, string> = {
   archived: "common.status.archived",
 };
 
-const LONG_FIELDS: { name: string; labelZh: string; labelEn: string }[] = [
-  { name: "background", labelZh: "專案背景", labelEn: "Background" },
-  { name: "problem", labelZh: "解決的問題", labelEn: "Problem" },
-  { name: "purpose", labelZh: "開發目的", labelEn: "Purpose" },
-  { name: "features", labelZh: "功能說明", labelEn: "Features" },
-  { name: "myRole", labelZh: "我負責的工作", labelEn: "My Role" },
-  { name: "process", labelZh: "開發過程", labelEn: "Process" },
-  { name: "outcome", labelZh: "開發成果", labelEn: "Outcome" },
+const LONG_FIELDS: { name: string; labelZh: string }[] = [
+  { name: "background", labelZh: "專案背景" },
+  { name: "problem", labelZh: "解決的問題" },
+  { name: "purpose", labelZh: "開發目的" },
+  { name: "features", labelZh: "功能說明" },
+  { name: "myRole", labelZh: "我負責的工作" },
+  { name: "process", labelZh: "開發過程" },
+  { name: "outcome", labelZh: "開發成果" },
 ];
 
 export default function ProjectEditForm({ initial, categories, locale = "zh-TW" }: { initial: ProjectEditInitial; categories: { slug: string; nameZh: string }[]; locale?: Locale }) {
@@ -131,7 +131,7 @@ export default function ProjectEditForm({ initial, categories, locale = "zh-TW" 
       <section className="card space-y-3">
         <h2 className="font-semibold">{t("projectForm.detailsZh")}</h2>
         {LONG_FIELDS.map((f) => (
-          <label key={f.name} className="block text-sm">{locale === "en" ? `${f.labelEn} (Chinese)` : f.labelZh}<textarea name={`${f.name}Zh`} rows={3} defaultValue={initial[`${f.name}Zh` as keyof ProjectEditInitial] as string} className="mt-1" /></label>
+          <label key={f.name} className="block text-sm">{f.labelZh}<textarea name={`${f.name}Zh`} rows={3} defaultValue={initial[`${f.name}Zh` as keyof ProjectEditInitial] as string} className="mt-1" /></label>
         ))}
       </section>
 
@@ -139,7 +139,7 @@ export default function ProjectEditForm({ initial, categories, locale = "zh-TW" 
         <h2 className="font-semibold">{t("projectForm.detailsEn")}</h2>
         <p className="text-xs text-muted">{t("projectForm.detailsEnNote")}</p>
         {LONG_FIELDS.map((f) => (
-          <label key={f.name} className="block text-sm">{f.labelEn}<textarea name={`${f.name}En`} rows={3} defaultValue={initial[`${f.name}En` as keyof ProjectEditInitial] as string} className="mt-1" /></label>
+          <label key={f.name} className="block text-sm">{f.labelZh}（英文）<textarea name={`${f.name}En`} rows={3} defaultValue={initial[`${f.name}En` as keyof ProjectEditInitial] as string} className="mt-1" /></label>
         ))}
       </section>
 
@@ -156,7 +156,7 @@ export default function ProjectEditForm({ initial, categories, locale = "zh-TW" 
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">{t("projectForm.techStack")}<input name="techStack" defaultValue={initial.techStack} placeholder="Next.js, TypeScript" className="mt-1" /></label>
-          <label className="text-sm">{t("projectForm.tags")}<input name="tags" defaultValue={initial.tags} placeholder={locale === "en" ? "AI, Learning Platform" : "AI, 學習平台"} className="mt-1" /></label>
+          <label className="text-sm">{t("projectForm.tags")}<input name="tags" defaultValue={initial.tags} placeholder="AI, 學習平台" className="mt-1" /></label>
         </div>
       </section>
 

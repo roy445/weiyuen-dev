@@ -20,7 +20,7 @@ export default async function AdminAbout() {
   const s = await getMap(["display_name", "title", "bio", "philosophy", "vision", "hero_text", "availability"]);
   return (
     <div>
-      <h1 className="text-2xl font-bold">About Me</h1>
+      <h1 className="text-2xl font-bold">{t("nav.about")}</h1>
       <p className="mt-1 text-sm text-muted">{t("about.note")}</p>
       <div className="mt-6 space-y-4">
         <SettingsField settingKey="display_name" label={t("about.displayName")} initial={s.display_name.value} locale={locale} />
