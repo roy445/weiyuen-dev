@@ -1,13 +1,15 @@
-// Order emails — Resend HTTP API via fetch (no new dependency).
+// Order emails — Gmail SMTP via nodemailer.
 //
-// Env: RESEND_API_KEY (required to actually send) + ORDER_EMAIL_FROM
-// (sender address, e.g. a verified domain address). The admin may also set
-// a sender in Settings → order_email_from; the API routes pass that in as
-// `from` when the env var is empty. When no key is configured, sending is
-// skipped gracefully: sendOrderEmail returns { ok: false, reason:
-// "provider_unset" } and NEVER throws, so the order flow (invite creation,
-// client submit, admin updates) always works — the admin inbox
-// notification still happens and the UI reports the email as not sent.
+// Env: SMTP_HOST (default smtp.gmail.com) + SMTP_PORT (default 587, STARTTLS)
+// + SMTP_USER (Gmail address) + SMTP_PASS (Gmail app password — a normal
+// Gmail password does NOT work; enable Google 2-Step Verification, then
+// create an app password) + ORDER_EMAIL_FROM (sender address; defaults to
+// SMTP_USER). The admin may also set a sender in Settings → order_email_from;
+// the API routes pass that in as `from` when the env var is empty. When SMTP
+// is not configured, sending is skipped gracefully: sendOrderEmail returns
+// { ok: false, reason: "provider_unset" } and NEVER throws, so the order flow
+// (invite creation, client submit, admin updates) always works — the admin
+// inbox notification still happens and the UI reports the email as not sent.
 // No credential is ever logged, stored, or returned to the client.
 //
 // All user-supplied text is HTML-escaped before it enters an HTML body
@@ -15,18 +17,30 @@
 // Templates are bilingual (zh-TW / en), yellow-orange cute branding with
 // 阿橘, and contain NO price or amount anywhere, by design.
 
+import nodemailer from "nodemailer";
 import { escapeHtml } from "./validation";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "./mascot";
 import { t, ORDER_TERM_KEYS, type Locale } from "./i18n";
 
 export type EmailResult = { ok: boolean; reason?: string };
 
+type SmtpConfig = { host: string; port: number; user: string; pass: string };
+
+function smtpConfig(): SmtpConfig | null {
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  if (!user || !pass) return null;
+  const port = Number(process.env.SMTP_PORT ?? "587") || 587;
+  const host = (process.env.SMTP_HOST ?? "smtp.gmail.com").trim() || "smtp.gmail.com";
+  return { host, port, user, pass };
+}
+
 export function emailConfigured(from?: string | null): boolean {
-  return Boolean(process.env.RESEND_API_KEY) && Boolean(from ?? process.env.ORDER_EMAIL_FROM);
+  return Boolean(smtpConfig()) && Boolean(resolveFrom(from));
 }
 
 function resolveFrom(from?: string | null): string | null {
-  return from ?? process.env.ORDER_EMAIL_FROM ?? null;
+  return from ?? process.env.ORDER_EMAIL_FROM ?? process.env.SMTP_USER ?? null;
 }
 
 export async function sendOrderEmail(opts: {
@@ -36,23 +50,22 @@ export async function sendOrderEmail(opts: {
   text: string;
   from?: string | null;
 }): Promise<EmailResult> {
-  const apiKey = process.env.RESEND_API_KEY;
+  const cfg = smtpConfig();
   const from = resolveFrom(opts.from);
-  if (!apiKey || !from) return { ok: false, reason: "provider_unset" };
+  if (!cfg || !from) return { ok: false, reason: "provider_unset" };
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [opts.to], subject: opts.subject, html: opts.html, text: opts.text }),
+    const transporter = nodemailer.createTransport({
+      host: cfg.host,
+      port: cfg.port,
+      // Port 465 = implicit TLS; 587 (default) = STARTTLS.
+      secure: cfg.port === 465,
+      auth: { user: cfg.user, pass: cfg.pass },
     });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error("resend error", res.status, detail.slice(0, 200));
-      return { ok: false, reason: `provider_error_${res.status}` };
-    }
+    await transporter.sendMail({ from, to: opts.to, subject: opts.subject, html: opts.html, text: opts.text });
     return { ok: true };
   } catch (e) {
-    console.error("resend error", e);
+    // Log only the message (truncated) — never the credentials.
+    console.error("smtp error", e instanceof Error ? e.message.slice(0, 200) : "unknown");
     return { ok: false, reason: "provider_error" };
   }
 }

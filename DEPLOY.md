@@ -58,7 +58,7 @@ npm run build
 >
 > 未套用 migration 時，訂單頁會顯示「連結無效」（不會崩潰），管理後台訂單 API 會回 500 通用錯誤。Supabase SQL Editor 備援檔（`weiyuen-dev-supabase-part*.sql`）是舊版 seed 產生的，**不含** 0004 的 `orders` / `order_messages` 表——不要用它重建訂單表，務必用 `npm run db:migrate`。
 >
-> 訂單信件（邀請信、送出通知、客戶更新信）走 Resend HTTP API，需在 Render 設定 `RESEND_API_KEY` 與 `ORDER_EMAIL_FROM`（寄件者必須是 Resend 已驗證網域的信箱；或在 Admin → Settings → 訂單信件寄件者填寫，環境變數優先）。**未設定時訂單流程仍可正常運作**：邀請連結會顯示在管理後台、送出時仍會通知管理後台與 webhook，只是不寄 Email，介面會明確顯示「未寄出 — 尚未設定 Email 服務」。`RESEND_API_KEY` 是機密，絕對不要寫進程式碼、文件或對話。
+> 訂單信件（邀請信、送出通知、客戶更新信）走 Gmail SMTP（nodemailer），需在 Render 設定 `SMTP_HOST=smtp.gmail.com`、`SMTP_PORT=587`、`SMTP_USER`（Gmail 信箱）、`SMTP_PASS`（Gmail **應用程式密碼**，不是平常登入用的密碼：先開 Google 兩步驟驗證，再到 myaccount.google.com/apppasswords 建立）、`ORDER_EMAIL_FROM`（寄件者，預設就是 `SMTP_USER`；或在 Admin → Settings → 訂單信件寄件者填寫，環境變數優先）。**未設定時訂單流程仍可正常運作**：邀請連結會顯示在管理後台、送出時仍會通知管理後台與 webhook，只是不寄 Email，介面會明確顯示「未寄出 — 尚未設定 Email 服務」。`SMTP_PASS` 是機密，絕對不要寫進程式碼、文件或對話。
 
 ### 0.4 上線後執行 migration、seed、建立管理員（PowerShell）
 

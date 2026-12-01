@@ -42,7 +42,7 @@
 | P-17 | Medium | 過期邀請連結若仍可填寫，邀請時效形同虛設 | 審查：`isOrderExpired` 只在 invited 狀態生效 | 過期（invited 且 `expiresAt <= now`）的連結：頁面顯示通用過期公告（不洩漏訂單內容）、POST 回 409；已送出的訂單不受過期影響（鎖定檢視頁持續有效）；預設效期 7 天，`order_link_expiry_days` 設定限 1–30 天 | 單元測試覆蓋（到期邊界、已送出不受過期影響）；真實過期連結頁面需 **NEEDS-LIVE-DB**（需 DB 建立過期訂單） |
 | P-18 | Medium | 訂單公開表單的 CSRF / 暴力送出 / 垃圾訊息 | 審查：新 `POST /api/order/[token]` | 與聯絡表單相同防禦：middleware 全站 Origin 檢查（P-06）+ 路由內雙重檢查、每 IP 每小時 10 次 + 每 token 5 次限流、honeypot `website`（填寫者靜默回 200 假成功）、Zod 伺服器驗證（含參考連結逐行 `https?://` 檢查、日期格式驗證、需同意隱私權） | 動態驗證通過：跨來源 Origin 回 403；honeypot 回 200 `{"ok":true}`；無效 email 回 400；未登入管理訂單 API（GET/POST/PATCH/email/regenerate）皆回 401，管理頁回 307 → `/admin/login` |
 | P-19 | Low | 儲存型 XSS：訂單欄位（描述、需求、備註、信件主旨/內容）含 `<script>` 等字串 | 審查：訂單欄位皆為自由文字 | 防禦與 P-05 相同：全站 `dangerouslySetInnerHTML` 0 次（訂單頁/後台皆以 React 文字節點渲染）；Email HTML 內文一律經 `escapeHtml`（`src/lib/email.ts` 的 `para`/`button`/`shell`）；CSP（P-01）為縱深防禦 | 程式碼驗證通過；含 `<script>` 的訂單在後台以純文字顯示需 **NEEDS-LIVE-DB**（需 DB + 登入後查看） |
-| P-20 | Low | 管理員從訂單頁寄信給客戶時，信件可能夾帶未跳脫的客戶資料或洩漏原始 token | 審查：`sendClientUpdateEmail` 的連結來源 | 更新信不重建訂單連結（原始 token 永不儲存，故無法重建）：信內按鈕指向聯絡頁，內文提醒客戶用原本邀請信的連結查看訂單；信件主旨/內文/日期皆經 `escapeHtml`；Resend API key 只從環境變數讀取，失敗時回 `provider_unset`，絕不印出 key | 程式碼驗證通過；真實寄信需 **NEEDS-LIVE-PROD**（需 `RESEND_API_KEY` + 已驗證網域） |
+| P-20 | Low | 管理員從訂單頁寄信給客戶時，信件可能夾帶未跳脫的客戶資料或洩漏原始 token | 審查：`sendClientUpdateEmail` 的連結來源 | 更新信不重建訂單連結（原始 token 永不儲存，故無法重建）：信內按鈕指向聯絡頁，內文提醒客戶用原本邀請信的連結查看訂單；信件主旨/內文/日期皆經 `escapeHtml`；SMTP 帳密只從環境變數讀取（`SMTP_USER` / `SMTP_PASS`），失敗時回 `provider_unset`，絕不印出帳密 | 程式碼驗證通過；真實寄信需 **NEEDS-LIVE-PROD**（需 SMTP 設定 + Gmail 應用程式密碼） |
 | P-21 | Info | 訂單限流是行程內記憶體 Map（與 P-12 相同限制） | 程式碼審查 | 不修復（單一管理員網站可接受；Render 免費方案只有一個實例）。限流計數本身需 **NEEDS-LIVE-PROD** | — |
 
 ## 通過的檢查（無發現）
@@ -55,7 +55,7 @@
 - **聯絡表單：** Zod 伺服器驗證、honeypot（填寫者靜默回 200 假成功）、每 IP 每小時 10 次限流、Origin 檢查（P-06）、需同意隱私權；探測結果：空 body 400、無效 email 400、無同意 400、honeypot 200 假成功。
 - **管理員初始化：** 錯誤 token 回 403 `Setup is disabled`、短密碼回 400；未設定 `ADMIN_SETUP_TOKEN` 時 init 一律 403。
 - **robots / sitemap：** `/robots.txt` 禁爬 `/admin`、`/api/admin`、`/api/auth`，以及 `/*/order/`（訂單連結為不可猜測的 token 連結，仍禁止搜尋引擎索引）；sitemap 只含已發布作品。
-- **訂單系統（2026-11-30 新增，見 P-15–P-21）：** token 只存 SHA-256 雜湊（原始 token 永不儲存）、狀態機伺服器端強制向前、送出以 `WHERE status='invited'` 原子鎖定、公開表單與聯絡表單相同 CSRF/限流/honeypot/Zod 防禦、Email 內文全經 `escapeHtml`、未設定 Resend 時流程仍可運作且明確標示未寄出。
+- **訂單系統（2026-11-30 新增，見 P-15–P-21）：** token 只存 SHA-256 雜湊（原始 token 永不儲存）、狀態機伺服器端強制向前、送出以 `WHERE status='invited'` 原子鎖定、公開表單與聯絡表單相同 CSRF/限流/honeypot/Zod 防禦、Email 內文全經 `escapeHtml`、未設定 SMTP 時流程仍可運作且明確標示未寄出。
 - **上傳：** 僅允許 JPG/PNG/WebP/GIF/AVIF、MIME + magic bytes 雙重驗證、5 MB 上限、隨機 UUID 檔名、不使用使用者檔名、可執行檔拒絕；未登入上傳回 401（連檔名 `../../evil.exe` 的嘗試也一樣）。
 
 ## 本次複測（2026-11-30，訂單系統，無 DB 環境）
@@ -63,7 +63,7 @@
 - `npx tsc --noEmit` exit 0；`npm run build` exit 0（新增路由：`/[locale]/order/[token]`、`/admin/orders`、`/admin/orders/[id]`、`/api/order/[token]`、`/api/admin/orders`、`/api/admin/orders/[id]`、`/api/admin/orders/[id]/email`、`/api/admin/orders/[id]/regenerate`）。
 - 單元測試 `npx tsx scripts/order.test.ts`：59/59 通過（token 生成/雜湊比對、到期邊界、送出條件、鎖定、狀態機、效期解析與夾限、日期驗證、公開檢視去敏）。
 - 無 DB 煙霧測試（`npm run start`，未設定 `DATABASE_URL`）：`GET /zh-TW/order/<無效 token>` 與 `/en/...` 皆 200 通用「連結無效」頁（0 `[object Object]`、en CJK=0、`<html data-theme="cute">`、無粉色 token）；`GET /api/order/<無效 token>` 回 404 通用訊息；`POST /api/order/<無效 token>`（有效表單）回 404（修復前因 `getDb()` 在查庫前拋出而回 500，已修正）；跨來源 Origin 回 403；honeypot 回 200 假成功；無效 email 回 400；未登入管理訂單 API（GET/POST/PATCH/email/regenerate）皆回 401，管理頁回 307 → `/admin/login`；`/robots.txt` 含 `Disallow: /*/order/`。
-- 未驗證（需 live DB / 真實登入）：過期連結頁面、完整送出流程（表單 → 檢查畫面 → 送出 → 阿橘慶祝 → 鎖定唯讀檢視）、管理員建立邀請/重產生連結/填日期/改狀態/寫信給客戶、Resend 真實寄信、含 `<script>` 的訂單在後台純文字顯示。見 TESTING.md #33–#38。
+- 未驗證（需 live DB / 真實登入）：過期連結頁面、完整送出流程（表單 → 檢查畫面 → 送出 → 阿橘慶祝 → 鎖定唯讀檢視）、管理員建立邀請/重產生連結/填日期/改狀態/寫信給客戶、Gmail SMTP 真實寄信、含 `<script>` 的訂單在後台純文字顯示。見 TESTING.md #33–#38。
 
 ## 本次複測（2026-11-29，無 DB 環境）
 
@@ -82,4 +82,4 @@
 5. 登入時序量測（P-02）：存在與不存在的 email 回應時間應無系統性差異。
 6. 以 `securityheaders.com` 或 `curl -D -` 檢查正式網域回應標頭（P-01、P-11）。
 7. 部署後 30 天內建議做一次外部弱點掃描（例如 OWASP ZAP）做為第二輪驗證。
-8. 訂單系統上線後重跑（TESTING.md #33–#38）：先跑 `npm run db:migrate` 確認 migration 0004 已套用（`orders` / `order_messages` 表存在），再跑 `npm run seed` 確認 `order_link_expiry_days` / `order_email_from` 已補上；完整邀請→填寫→檢查→送出→鎖定流程、過期連結、重產生連結、日期/狀態更新、寫信給客戶、Resend 真實寄信（設好 `RESEND_API_KEY` + 已驗證網域後）。
+8. 訂單系統上線後重跑（TESTING.md #33–#38）：先跑 `npm run db:migrate` 確認 migration 0004 已套用（`orders` / `order_messages` 表存在），再跑 `npm run seed` 確認 `order_link_expiry_days` / `order_email_from` 已補上；完整邀請→填寫→檢查→送出→鎖定流程、過期連結、重產生連結、日期/狀態更新、寫信給客戶、Gmail SMTP 真實寄信（設好 `SMTP_USER` / 應用程式密碼 `SMTP_PASS` + `ORDER_EMAIL_FROM` 後）。

@@ -44,3 +44,13 @@ services:
         sync: false
       - key: GITHUB_TOKEN
         sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: ORDER_EMAIL_FROM
+        sync: false
