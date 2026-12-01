@@ -148,6 +148,14 @@ export async function getSiteStatus(): Promise<SiteStatusInfo> {
 // Same 60s cache as the site status; a missing/unreachable DB always falls
 // back to "cute" (never blocks admin or the public site).
 let themeCache: { at: number; theme: ThemeId; manual: string | null } | null = null;
+/** Drop the cached site status + theme so the next public request reads
+ * fresh values. Called by the settings API after a save — a saved theme
+ * (or status) shows publicly immediately instead of after the 60s cache.
+ * In-memory only: each server process holds its own cache. */
+export function invalidatePublicCaches(): void {
+  statusCache = null;
+  themeCache = null;
+}
 export async function getEffectiveTheme(): Promise<{ theme: ThemeId; manual: string | null }> {
   const now = Date.now();
   if (themeCache && now - themeCache.at < 60_000) return themeCache;

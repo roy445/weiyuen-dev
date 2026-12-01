@@ -95,6 +95,25 @@ export function parseSchedules(raw: string | null | undefined): ThemeSchedule[] 
   }
 }
 
+/**
+ * Strict check for the `theme_schedules` setting value: every entry must
+ * survive parseSchedules (nothing silently dropped). In particular an empty
+ * start/end bound fails here — the old server check only required the
+ * bounds to be strings, so a row with empty dates passed validation but
+ * parseSchedules dropped it on read and the row silently vanished from
+ * the admin UI. The admin UI must require both dates too (see
+ * ThemeScheduleControl in src/components/admin/AdminForms.tsx).
+ */
+export function isValidSchedulesJson(raw: string): boolean {
+  try {
+    const arr: unknown = JSON.parse(raw);
+    if (!Array.isArray(arr) || arr.length > 20) return false;
+    return parseSchedules(raw).length === arr.length;
+  } catch {
+    return false;
+  }
+}
+
 /** Today in Asia/Taipei as "YYYY-MM-DD" (the owner's timezone). */
 export function todayTaipei(d = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);

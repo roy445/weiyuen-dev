@@ -6,27 +6,33 @@ import { orderCreateSchema } from "@/lib/validation";
 import { generateOrderToken, hashOrderToken, orderExpiryDate, parseExpiryDays } from "@/lib/orders";
 import { sendInviteEmail, orderUrlFor, emailConfigured } from "@/lib/email";
 import { getSetting } from "@/lib/public-data";
+import { logAdminError } from "@/lib/error-log";
 import { eq, desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
+const ROUTE = "/api/admin/orders";
 
 async function guard() { try { return await requireAdmin(); } catch { return null; } }
 
 export async function GET() {
   const admin = await guard();
-  if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const rows = await getDb().select().from(orders).orderBy(desc(orders.createdAt)).limit(200);
   return NextResponse.json({ orders: rows });
 }
 
 export async function POST(req: NextRequest) {
   const admin = await guard();
-  if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);
   const parsed = orderCreateSchema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input." }, { status: 400 });
+  if (!parsed.success) {
+    await logAdminError({ code: "E_VALIDATION_400", detail: { route: ROUTE, status: 400, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input.", code: "E_VALIDATION_400" }, { status: 400 });
+  }
   const d = parsed.data;
   const db = getDb();
+  try {
 
   // Optional prefill from a contact message (Admin → Messages → create
   // invite). The message id must exist; its name/email are only a starting
@@ -47,7 +53,10 @@ export async function POST(req: NextRequest) {
     locale, projectType: d.projectType ?? "website",
     contactMessageId: contactMessage?.id ?? null, expiresAt,
   }).returning();
-  if (!order) return NextResponse.json({ error: "Could not create order." }, { status: 500 });
+  if (!order) {
+    await logAdminError({ code: "E_DB_500", detail: { route: ROUTE, status: 500, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: "Could not create order.", code: "E_DB_500" }, { status: 500 });
+  }
 
   // Send the invitation email from admin (default on; the admin can create
   // the link without sending by passing sendInvite: false). The raw token
@@ -73,8 +82,18 @@ export async function POST(req: NextRequest) {
     emailSent,
   }).catch(() => {});
   await logActivity(admin.id, "order_create", "order", order.id, `${d.clientName} <${d.clientEmail}>`);
+  // The order exists even when the invite email fails — record the email
+  // failure in the error log so it is visible in Admin → 錯誤記錄.
+  if (emailStatus === "failed") {
+    await logAdminError({ code: "E_EMAIL", detail: { route: ROUTE, key: order.id, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+  }
   return NextResponse.json({
     ok: true, id: order.id, orderUrl, expiresAt: expiresAt.toISOString(),
     emailSent, emailConfigured: emailConfigured((await getSetting("order_email_from")) || undefined),
   }, { status: 201 });
+  } catch (e) {
+    console.error(e);
+    await logAdminError({ code: "E_DB_500", detail: { route: ROUTE, status: 500, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: "Could not create order.", code: "E_DB_500" }, { status: 500 });
+  }
 }

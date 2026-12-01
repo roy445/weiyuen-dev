@@ -223,6 +223,20 @@ export const adminActivityLogs = pgTable("admin_activity_logs", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("admin_activity_created_idx").on(t.createdAt)]);
 
+// Admin error logs (2026-12-01): copyable record of admin-area failures —
+// code, message, detail JSON (route, setting key, HTTP status, origin
+// present/absent), admin. Kept to the newest 500 rows (pruned on insert
+// in src/lib/error-log.ts). Browser roles never read this table (deny
+// policy in migration 0007, same convention as 0006).
+export const adminErrorLogs = pgTable("admin_error_logs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: varchar("code", { length: 50 }).notNull(),
+  message: text("message").notNull(),
+  detail: text("detail"),
+  adminId: uuid("admin_id").references(() => admins.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("admin_error_logs_created_idx").on(t.createdAt)]);
+
 // --- Order / commission system (phase 2) ---
 // tokenHash is the SHA-256 of the invite token; the raw token is NEVER stored
 // (it is shown once to the admin at creation and sent once by email). A token

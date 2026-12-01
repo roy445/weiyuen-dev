@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from "./lib/i18n";
+import { isBadApiOrigin, siteUrlHost } from "./lib/origin-check";
 // Locale redirect for the public site root paths, and expose the pathname to layouts
 // via a REQUEST header (layouts read request headers, not response headers).
 //
 // CSRF defense for state-changing API calls (P-06): any POST/PATCH/PUT/DELETE
-// to /api/* that carries an Origin header must come from the same host the
-// request was sent to. Requests without Origin (curl, server-to-server) pass;
-// the admin session cookie is additionally SameSite=Lax + HttpOnly, so a
+// to /api/* that carries an Origin header must come from the site's own
+// host — NEXT_PUBLIC_SITE_URL's host, or the x-forwarded-host the proxy
+// reports. The old check compared against req.nextUrl.host, which on Render
+// is localhost:10000, so every browser POST was rejected 403 (live bug
+// 2026-12-01). Requests without Origin (curl, server-to-server) pass; the
+// admin session cookie is additionally SameSite=Lax + HttpOnly, so a
 // cross-site form cannot ride an admin session either. GETs are unaffected.
 //
 // Exception (2026-11-30): /api/auth/login is exempt. Phone in-app browsers
@@ -15,22 +19,24 @@ import { locales, defaultLocale } from "./lib/i18n";
 // is a single admin account, init is permanently closed (no attacker account
 // to force a login into), and the login route still has its 5-fail / 15-min
 // lockout.
+//
+// Rejections carry code E_ORIGIN_403 so the admin client can report them
+// to /api/admin/error-logs (middleware runs on Edge and cannot write the
+// DB directly — see src/lib/error-log.ts).
 function badApiOrigin(req: NextRequest): boolean {
-  if (!req.nextUrl.pathname.startsWith("/api/")) return false;
-  if (!["POST", "PATCH", "PUT", "DELETE"].includes(req.method)) return false;
-  if (req.nextUrl.pathname === "/api/auth/login") return false;
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  try {
-    return new URL(origin).host !== req.nextUrl.host;
-  } catch {
-    return true;
-  }
+  return isBadApiOrigin({
+    pathname: req.nextUrl.pathname,
+    method: req.method,
+    origin: req.headers.get("origin"),
+    nextUrlHost: req.nextUrl.host,
+    forwardedHost: req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || null,
+    siteUrlHost: siteUrlHost(process.env.NEXT_PUBLIC_SITE_URL),
+  });
 }
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (badApiOrigin(req)) {
-    return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+    return NextResponse.json({ error: "Invalid origin.", code: "E_ORIGIN_403" }, { status: 403 });
   }
   if (pathname === "/") { return NextResponse.redirect(new URL(`/${defaultLocale}`, req.url)); }
   if (pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname === "/sitemap.xml" || pathname === "/robots.txt") {

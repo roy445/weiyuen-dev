@@ -235,6 +235,5 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 .fest-bat-flap { display: block; transform-box: fill-box; transform-origin: center; animation: fest-bat-flap 0.55s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .fest-decorations { display: none !important; }
-  .fest-code-layer { display: none !important; }
 }
 

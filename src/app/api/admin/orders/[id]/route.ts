@@ -4,15 +4,17 @@ import { orders, orderMessages } from "@/lib/db/schema";
 import { requireAdmin, logActivity } from "@/lib/auth";
 import { orderUpdateSchema } from "@/lib/validation";
 import { canTransition, isValidDateString } from "@/lib/orders";
+import { logAdminError } from "@/lib/error-log";
 import { eq, desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
+const ROUTE = "/api/admin/orders";
 
 async function guard() { try { return await requireAdmin(); } catch { return null; } }
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const admin = await guard();
-  if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const db = getDb();
   const [order] = await db.select().from(orders).where(eq(orders.id, params.id)).limit(1);
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
@@ -22,12 +24,16 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const admin = await guard();
-  if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);
   const parsed = orderUpdateSchema.safeParse({ ...body, id: params.id });
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input." }, { status: 400 });
+  if (!parsed.success) {
+    await logAdminError({ code: "E_VALIDATION_400", detail: { route: ROUTE, key: params.id, status: 400, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input.", code: "E_VALIDATION_400" }, { status: 400 });
+  }
   const d = parsed.data;
   const db = getDb();
+  try {
   const [order] = await db.select().from(orders).where(eq(orders.id, d.id)).limit(1);
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
@@ -71,4 +77,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }).catch(() => {});
   await logActivity(admin.id, "order_update", "order", d.id, d.status ?? "dates/notes");
   return NextResponse.json({ ok: true, order: updated });
+  } catch (e) {
+    console.error(e);
+    await logAdminError({ code: "E_DB_500", detail: { route: ROUTE, key: params.id, status: 500, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: "Could not update order.", code: "E_DB_500" }, { status: 500 });
+  }
 }

@@ -3,11 +3,31 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminT } from "@/lib/admin-dict";
 import type { Locale } from "@/lib/i18n";
+import { postAdminJson, reportClientError, type AdminPostResult } from "@/lib/client-error";
 
 // All form components accept an optional `locale` prop (default "zh-TW").
 // Server admin pages pass the locale from getAdminLocale().
 type WithLocale = { locale?: Locale };
 const tt = (locale: Locale | undefined, key: string) => adminT(locale ?? "zh-TW", key);
+
+// Failure label for a save: generic text + the error code, so the admin
+// can see WHY it failed (and find the row in Admin → 錯誤記錄）.
+function saveFailedLabel(locale: Locale | undefined, r: AdminPostResult): string {
+  const code = typeof r.data.code === "string" && r.data.code ? r.data.code : r.status === 0 ? "E_NETWORK" : "E_CLIENT_SAVE";
+  return `${tt(locale, "common.saveFailed")}（${code}）`;
+}
+
+// Report a failure from a form that does its own fetch (FormData uploads,
+// change-password, simple creates): map the server's code, or E_NETWORK
+// when the request never reached the server.
+async function reportFormFailure(status: number, data: Record<string, unknown>, route: string, key?: string): Promise<void> {
+  const serverCode = typeof data.code === "string" ? data.code : "";
+  const code = serverCode === "E_ORIGIN_403" ? "E_ORIGIN_403"
+    : serverCode === "E_AUTH_401" ? "E_AUTH_401"
+    : serverCode === "E_VALIDATION_400" ? "E_VALIDATION_400"
+    : "E_CLIENT_SAVE";
+  await reportClientError(code, { route, key, status, origin: "present" });
+}
 
 function statusOptions(locale: Locale | undefined) {
   return [
@@ -46,8 +66,8 @@ export function SiteStatusControl({ locale }: WithLocale) {
       { key: "status_message_en", value: msgEn || null },
     ];
     for (const b of posts) {
-      const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
-      if (!res.ok) { setSaved(tt(locale, "common.saveFailed")); return; }
+      const r = await postAdminJson("/api/admin/settings", b, { key: b.key });
+      if (!r.ok) { setSaved(saveFailedLabel(locale, r)); return; }
     }
     setSaved(tt(locale, "siteStatus.saved"));
   };
@@ -119,8 +139,8 @@ export function ThemeControl({ locale }: WithLocale) {
       <div>
         <button className="btn-primary" onClick={async () => {
           setSaved("");
-          const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "site_theme", value: theme || null }) });
-          setSaved(res.ok ? tt(locale, "theme.saved") : tt(locale, "common.saveFailed"));
+          const r = await postAdminJson("/api/admin/settings", { key: "site_theme", value: theme || null }, { key: "site_theme" });
+          setSaved(r.ok ? tt(locale, "theme.saved") : saveFailedLabel(locale, r));
         }} disabled={!loaded}>{tt(locale, "theme.save")}</button>
         {saved && <span className="ml-2 text-xs text-muted">{saved}</span>}
       </div>
@@ -182,8 +202,12 @@ export function ThemeScheduleControl({ locale }: WithLocale) {
         <button className="btn-secondary" onClick={() => setRows((rs) => [...rs, { theme: "christmas", start: "", end: "", enabled: true }])} disabled={!loaded}>{tt(locale, "themeSchedule.add")}</button>
         <button className="btn-primary" onClick={async () => {
           setSaved("");
-          const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "theme_schedules", value: JSON.stringify(rows) }) });
-          setSaved(res.ok ? tt(locale, "themeSchedule.saved") : tt(locale, "common.saveFailed"));
+          // Both bounds are required: the server rejects empty start/end
+          // (isValidSchedulesJson) and a row saved with empty dates used
+          // to vanish silently on read (parseSchedules drops it).
+          if (rows.some((r) => !r.start || !r.end)) { setSaved(tt(locale, "themeSchedule.datesRequired")); return; }
+          const r = await postAdminJson("/api/admin/settings", { key: "theme_schedules", value: JSON.stringify(rows) }, { key: "theme_schedules" });
+          setSaved(r.ok ? tt(locale, "themeSchedule.saved") : saveFailedLabel(locale, r));
         }} disabled={!loaded}>{tt(locale, "themeSchedule.save")}</button>
         {saved && <span className="text-xs text-muted">{saved}</span>}
       </div>
@@ -227,8 +251,8 @@ export function PromoControl({ locale }: WithLocale) {
       { key: "promo_theme", value: theme || null },
     ];
     for (const b of posts) {
-      const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
-      if (!res.ok) { setSaved(tt(locale, "common.saveFailed")); return; }
+      const r = await postAdminJson("/api/admin/settings", b, { key: b.key });
+      if (!r.ok) { setSaved(saveFailedLabel(locale, r)); return; }
     }
     setSaved(tt(locale, "promo.saved"));
   };
@@ -299,9 +323,15 @@ export function MediaUpload({ locale }: WithLocale) {
     <form className="card space-y-3" onSubmit={async (e) => {
       e.preventDefault(); setMsg("");
       const fd = new FormData(e.currentTarget);
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
+      let res: Response | null = null;
+      try {
+        res = await fetch("/api/admin/media", { method: "POST", body: fd });
+      } catch {
+        await reportClientError("E_NETWORK", { route: "/api/admin/media", origin: "present" });
+        setMsg(tt(locale, "media.uploadFailed")); return;
+      }
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setMsg(data.error ?? tt(locale, "media.uploadFailed")); return; }
+      if (!res.ok) { await reportFormFailure(res.status, data, "/api/admin/media"); setMsg(data.error ?? tt(locale, "media.uploadFailed")); return; }
       setMsg(tt(locale, "media.uploadSuccess") + (data.asset?.url ?? "")); router.refresh();
     }}>
       <h2 className="font-semibold">{tt(locale, "media.uploadTitle")}</h2>
@@ -323,8 +353,8 @@ export function SettingsField({ settingKey, label, initial, multiline, hint, loc
       </label>
       {hint ? <p className="mt-1 text-xs leading-relaxed text-muted">{hint}</p> : null}
       <button className="btn-secondary mt-3" onClick={async () => {
-        const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: settingKey, value }) });
-        setSaved(res.ok ? tt(locale, "common.saved") : tt(locale, "common.saveFailed"));
+        const r = await postAdminJson("/api/admin/settings", { key: settingKey, value }, { key: settingKey });
+        setSaved(r.ok ? tt(locale, "common.saved") : saveFailedLabel(locale, r));
       }}>{tt(locale, "common.save")}</button>
       {saved && <span className="ml-2 text-xs text-muted">{saved}</span>}
     </div>
@@ -350,8 +380,8 @@ export function BilingualSettingsField({ settingKey, zhLabel, enLabel, initialZh
       </label>
       <div>
         <button className="btn-secondary" onClick={async () => {
-          const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: settingKey, value: zh, valueZh: zh, valueEn: en }) });
-          setSaved(res.ok ? tt(locale, "common.saved") : tt(locale, "common.saveFailed"));
+          const r = await postAdminJson("/api/admin/settings", { key: settingKey, value: zh, valueZh: zh, valueEn: en }, { key: settingKey });
+          setSaved(r.ok ? tt(locale, "common.saved") : saveFailedLabel(locale, r));
         }}>{tt(locale, "common.save")}</button>
         {saved && <span className="ml-2 text-xs text-muted">{saved}</span>}
       </div>
@@ -365,8 +395,15 @@ export function ChangePasswordForm({ locale }: WithLocale) {
     <form className="card space-y-3" onSubmit={async (e) => {
       e.preventDefault(); setMsg("");
       const fd = new FormData(e.currentTarget);
-      const res = await fetch("/api/admin/change-password", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-locale": locale ?? "zh-TW" }, body: JSON.stringify({ currentPassword: fd.get("currentPassword"), newPassword: fd.get("newPassword") }) });
+      let res: Response | null = null;
+      try {
+        res = await fetch("/api/admin/change-password", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-locale": locale ?? "zh-TW" }, body: JSON.stringify({ currentPassword: fd.get("currentPassword"), newPassword: fd.get("newPassword") }) });
+      } catch {
+        await reportClientError("E_NETWORK", { route: "/api/admin/change-password", origin: "present" });
+        setMsg(tt(locale, "security.updateFailed")); return;
+      }
       const data = await res.json().catch(() => ({}));
+      if (!res.ok) await reportFormFailure(res.status, data, "/api/admin/change-password");
       setMsg(res.ok ? tt(locale, "security.passwordUpdated") : (data.error ?? tt(locale, "security.updateFailed")));
       if (res.ok) (e.target as HTMLFormElement).reset();
     }}>
@@ -388,9 +425,15 @@ export function SimpleCreateForm({ endpoint, fields, buttonLabel, locale }: { en
       const fd = new FormData(e.currentTarget);
       const body: Record<string, unknown> = {};
       for (const f of fields) body[f.name] = fd.get(f.name);
-      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let res: Response | null = null;
+      try {
+        res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      } catch {
+        await reportClientError("E_NETWORK", { route: endpoint, origin: "present" });
+        setMsg(tt(locale, "common.createFailed")); return;
+      }
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setMsg(data.error ?? tt(locale, "common.createFailed")); return; }
+      if (!res.ok) { await reportFormFailure(res.status, data, endpoint); setMsg(data.error ?? tt(locale, "common.createFailed")); return; }
       (e.target as HTMLFormElement).reset(); router.refresh();
     }}>
       <h2 className="font-semibold">{buttonLabel}</h2>

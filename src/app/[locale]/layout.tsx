@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
-import FestivalCodeLayer from "@/components/FestivalCodeLayer";
 import FestivalDecorations from "@/components/FestivalDecorations";
 import Footer from "@/components/Footer";
 import Mascot from "@/components/Mascot";
@@ -66,17 +65,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {customMessage || t(locale, "warmingBanner")}
         </div>
       ) : null}
-      {/* Announcement strip + timed mystery-code easter egg. The code chip
-          is a sibling of PromoBanner (not inside it): it pops out just
-          below the banner strip, centred, without touching the banner's
-          message, label or dismiss button and without shifting layout.
-          When the banner is dismissed or unconfigured the wrapper
-          collapses and the chip still pops out at the same top strip
-          on its own. Festive themes only — other themes render nothing. */}
-      <div className="relative">
-        <PromoBanner promo={promo} theme={theme} locale={locale} />
-        {(theme === "christmas" || theme === "halloween") && <FestivalCodeLayer theme={theme} />}
-      </div>
+      <PromoBanner promo={promo} theme={theme} locale={locale} />
       <Nav locale={locale} />
       {/* Festival decorations (Christmas trees + snow + string lights /
           Halloween moon + bats + pumpkins): visual only, driven by the

@@ -33,6 +33,7 @@ const NAV_SECTIONS = [
       { href: "/admin/analytics", key: "nav.analytics" },
       { href: "/admin/seo", key: "nav.seo" },
       { href: "/admin/settings", key: "nav.settings" },
+      { href: "/admin/logs", key: "nav.logs" },
       { href: "/admin/security", key: "nav.security" },
     ],
   },

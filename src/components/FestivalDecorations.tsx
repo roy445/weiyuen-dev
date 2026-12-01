@@ -8,15 +8,7 @@
 // hidden under prefers-reduced-motion (see globals.css).
 // No text of any kind is rendered here, so the English site stays 100%
 // English. The mascot is untouched — the seasonal mascot keeps its approved look.
-//
-// Timed mystery-code layer: lives next to the announcement
-// (PromoBanner) in the locale layout, NOT in this container — see
-// FestivalCodeLayer.tsx and src/lib/festival-code.ts. The `codeLayer` prop
-// remains only as an escape hatch to render an extra node inside this
-// fixed decorations container (default: nothing).
 import type { ThemeId } from "@/lib/theme";
-
-export type FestivalCodeLayer = React.ReactNode;
 
 // Deterministic snowflake field (seeded, so server and client render the
 // same flakes — no Math.random() at render time).
@@ -209,14 +201,13 @@ function HalloweenDecor() {
   );
 }
 
-export default function FestivalDecorations({ theme, codeLayer = null }: { theme: ThemeId; codeLayer?: FestivalCodeLayer }) {
+export default function FestivalDecorations({ theme }: { theme: ThemeId }) {
   if (theme !== "christmas" && theme !== "halloween") return null;
   return (
     <>
       {/* Main layer: under the sticky nav (z-40) and the pet (z-50). */}
       <div className="fest-decorations pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true">
         {theme === "christmas" ? <ChristmasDecor /> : <HalloweenDecor />}
-        {codeLayer}
       </div>
       {theme === "christmas" ? <ChristmasLights /> : null}
     </>

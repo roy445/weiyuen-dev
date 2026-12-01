@@ -3,19 +3,24 @@ import { getDb } from "@/lib/db";
 import { projects, projectTranslations, projectCategories, projectTags, projectTagRelations, projectImages } from "@/lib/db/schema";
 import { requireAdmin, logActivity } from "@/lib/auth";
 import { projectSchema, projectUpdateSchema } from "@/lib/validation";
+import { logAdminError } from "@/lib/error-log";
 import { eq, desc, isNull, and } from "drizzle-orm";
 export const dynamic = "force-dynamic";
+const ROUTE = "/api/admin/projects";
 async function guard() { try { return await requireAdmin(); } catch { return null; } }
 export async function GET() {
-  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const rows = await getDb().select().from(projects).where(isNull(projects.deletedAt)).orderBy(desc(projects.createdAt));
   return NextResponse.json({ projects: rows });
 }
 export async function POST(req: NextRequest) {
-  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);
   const parsed = projectSchema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input." }, { status: 400 });
+  if (!parsed.success) {
+    await logAdminError({ code: "E_VALIDATION_400", detail: { route: ROUTE, status: 400, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input.", code: "E_VALIDATION_400" }, { status: 400 });
+  }
   const d = parsed.data; const db = getDb();
   try {
     const [p] = await db.insert(projects).values({ slug: d.slug, status: d.status, featured: d.featured ?? false, showOnHome: d.showOnHome ?? false, isPublicWhenInDevelopment: d.isPublicWhenInDevelopment ?? false, demoUrl: d.demoUrl || null, demoStatus: d.demoStatus ?? "online", demoStatusMessageZh: d.demoStatusMessageZh || null, demoStatusMessageEn: d.demoStatusMessageEn || null, githubUrl: d.githubUrl || null, videoUrl: d.videoUrl || null, techStack: d.techStack ?? [], publishedAt: d.status === "published" ? new Date() : null }).returning();
@@ -23,13 +28,20 @@ export async function POST(req: NextRequest) {
     if (d.titleEn) await db.insert(projectTranslations).values({ projectId: p.id, locale: "en", title: d.titleEn, summary: d.summaryEn || null });
     await logActivity(admin.id, "project_create", "project", p.id, d.slug);
     return NextResponse.json({ ok: true, id: p.id }, { status: 201 });
-  } catch (e) { console.error(e); return NextResponse.json({ error: "Could not create project (slug may already exist)." }, { status: 500 }); }
+  } catch (e) {
+    console.error(e);
+    await logAdminError({ code: "E_DB_500", detail: { route: ROUTE, status: 500, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: "Could not create project (slug may already exist).", code: "E_DB_500" }, { status: 500 });
+  }
 }
 export async function PATCH(req: NextRequest) {
-  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);
   const parsed = projectUpdateSchema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input." }, { status: 400 });
+  if (!parsed.success) {
+    await logAdminError({ code: "E_VALIDATION_400", detail: { route: ROUTE, status: 400, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input.", code: "E_VALIDATION_400" }, { status: 400 });
+  }
   const d = parsed.data; const db = getDb();
   try {
     const [existing] = await db.select().from(projects).where(and(eq(projects.id, d.id), isNull(projects.deletedAt))).limit(1);
@@ -120,14 +132,24 @@ export async function PATCH(req: NextRequest) {
     await logActivity(admin.id, "project_update", "project", d.id, d.slug ?? existing.slug);
     const [updated] = await db.select({ slug: projects.slug, status: projects.status }).from(projects).where(eq(projects.id, d.id)).limit(1);
     return NextResponse.json({ ok: true, id: d.id, slug: updated?.slug, status: updated?.status });
-  } catch (e) { console.error(e); return NextResponse.json({ error: "Could not update project." }, { status: 500 }); }
+  } catch (e) {
+    console.error(e);
+    await logAdminError({ code: "E_DB_500", detail: { route: ROUTE, status: 500, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: "Could not update project.", code: "E_DB_500" }, { status: 500 });
+  }
 }
 export async function DELETE(req: NextRequest) {
-  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
-  // Soft delete — archived/restorable, never hard-deleted by accident.
-  await getDb().update(projects).set({ deletedAt: new Date(), status: "archived" }).where(eq(projects.id, id));
-  await logActivity(admin.id, "project_delete", "project", id);
-  return NextResponse.json({ ok: true });
+  if (!id) return NextResponse.json({ error: "Missing id.", code: "E_VALIDATION_400" }, { status: 400 });
+  try {
+    // Soft delete — archived/restorable, never hard-deleted by accident.
+    await getDb().update(projects).set({ deletedAt: new Date(), status: "archived" }).where(eq(projects.id, id));
+    await logActivity(admin.id, "project_delete", "project", id);
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    await logAdminError({ code: "E_DB_500", detail: { route: ROUTE, status: 500, origin: req.headers.get("origin") ? "present" : "absent" }, adminId: admin.id });
+    return NextResponse.json({ error: "Could not delete project.", code: "E_DB_500" }, { status: 500 });
+  }
 }
