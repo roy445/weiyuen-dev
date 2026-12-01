@@ -63,7 +63,7 @@
 - `npx tsc --noEmit` exit 0；`npm run build` exit 0（新增路由：`/[locale]/order/[token]`、`/admin/orders`、`/admin/orders/[id]`、`/api/order/[token]`、`/api/admin/orders`、`/api/admin/orders/[id]`、`/api/admin/orders/[id]/email`、`/api/admin/orders/[id]/regenerate`）。
 - 單元測試 `npx tsx scripts/order.test.ts`：59/59 通過（token 生成/雜湊比對、到期邊界、送出條件、鎖定、狀態機、效期解析與夾限、日期驗證、公開檢視去敏）。
 - 無 DB 煙霧測試（`npm run start`，未設定 `DATABASE_URL`）：`GET /zh-TW/order/<無效 token>` 與 `/en/...` 皆 200 通用「連結無效」頁（0 `[object Object]`、en CJK=0、`<html data-theme="cute">`、無粉色 token）；`GET /api/order/<無效 token>` 回 404 通用訊息；`POST /api/order/<無效 token>`（有效表單）回 404（修復前因 `getDb()` 在查庫前拋出而回 500，已修正）；跨來源 Origin 回 403；honeypot 回 200 假成功；無效 email 回 400；未登入管理訂單 API（GET/POST/PATCH/email/regenerate）皆回 401，管理頁回 307 → `/admin/login`；`/robots.txt` 含 `Disallow: /*/order/`。
-- 未驗證（需 live DB / 真實登入）：過期連結頁面、完整送出流程（表單 → 檢查畫面 → 送出 → 阿橘慶祝 → 鎖定唯讀檢視）、管理員建立邀請/重產生連結/填日期/改狀態/寫信給客戶、Gmail SMTP 真實寄信、含 `<script>` 的訂單在後台純文字顯示。見 TESTING.md #33–#38。
+- 未驗證（需 live DB / 真實登入）：過期連結頁面、完整送出流程（表單 → 檢查畫面 → 送出 → 阿狐慶祝 → 鎖定唯讀檢視）、管理員建立邀請/重產生連結/填日期/改狀態/寫信給客戶、Gmail SMTP 真實寄信、含 `<script>` 的訂單在後台純文字顯示。見 TESTING.md #33–#38。
 
 ## 本次複測（2026-11-29，無 DB 環境）
 
