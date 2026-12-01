@@ -22,56 +22,20 @@
   --radius-btn: 9999px; --radius-card: 1.75rem; --radius-input: 1rem;
 }
 [data-theme="christmas"] {
-  --paper: 255 246 240; --surface: 253 232 224; --card: 255 253 250;
+  /* Deepened red-green Christmas: pale evergreen-tinted paper and surfaces
+     so the theme reads red-green at a glance, while staying light and cute
+     (no dark theme, no pink). Cranberry red + evergreen green carry the
+     accents; gold stays as the warm highlight. */
+  --paper: 242 250 242; --surface: 228 242 230; --card: 255 253 248;
   --ink: 74 42 32; --muted: 139 106 94;
-  --accent: 30 122 76; --accent-hover: 22 96 59;
-  --honey: 192 57 43; --honey-hover: 205 72 54; --on-honey: 255 248 240;
-  --line: 242 213 201;
-  --sunny-soft: 253 233 224; --sunny: 212 175 55;
+  --accent: 22 110 66; --accent-hover: 16 88 52;
+  --honey: 178 44 36; --honey-hover: 196 58 46; --on-honey: 255 248 240;
+  --line: 205 226 205;
+  --sunny-soft: 252 240 214; --sunny: 212 175 55;
   --butter-soft: 252 243 224; --butter: 212 175 55;
-  --mint-soft: 220 240 228; --mint: 92 184 140;
-  --tang-soft: 253 226 216; --tang: 192 57 43;
+  --mint-soft: 208 236 220; --mint: 74 172 122;
+  --tang-soft: 250 222 210; --tang: 178 44 36;
   --selection: 255 226 200;
-}
-[data-theme="spring-festival"] {
-  --paper: 255 247 236; --surface: 255 232 220; --card: 255 253 248;
-  --ink: 82 35 30; --muted: 145 91 82;
-  --accent: 190 42 54; --accent-hover: 157 31 42;
-  --honey: 214 154 34; --honey-hover: 231 174 48; --on-honey: 82 35 30;
-  --line: 244 207 190; --sunny-soft: 255 235 195; --sunny: 235 178 53;
-  --butter-soft: 255 240 205; --butter: 225 164 36;
-  --mint-soft: 228 244 229; --mint: 116 174 115;
-  --tang-soft: 255 225 218; --tang: 190 42 54; --selection: 255 220 170;
-}
-[data-theme="lantern"] {
-  --paper: 255 248 230; --surface: 255 237 187; --card: 255 254 245;
-  --ink: 75 45 28; --muted: 137 105 65;
-  --accent: 212 101 24; --accent-hover: 178 79 16;
-  --honey: 231 163 36; --honey-hover: 241 181 49; --on-honey: 75 45 28;
-  --line: 244 218 155; --sunny-soft: 255 240 183; --sunny: 242 184 51;
-  --butter-soft: 255 244 206; --butter: 232 169 37;
-  --mint-soft: 228 244 228; --mint: 123 177 106;
-  --tang-soft: 255 229 190; --tang: 212 101 24; --selection: 255 226 144;
-}
-[data-theme="dragon-boat"] {
-  --paper: 239 249 242; --surface: 218 241 224; --card: 252 255 252;
-  --ink: 32 72 58; --muted: 92 126 108;
-  --accent: 36 125 91; --accent-hover: 25 99 70;
-  --honey: 239 155 45; --honey-hover: 248 175 58; --on-honey: 54 55 29;
-  --line: 191 224 199; --sunny-soft: 237 245 184; --sunny: 212 181 54;
-  --butter-soft: 243 244 201; --butter: 211 173 46;
-  --mint-soft: 213 239 220; --mint: 105 180 133;
-  --tang-soft: 255 231 203; --tang: 239 155 45; --selection: 219 236 164;
-}
-[data-theme="mid-autumn"] {
-  --paper: 250 244 232; --surface: 239 226 201; --card: 255 252 244;
-  --ink: 58 49 74; --muted: 112 102 130;
-  --accent: 102 76 145; --accent-hover: 79 55 119;
-  --honey: 221 157 45; --honey-hover: 234 176 57; --on-honey: 64 45 40;
-  --line: 220 202 170; --sunny-soft: 249 235 179; --sunny: 238 190 67;
-  --butter-soft: 247 237 199; --butter: 224 171 54;
-  --mint-soft: 226 238 220; --mint: 136 172 112;
-  --tang-soft: 248 224 212; --tang: 177 91 58; --selection: 241 218 151;
 }
 [data-theme="halloween"] {
   --paper: 255 244 224; --surface: 253 235 208; --card: 255 253 246;
@@ -141,10 +105,6 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 [data-theme="christmas"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%231E7A4C' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="halloween"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D9480F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="premium"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23A67C2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-theme="spring-festival"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23BE2A36' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-theme="lantern"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D46518' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-theme="dragon-boat"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23247D5B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-theme="mid-autumn"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23664C91' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 /* Dashed divider, doodle style. */
 .divider-dashed { border-top: 2px dashed rgb(var(--line)); }
 /* Premium theme: buttons and cards go SQUARE (border-radius ~0). The
@@ -215,63 +175,21 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 /* Announcement banner slides down gently when it appears. */
 @keyframes banner-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .banner-in { animation: banner-in 0.4s ease-out; }
-
-/* A-Ju image-free CSS 3D model. The layered primitives keep the mascot
-   lightweight while still giving it depth, seasonal costumes and motion. */
-.aju-mascot { display: inline-block; position: relative; contain: layout paint; user-select: none; }
-.aju-scene { position: relative; width: 100%; height: 100%; perspective: 520px; }
-.aju-model { position: absolute; inset: 13% 10% 5%; transform-style: preserve-3d; animation: aju-idle 2.8s ease-in-out infinite; }
-.aju-body { position: absolute; left: 12%; top: 18%; width: 76%; height: 68%; border: clamp(2px, 3%, 5px) solid #7c3410; border-radius: 48% 48% 45% 45%; background: radial-gradient(circle at 31% 22%, #ffc93c 0 8%, transparent 9%), radial-gradient(circle at 35% 28%, #ffb52a 0 20%, transparent 42%), linear-gradient(160deg, #ffb52a 0%, #ff9f1c 57%, #df650e 100%); box-shadow: inset -10px -16px 18px rgba(177, 67, 5, .25), inset 10px 8px 12px rgba(255, 238, 142, .3), 8px 13px 0 rgba(124, 52, 16, .16); transform: translateZ(10px) rotateX(3deg); }
-.aju-body::before { content: ""; position: absolute; left: 15%; top: 10%; width: 18%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.58); transform: rotate(-28deg); }
-.aju-body::after { content: ""; position: absolute; inset: auto 6% 4%; height: 17%; border-radius: 50%; background: rgba(193, 76, 8, .18); filter: blur(3px); }
-.aju-leaf { position: absolute; z-index: 3; top: 5%; width: 28%; height: 24%; border: clamp(2px, 2.5%, 4px) solid #245b2d; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #8aca4a, #2e8b57); box-shadow: inset 5px 3px 5px rgba(227,255,178,.45), 3px 5px 0 rgba(36,91,45,.18); transform-origin: 100% 100%; }
-.aju-leaf::after { content: ""; position: absolute; left: 44%; top: 12%; width: 2px; height: 80%; background: rgba(255,255,255,.45); transform: rotate(25deg); }
-.aju-leaf-left { left: 28%; transform: rotate(-31deg); }
-.aju-leaf-right { right: 27%; transform: scaleX(-1) rotate(-31deg); }
-.aju-arm, .aju-leg { position: absolute; z-index: 1; display: block; border: clamp(2px, 2.8%, 5px) solid #7c3410; background: linear-gradient(145deg, #ffb52a, #e8750d); box-shadow: inset 3px 2px 3px rgba(255,235,120,.35); }
-.aju-arm { top: 51%; width: 20%; height: 10%; border-radius: 999px; transform-origin: 15% 50%; }
-.aju-arm-left { left: 2%; transform: rotate(72deg); }
-.aju-arm-right { right: 2%; transform: rotate(105deg); transform-origin: 85% 50%; }
-.aju-wave .aju-arm-right, .aju-celebrating .aju-arm-right { transform: rotate(-55deg); animation: aju-wave 1.2s ease-in-out infinite; }
-.aju-pointing .aju-arm-right { width: 26%; transform: rotate(-8deg); }
-.aju-pointing-arm::after { content: ""; position: absolute; right: -22%; top: -45%; width: 45%; height: 135%; border-radius: 50%; background: #ff9f1c; border: inherit; }
-.aju-thinking .aju-arm-left { transform: rotate(-70deg); }
-.aju-happy .aju-arm-left, .aju-celebrating .aju-arm-left { transform: rotate(-55deg); }
-.aju-leg { z-index: 0; top: 80%; width: 15%; height: 20%; border-radius: 999px; }
-.aju-leg-left { left: 28%; transform: rotate(5deg); }
-.aju-leg-right { right: 28%; transform: rotate(-5deg); }
-.aju-eye { position: absolute; z-index: 5; top: 43%; width: 11%; aspect-ratio: 1; border: clamp(1px, 1.5%, 3px) solid #3d2c1e; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 13%, transparent 14%), radial-gradient(circle at 66% 72%, #e8734a 0 16%, transparent 17%), #1b120c; transform: translateZ(24px); animation: mascot-blink 4.2s ease-in-out infinite; }
-.aju-eye-left { left: 32%; }
-.aju-eye-right { right: 32%; }
-.aju-blush { position: absolute; z-index: 4; top: 59%; width: 14%; height: 7%; border-radius: 50%; background: rgba(255, 119, 79, .55); filter: blur(1px); transform: translateZ(22px); }
-.aju-blush-left { left: 22%; }
-.aju-blush-right { right: 22%; }
-.aju-mouth { position: absolute; z-index: 5; left: 45%; top: 60%; width: 10%; height: 7%; border-bottom: clamp(2px, 2%, 4px) solid #3d2c1e; border-radius: 0 0 50% 50%; transform: translateZ(25px); }
-.aju-spark { position: absolute; z-index: 6; width: 8%; aspect-ratio: 1; background: #ea7a28; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .8; }
-.aju-spark-left { left: 5%; top: 25%; }
-.aju-spark-right { right: 5%; top: 20%; }
-.aju-laptop { position: absolute; z-index: 8; left: 27%; top: 64%; width: 46%; height: 27%; padding-top: 7%; border: 3px solid #3d2c1e; border-radius: 8px 8px 4px 4px; background: #fff8ec; color: #3d2c1e; text-align: center; font: 700 clamp(8px, 14%, 18px)/1 monospace; transform: translateZ(35px); animation: mascot-typing .7s ease-in-out infinite; }
-.aju-laptop::after { content: ""; position: absolute; left: -12%; bottom: -25%; width: 124%; height: 12%; border-radius: 999px; background: #3d2c1e; }
-.aju-laptop i { display: inline-block; width: 4px; height: 30%; margin-left: 3px; background: #3d2c1e; animation: mascot-caret 1s steps(1) infinite; }
-.aju-bowtie { position: absolute; z-index: 7; left: 42%; top: 62%; width: 16%; height: 9%; background: #171717; clip-path: polygon(0 18%, 40% 30%, 50% 0, 60% 30%, 100% 18%, 82% 100%, 50% 73%, 18% 100%); transform: translateZ(30px); }
-.aju-santa-hat, .aju-witch-hat, .aju-festival-hat { position: absolute; z-index: 8; transform: translateZ(30px); }
-.aju-santa-hat { left: 29%; top: -5%; width: 42%; height: 25%; border: 3px solid #7c3410; border-radius: 70% 25% 0 0; background: #d9484f; transform: translateZ(30px) rotate(-8deg); }
-.aju-santa-hat::after { content: ""; position: absolute; right: -10%; top: -20%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #fff8ec; border: 2px solid #7c3410; }
-.aju-witch-hat { left: 22%; top: -20%; width: 58%; height: 34%; background: #332442; border: 3px solid #24172e; clip-path: polygon(0 92%, 100% 92%, 70% 74%, 52% 0, 38% 63%); transform: translateZ(30px) rotate(-8deg); }
-.aju-festival-hat { left: 39%; top: 0; padding: 3px 6px; border: 2px solid #7c3410; border-radius: 6px; background: #d9484f; color: #ffd65a; font-size: clamp(8px, 15%, 16px); font-weight: 900; }
-.aju-scarf { position: absolute; z-index: 7; left: 21%; top: 70%; width: 58%; height: 10%; border: 3px solid #7c3410; border-radius: 999px; background: #d9484f; transform: translateZ(28px) rotate(3deg); }
-.aju-cape { position: absolute; z-index: 2; left: 12%; top: 28%; width: 76%; height: 64%; background: #332442; opacity: .82; clip-path: polygon(0 7%, 20% 18%, 50% 7%, 80% 18%, 100% 7%, 88% 100%, 12% 100%); transform: translateZ(1px); }
-.aju-lantern, .aju-moon, .aju-dragon { position: absolute; z-index: 8; right: 11%; top: 38%; width: 16%; aspect-ratio: 1; border: 2px solid #7c3410; transform: translateZ(34px); }
-.aju-lantern { border-radius: 50%; background: #ef5b35; box-shadow: 0 0 0 3px #ffd65a inset; }
-.aju-moon { border-radius: 50%; background: #ffe08a; box-shadow: 5px -2px 0 #fff0b2 inset; }
-.aju-dragon { border-radius: 40% 60% 40% 60%; background: #2e8b57; }
-.aju-thought { position: absolute; z-index: 10; right: 0; top: -12%; width: 20%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #3d2c1e; border-radius: 50%; background: #fff8ec; color: #3d2c1e; font-weight: 900; transform: translateZ(40px); animation: mascot-think 2.6s ease-in-out infinite; }
-.aju-confetti { position: absolute; z-index: 10; left: 0; top: 10%; color: #d9484f; font-size: clamp(18px, 35%, 40px); transform: translateZ(40px); animation: mascot-confetti 1.4s ease-in-out infinite; }
-.aju-zzz { position: absolute; z-index: 10; right: 10%; top: 7%; color: #ea7a28; font: 900 clamp(14px, 25%, 28px)/1 sans-serif; animation: mascot-zzz 2.8s ease-in-out infinite; }
-.aju-zzz span { display: inline-block; font-size: .7em; animation: mascot-zzz 2.8s ease-in-out 1.4s infinite; }
-.aju-ledge { position: absolute; z-index: 12; left: 4%; right: 4%; bottom: 0; height: 25%; border: 3px solid #3d2c1e; border-radius: 999px; background: #fff8ec; box-shadow: 0 -4px 0 rgba(255,255,255,.35) inset; }
-.aju-peeking .aju-model { transform: translateY(22%) scale(.98); animation-name: mascot-peek; }
-.aju-peeking .aju-spark { opacity: .5; }
-@keyframes aju-idle { 0%, 100% { transform: translateY(0) rotateX(2deg) rotateY(-2deg); } 50% { transform: translateY(-3%) rotateX(-2deg) rotateY(2deg); } }
-@keyframes aju-wave { 0%, 100% { rotate: -55deg; } 50% { rotate: -38deg; } }
-@media (prefers-reduced-motion: reduce) { .aju-model, .aju-arm-right, .aju-laptop, .aju-eye, .aju-thought, .aju-confetti, .aju-zzz, .aju-zzz span { animation: none !important; } .aju-mascot.mascot-boing { animation: none !important; } }
+/* Festival decorations (Christmas / Halloween, see FestivalDecorations.tsx).
+   CSS/SVG only, transform/opacity animations only. The whole layer is
+   hidden under prefers-reduced-motion (stronger than the global rule,
+   which would otherwise leave snowflakes parked mid-air). */
+@keyframes fest-snow-fall { from { transform: translate3d(0, -12vh, 0); } to { transform: translate3d(0, 112vh, 0); } }
+@keyframes fest-snow-sway { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+@keyframes fest-twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes fest-bat-fly { 0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-28vw, -16px, 0); } 50% { transform: translate3d(-56vw, 10px, 0); } 75% { transform: translate3d(-84vw, -12px, 0); } 100% { transform: translate3d(-115vw, 0, 0); } }
+@keyframes fest-bat-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.5); } }
+.fest-snow { position: absolute; top: -8vh; animation: fest-snow-fall linear infinite; will-change: transform; }
+.fest-snow-sway { display: block; animation: fest-snow-sway ease-in-out infinite alternate; color: #FFFFFF; text-shadow: 0 0 6px rgba(255, 255, 255, 0.9); }
+.fest-twinkle { animation: fest-twinkle 1.6s ease-in-out infinite; }
+.fest-bat { position: absolute; animation: fest-bat-fly linear infinite; will-change: transform; }
+.fest-bat-flap { display: block; transform-box: fill-box; transform-origin: center; animation: fest-bat-flap 0.55s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .fest-decorations { display: none !important; }
+  .fest-code-layer { display: none !important; }
+}
