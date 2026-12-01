@@ -81,6 +81,10 @@ function themeOptions(locale: Locale | undefined) {
   return [
     { value: "", label: tt(locale, "theme.auto"), desc: tt(locale, "theme.autoDesc") },
     { value: "cute", label: tt(locale, "theme.cute"), desc: tt(locale, "theme.cuteDesc") },
+    { value: "spring-festival", label: tt(locale, "theme.spring-festival"), desc: tt(locale, "theme.spring-festivalDesc") },
+    { value: "lantern", label: tt(locale, "theme.lantern"), desc: tt(locale, "theme.lanternDesc") },
+    { value: "dragon-boat", label: tt(locale, "theme.dragon-boat"), desc: tt(locale, "theme.dragon-boatDesc") },
+    { value: "mid-autumn", label: tt(locale, "theme.mid-autumn"), desc: tt(locale, "theme.mid-autumnDesc") },
     { value: "christmas", label: tt(locale, "theme.christmas"), desc: tt(locale, "theme.christmasDesc") },
     { value: "halloween", label: tt(locale, "theme.halloween"), desc: tt(locale, "theme.halloweenDesc") },
     { value: "premium", label: tt(locale, "theme.premium"), desc: tt(locale, "theme.premiumDesc") },
@@ -127,7 +131,7 @@ export function ThemeControl({ locale }: WithLocale) {
 }
 
 type ScheduleRow = { theme: string; start: string; end: string; enabled: boolean };
-const SCHEDULE_THEMES = ["cute", "christmas", "halloween", "premium"] as const;
+const SCHEDULE_THEMES = ["cute", "spring-festival", "lantern", "dragon-boat", "mid-autumn", "christmas", "halloween", "premium"] as const;
 
 // Auto theme scheduling (Admin → Settings → 主題自動排程）. Each row is a
 // theme + start/end date (YYYY-MM-DD, type="date") + enabled flag, stored
@@ -176,7 +180,7 @@ export function ThemeScheduleControl({ locale }: WithLocale) {
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn-secondary" onClick={() => setRows((rs) => [...rs, { theme: "christmas", start: "", end: "", enabled: true }])} disabled={!loaded}>{tt(locale, "themeSchedule.add")}</button>
+        <button className="btn-secondary" onClick={() => setRows((rs) => [...rs, { theme: "spring-festival", start: "", end: "", enabled: true }])} disabled={!loaded}>{tt(locale, "themeSchedule.add")}</button>
         <button className="btn-primary" onClick={async () => {
           setSaved("");
           const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "theme_schedules", value: JSON.stringify(rows) }) });

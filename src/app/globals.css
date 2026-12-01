@@ -33,6 +33,46 @@
   --tang-soft: 253 226 216; --tang: 192 57 43;
   --selection: 255 226 200;
 }
+[data-theme="spring-festival"] {
+  --paper: 255 247 236; --surface: 255 232 220; --card: 255 253 248;
+  --ink: 82 35 30; --muted: 145 91 82;
+  --accent: 190 42 54; --accent-hover: 157 31 42;
+  --honey: 214 154 34; --honey-hover: 231 174 48; --on-honey: 82 35 30;
+  --line: 244 207 190; --sunny-soft: 255 235 195; --sunny: 235 178 53;
+  --butter-soft: 255 240 205; --butter: 225 164 36;
+  --mint-soft: 228 244 229; --mint: 116 174 115;
+  --tang-soft: 255 225 218; --tang: 190 42 54; --selection: 255 220 170;
+}
+[data-theme="lantern"] {
+  --paper: 255 248 230; --surface: 255 237 187; --card: 255 254 245;
+  --ink: 75 45 28; --muted: 137 105 65;
+  --accent: 212 101 24; --accent-hover: 178 79 16;
+  --honey: 231 163 36; --honey-hover: 241 181 49; --on-honey: 75 45 28;
+  --line: 244 218 155; --sunny-soft: 255 240 183; --sunny: 242 184 51;
+  --butter-soft: 255 244 206; --butter: 232 169 37;
+  --mint-soft: 228 244 228; --mint: 123 177 106;
+  --tang-soft: 255 229 190; --tang: 212 101 24; --selection: 255 226 144;
+}
+[data-theme="dragon-boat"] {
+  --paper: 239 249 242; --surface: 218 241 224; --card: 252 255 252;
+  --ink: 32 72 58; --muted: 92 126 108;
+  --accent: 36 125 91; --accent-hover: 25 99 70;
+  --honey: 239 155 45; --honey-hover: 248 175 58; --on-honey: 54 55 29;
+  --line: 191 224 199; --sunny-soft: 237 245 184; --sunny: 212 181 54;
+  --butter-soft: 243 244 201; --butter: 211 173 46;
+  --mint-soft: 213 239 220; --mint: 105 180 133;
+  --tang-soft: 255 231 203; --tang: 239 155 45; --selection: 219 236 164;
+}
+[data-theme="mid-autumn"] {
+  --paper: 250 244 232; --surface: 239 226 201; --card: 255 252 244;
+  --ink: 58 49 74; --muted: 112 102 130;
+  --accent: 102 76 145; --accent-hover: 79 55 119;
+  --honey: 221 157 45; --honey-hover: 234 176 57; --on-honey: 64 45 40;
+  --line: 220 202 170; --sunny-soft: 249 235 179; --sunny: 238 190 67;
+  --butter-soft: 247 237 199; --butter: 224 171 54;
+  --mint-soft: 226 238 220; --mint: 136 172 112;
+  --tang-soft: 248 224 212; --tang: 177 91 58; --selection: 241 218 151;
+}
 [data-theme="halloween"] {
   --paper: 255 244 224; --surface: 253 235 208; --card: 255 253 246;
   --ink: 51 36 26; --muted: 139 110 88;
@@ -101,6 +141,10 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 [data-theme="christmas"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%231E7A4C' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="halloween"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D9480F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="premium"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23A67C2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="spring-festival"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23BE2A36' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="lantern"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D46518' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="dragon-boat"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23247D5B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="mid-autumn"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23664C91' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 /* Dashed divider, doodle style. */
 .divider-dashed { border-top: 2px dashed rgb(var(--line)); }
 /* Premium theme: buttons and cards go SQUARE (border-radius ~0). The

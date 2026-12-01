@@ -19,6 +19,10 @@ check("defaults: Christmas Dec 27 → cute", resolveTheme(null, [], "2026-12-27"
 check("defaults: Nov 1 → cute", resolveTheme(null, [], "2026-11-01"), "cute");
 check("defaults: Nov 30 → cute (regression: Halloween ends Oct 31)", resolveTheme(null, [], "2026-11-30"), "cute");
 check("defaults: Jan 15 → cute", resolveTheme(null, [], "2027-01-15"), "cute");
+check("defaults: Lunar New Year window", resolveTheme(null, [], "2027-02-01"), "spring-festival");
+check("defaults: Lantern Festival window", resolveTheme(null, [], "2027-03-01"), "lantern");
+check("defaults: Dragon Boat window", resolveTheme(null, [], "2027-06-01"), "dragon-boat");
+check("defaults: Mid-Autumn window", resolveTheme(null, [], "2027-09-15"), "mid-autumn");
 check("defaults: empty manual string = auto", resolveTheme("", [], "2026-12-10"), "christmas");
 check("defaults: explicit DEFAULT_SCHEDULES same as []", resolveTheme(null, DEFAULT_SCHEDULES, "2026-10-20"), "halloween");
 

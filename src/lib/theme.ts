@@ -12,9 +12,9 @@
 // defaults). Ranges are inclusive on both ends. Dates are evaluated in
 // Asia/Taipei, the owner's timezone.
 
-export type ThemeId = "cute" | "christmas" | "halloween" | "premium";
+export type ThemeId = "cute" | "spring-festival" | "lantern" | "dragon-boat" | "mid-autumn" | "christmas" | "halloween" | "premium";
 
-export const THEMES: ThemeId[] = ["cute", "christmas", "halloween", "premium"];
+export const THEMES: ThemeId[] = ["cute", "spring-festival", "lantern", "dragon-boat", "mid-autumn", "christmas", "halloween", "premium"];
 
 export function isTheme(v: unknown): v is ThemeId {
   return typeof v === "string" && (THEMES as string[]).includes(v);
@@ -22,6 +22,10 @@ export function isTheme(v: unknown): v is ThemeId {
 
 export const THEME_META: Record<ThemeId, { zh: string; en: string }> = {
   cute: { zh: "可愛黃橘", en: "Cute Yellow-Orange" },
+  "spring-festival": { zh: "春節", en: "Lunar New Year" },
+  lantern: { zh: "元宵節", en: "Lantern Festival" },
+  "dragon-boat": { zh: "端午節", en: "Dragon Boat Festival" },
+  "mid-autumn": { zh: "中秋節", en: "Mid-Autumn Festival" },
   christmas: { zh: "聖誕節", en: "Christmas" },
   halloween: { zh: "萬聖節", en: "Halloween" },
   premium: { zh: "高級專業", en: "Premium Professional" },
@@ -31,6 +35,10 @@ export type ThemeSchedule = { theme: ThemeId; start: string; end: string; enable
 
 // Built-in festive defaults (used when no admin schedules are configured).
 export const DEFAULT_SCHEDULES: ThemeSchedule[] = [
+  { theme: "spring-festival", start: "01-20", end: "02-20", enabled: true },
+  { theme: "lantern", start: "02-21", end: "03-15", enabled: true },
+  { theme: "dragon-boat", start: "05-20", end: "06-30", enabled: true },
+  { theme: "mid-autumn", start: "09-01", end: "09-30", enabled: true },
   { theme: "halloween", start: "10-01", end: "10-31", enabled: true },
   { theme: "christmas", start: "12-01", end: "12-26", enabled: true },
 ];

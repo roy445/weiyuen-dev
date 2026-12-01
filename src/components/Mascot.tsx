@@ -356,6 +356,62 @@ function HalloweenCapeCollar() {
   );
 }
 
+function SpringFestivalOutfit() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M52 158 Q110 148 168 158 L154 192 Q110 200 66 192 Z" fill="#C92F3E" stroke={INK} strokeWidth="3" />
+      <path d="M110 158 L110 193" stroke="#F3C24B" strokeWidth="3" />
+      <circle cx="101" cy="169" r="3" fill="#F3C24B" stroke={INK} strokeWidth="1.5" />
+      <circle cx="119" cy="181" r="3" fill="#F3C24B" stroke={INK} strokeWidth="1.5" />
+    </g>
+  );
+}
+
+function SpringFestivalHat() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M58 76 Q74 28 110 22 Q146 28 162 76 Q110 62 58 76 Z" fill="#C92F3E" stroke={INK} strokeWidth="3" />
+      <path d="M48 78 Q110 62 172 78 L168 92 Q110 77 52 92 Z" fill="#E9B83F" stroke={INK} strokeWidth="3" />
+      <circle cx="110" cy="43" r="10" fill="#E9B83F" stroke={INK} strokeWidth="2.5" />
+    </g>
+  );
+}
+
+function LanternAccessory() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M177 82 Q190 68 202 82" fill="none" stroke="#6D4C41" strokeWidth="3" />
+      <path d="M178 84 Q190 76 202 84 L199 116 Q190 124 181 116 Z" fill="#F29B2E" stroke={INK} strokeWidth="3" />
+      <path d="M181 91 Q190 96 199 91 M181 108 Q190 113 199 108" fill="none" stroke="#FFD45A" strokeWidth="2.5" />
+      <path d="M190 124 L190 136 M184 136 L196 136" stroke="#C92F3E" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function DragonBoatAccessory() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M62 68 Q110 52 158 68 L154 82 Q110 70 66 82 Z" fill="#3E8B62" stroke={INK} strokeWidth="3" />
+      <path d="M76 80 Q110 70 144 80 L138 96 Q110 88 82 96 Z" fill="#7BBF70" stroke={INK} strokeWidth="2.5" />
+      <path d="M174 156 Q190 146 207 158 Q190 171 174 162 Z" fill="#3E8B62" stroke={INK} strokeWidth="3" />
+      <path d="M190 153 L202 148" stroke="#D4A53C" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function MidAutumnAccessory() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M78 55 Q74 20 92 12 Q102 30 98 58" fill="#FFF8EC" stroke={INK} strokeWidth="3" />
+      <path d="M122 58 Q118 30 128 12 Q146 20 142 55" fill="#FFF8EC" stroke={INK} strokeWidth="3" />
+      <path d="M76 54 Q86 42 99 54" fill="#FFB0B8" opacity="0.8" />
+      <path d="M121 54 Q134 42 144 54" fill="#FFB0B8" opacity="0.8" />
+      <circle cx="183" cy="155" r="17" fill="#E5A544" stroke={INK} strokeWidth="3" />
+      <path d="M170 155 Q183 146 196 155 Q183 164 170 155 Z" fill="#F5CD72" />
+    </g>
+  );
+}
+
 // Premium: a black vest + white shirt collar + black bow tie + gold
 // buttons, exactly as in the approved sheet — the collar triangles tuck
 // under the chin and the tie sits on them, with the vest hugging the
@@ -488,6 +544,7 @@ export default function Mascot({
           (below) hugs the head's curve. Sleeping keeps its nightcap
           instead (no double hats); the outfit back pieces stay on. */}
       {season === "halloween" ? <HalloweenCapeBack /> : null}
+      {!sleeping && season === "spring-festival" ? <SpringFestivalHat /> : null}
       {!sleeping && season === "christmas" ? <ChristmasSprout /> : null}
       {!sleeping && season === "christmas" ? <SantaHatBack /> : null}
       {!sleeping && season === "halloween" ? <WitchHatBack /> : null}
@@ -516,10 +573,14 @@ export default function Mascot({
           (back slot), Halloween hides it completely. */}
       {!sleeping && season === "christmas" ? <SantaBrim /> : null}
       {!sleeping && season === "halloween" ? <WitchBrim /> : null}
+      {!sleeping && season === "spring-festival" ? <SpringFestivalOutfit /> : null}
+      {!sleeping && season === "lantern" ? <LanternAccessory /> : null}
+      {!sleeping && season === "dragon-boat" ? <DragonBoatAccessory /> : null}
+      {!sleeping && season === "mid-autumn" ? <MidAutumnAccessory /> : null}
       {season === "halloween" ? <HalloweenCapeCollar /> : null}
       {season === "christmas" ? <ChristmasCoat /> : null}
       {season === "christmas" ? <ChristmasScarf /> : null}
-      {!sleeping && season !== "halloween" && season !== "christmas" ? <Sprout /> : null}
+      {!sleeping && season !== "halloween" && season !== "christmas" && season !== "spring-festival" && season !== "dragon-boat" && season !== "mid-autumn" ? <Sprout /> : null}
       {season === "premium" ? <PremiumOutfit /> : null}
       <Blush />
       {/* While jumping, 阿橘 flashes happy eyes for a moment. */}

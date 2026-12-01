@@ -19,7 +19,7 @@ const SITE_STATUSES = ["online", "warming", "maintenance", "offline"] as const;
 // promo_theme is "" (every theme) or one known theme. Promo messages are
 // capped at 300 chars; there is deliberately NO price field anywhere —
 // prices must never appear in a promo.
-const THEME_IDS = ["cute", "christmas", "halloween", "premium"] as const;
+const THEME_IDS = ["cute", "spring-festival", "lantern", "dragon-boat", "mid-autumn", "christmas", "halloween", "premium"] as const;
 const schema = z.object({ key: z.enum(ALLOWED_KEYS as [string, ...string[]]), value: z.string().max(10000).nullable(), valueZh: z.string().max(10000).nullable().optional(), valueEn: z.string().max(10000).nullable().optional() })
   .refine((d) => d.key !== "site_status" || (d.value !== null && (SITE_STATUSES as readonly string[]).includes(d.value)), { message: "Invalid site_status." })
   .refine((d) => !(d.key === "status_message_zh" || d.key === "status_message_en") || d.value === null || d.value.length <= 500, { message: "Status message too long." })
