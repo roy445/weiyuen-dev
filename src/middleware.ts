@@ -46,4 +46,7 @@ export function middleware(req: NextRequest) {
   headers.set("x-pathname", pathname);
   return NextResponse.next({ request: { headers } });
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot.svg|uploads).*)"] };
+// "mascot" keeps /mascot/*.png (public/mascot, the mascot PNGs) out of the
+// locale redirect below — otherwise every mascot image would 302 to
+// /<locale>/mascot/... and 404.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot|uploads).*)"] };

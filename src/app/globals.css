@@ -162,170 +162,116 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 [data-theme="premium"] .shadow-sticker { box-shadow: 0 1px 0 rgba(31, 41, 55, 0.12); }
 [data-theme="premium"] .card { box-shadow: 0 1px 3px rgba(31, 41, 55, 0.10); }
 [data-theme="premium"] .btn-primary, [data-theme="premium"] .btn-secondary { box-shadow: 0 1px 3px rgba(31, 41, 55, 0.15); }
-/* Mascot waving arm (SVG group). Respects reduced motion via the global rule. */
-@keyframes mascot-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-24deg); } }
-.mascot-wave-arm { transform-box: fill-box; transform-origin: bottom left; animation: mascot-wave 1.4s ease-in-out infinite; }
-@keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.mascot-bob { animation: mascot-bob 2.4s ease-in-out infinite; }
-@keyframes mascot-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
-.mascot-float { animation: mascot-float 3s ease-in-out infinite; }
-/* Mascot blinking eyes: a quick blink every ~4s. transform-box keeps the
-   squash centred on the eyes instead of the SVG origin. */
-@keyframes mascot-blink { 0%, 91%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } 97% { transform: scaleY(1); } }
-.mascot-eyes { transform-box: fill-box; transform-origin: center; animation: mascot-blink 4.2s ease-in-out infinite; }
-/* Sleeping Z's drift up and fade out, staggered so they take turns. */
-@keyframes mascot-zzz { 0% { transform: translateY(0); opacity: 0.3; } 50% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
-.mascot-z1 { animation: mascot-zzz 2.8s ease-in-out infinite; }
-.mascot-z2 { animation: mascot-zzz 2.8s ease-in-out 1.4s infinite; }
-/* Coding: the laptop does quick little typing hops. */
-@keyframes mascot-typing { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } 60% { transform: translateY(0); } }
-.mascot-typing { animation: mascot-typing 0.7s ease-in-out infinite; }
-/* Coding: blinking text cursor on the laptop screen. */
-@keyframes mascot-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-.mascot-caret { animation: mascot-caret 1s steps(1) infinite; }
-/* Happy: a big squash-and-stretch bounce instead of the gentle bob. */
-@keyframes mascot-happy-bounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-12px) scale(0.96, 1.05); } 55% { transform: translateY(0) scale(1.06, 0.93); } 70% { transform: translateY(-5px) scale(1, 1); } }
-.mascot-happy-bounce { animation: mascot-happy-bounce 1.8s ease-in-out infinite; }
-/* Click reaction: one quick jump. Applied to the <svg> root so it never
-   fights the inner bob / bounce animations. */
-@keyframes mascot-boing { 0% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-14px) rotate(-3deg); } 60% { transform: translateY(0) rotate(2deg); } 80% { transform: translateY(-4px) rotate(0deg); } 100% { transform: translateY(0) rotate(0deg); } }
-.mascot-boing { animation: mascot-boing 0.7s ease-out; }
-.mascot-clickable { cursor: pointer; }
+/* --- 阿狐 (A-Hu) — PNG mascot animations (ported from the DEMO preview's
+   theme.css, 2026-12-01; replaces the deleted CSS 3D .aju-* block) --------
+   The artwork is a transparent cutout (model only, no background or
+   frame), so instead of a box shadow the drop-shadow filter follows the
+   character's own silhouette and grounds it on whatever surface it
+   floats over. Layered motion over the flat illustrations: the wrapper
+   floats, a pose layer gestures (hero waves, coding types, sleep
+   breathes, cheer bounces), and the image squashes briefly as a "blink";
+   a tap plays a happy pop with sparkles, sleep gets drifting z's.
+   Thinking adds a floating "?" bubble (.mascot-think-bubble) and
+   pointing adds a gentle lean (.mascot-lean, adapted from the DEMO's
+   one-shot pet-point trick). All disabled under prefers-reduced-motion
+   by the global rule near the top of this file. */
+.mascot-shadow {
+  filter: drop-shadow(0 16px 18px rgb(180 110 20 / 0.30));
+}
+[data-theme="christmas"] .mascot-shadow {
+  filter: drop-shadow(0 16px 18px rgb(150 60 40 / 0.30));
+}
+[data-theme="halloween"] .mascot-shadow {
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.55));
+}
+[data-theme="premium"] .mascot-shadow {
+  filter: drop-shadow(0 14px 16px rgb(31 42 51 / 0.22));
+}
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.mascot-float {
+  animation: mascot-float 4.2s ease-in-out infinite;
+}
+@keyframes mascot-blink {
+  0%, 44%, 52%, 100% { transform: scale(1, 1); }
+  48% { transform: scale(1.035, 0.92); }
+}
+.mascot-blink {
+  animation: mascot-blink 4.6s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.mascot-wave {
+  animation: mascot-wave 2.8s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+@keyframes mascot-type {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-2px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(-1.5px); }
+}
+.mascot-type {
+  animation: mascot-type 0.9s ease-in-out infinite;
+}
+@keyframes mascot-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.mascot-breathe {
+  animation: mascot-breathe 3.6s ease-in-out infinite;
+}
+@keyframes mascot-cheer {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-9px) scale(0.97, 1.04); }
+  55% { transform: translateY(0) scale(1.04, 0.95); }
+  75% { transform: translateY(-5px) scale(0.99, 1.02); }
+}
+.mascot-cheer {
+  animation: mascot-cheer 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes mascot-pop {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.12, 0.86); }
+  55% { transform: scale(0.94, 1.1); }
+  75% { transform: scale(1.04, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+.mascot-pop {
+  animation: mascot-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: 50% 90%;
+}
+@keyframes mascot-spark {
+  0% { opacity: 0; transform: translateY(8px) scale(0.5); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px) scale(1.1); }
+}
+.mascot-spark {
+  animation: mascot-spark 0.8s ease-out both;
+}
+@keyframes mascot-zzz {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.7) rotate(-6deg); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(10px, -24px) scale(1.15) rotate(8deg); }
+}
+.mascot-zzz {
+  animation: mascot-zzz 3.2s ease-in-out infinite;
+}
 /* Thinking: the "?" bubble gently floats up and down. */
 @keyframes mascot-think { 0%, 100% { transform: translateY(0); opacity: 0.85; } 50% { transform: translateY(-4px); opacity: 1; } }
 .mascot-think-bubble { animation: mascot-think 2.6s ease-in-out infinite; }
-/* Pointing: a small nudge toward what 阿狐 is recommending. */
-@keyframes mascot-point { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
-.mascot-point-arm { transform-box: fill-box; transform-origin: left center; animation: mascot-point 1.2s ease-in-out infinite; }
-/* Celebrating: confetti twinkles in and out. */
-@keyframes mascot-confetti { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-.mascot-confetti { animation: mascot-confetti 1.4s ease-in-out infinite; }
-/* Peeking: slow side-to-side sway behind the ledge. */
-@keyframes mascot-peek { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
-.mascot-peek-sway { animation: mascot-peek 3.6s ease-in-out infinite; }
-
-/* --- 阿狐 (A-Hu) — CSS 3D mascot (replaces 阿橘, 2026-12-01) --------------
-   Layered CSS 3D primitives (no image files): the fox is built from
-   positioned spans inside .aju-model. These rules were wiped when the
-   festival push (f4494591) overwrote globals.css from a stale copy that
-   predated the CSS 3D mascot (cd871071); restored here and fox-ified.
-   Fox design follows the APPROVED fox three-view sheet (2026-12-01):
-   round body, tall pointy ears with cream inner ears, cream belly and
-   cheeks, SMALL friendly oval eyes (never big starry eyes — the old 阿橘
-   was rejected for looking scary), small brown nose, soft smile, orange
-   blush, bushy tail with a cream tip. Seasonal outfits are integrated
-   (same model, costume changes only): christmas = Santa hat (ears poke
-   THROUGH it) + red scarf + red coat; halloween = tilted witch hat
-   BETWEEN the ears + black cape; premium = black vest + white collar +
-   bow tie; cute/festival seasons = base orange scarf. Sleeping keeps
-   its cream nightcap in every season (it replaces the seasonal hat,
-   never the outfit). */
-.aju-mascot { display: inline-block; position: relative; contain: layout paint; user-select: none; }
-.aju-scene { position: relative; width: 100%; height: 100%; perspective: 520px; }
-.aju-model { position: absolute; inset: 13% 10% 5%; transform-style: preserve-3d; animation: aju-idle 2.8s ease-in-out infinite; }
-.aju-body { position: absolute; left: 12%; top: 18%; width: 76%; height: 68%; border: clamp(2px, 3%, 5px) solid #7c3410; border-radius: 48% 48% 45% 45%; background: radial-gradient(ellipse 34% 20% at 50% 86%, #ffe8c2 0 62%, transparent 63%), radial-gradient(circle at 31% 22%, #ffc93c 0 8%, transparent 9%), radial-gradient(circle at 35% 28%, #ffb52a 0 20%, transparent 42%), linear-gradient(160deg, #ffb52a 0%, #ff9f1c 57%, #df650e 100%); box-shadow: inset -10px -16px 18px rgba(177, 67, 5, .25), inset 10px 8px 12px rgba(255, 238, 142, .3), 8px 13px 0 rgba(124, 52, 16, .16); transform: translateZ(10px) rotateX(3deg); }
-.aju-body::before { content: ""; position: absolute; left: 15%; top: 10%; width: 18%; height: 9%; border-radius: 50%; background: rgba(255,255,255,.58); transform: rotate(-28deg); }
-.aju-body::after { content: ""; position: absolute; inset: auto 6% 4%; height: 17%; border-radius: 50%; background: rgba(193, 76, 8, .18); filter: blur(3px); }
-/* Fox ears: tall pointy triangles (clip-path), dark-brown outline via the
-   outer triangle, orange fill (::before), cream inner ear (::after).
-   They show in EVERY season and sit ABOVE the hats (z-index 9 > 8) so
-   they poke through the Santa hat and the nightcap, and frame the witch
-   hat between them. Never covered by a hat. */
-.aju-ear { position: absolute; z-index: 9; top: -6%; width: 24%; height: 30%; background: #7c3410; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: translateZ(32px); }
-.aju-ear::before { content: ""; position: absolute; left: 7%; top: 5%; width: 86%; height: 93%; background: linear-gradient(160deg, #ffb52a, #ff9f1c 70%, #e8750d); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.aju-ear::after { content: ""; position: absolute; left: 29%; top: 44%; width: 42%; height: 46%; background: #ffe8c2; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.aju-ear-left { left: 19%; transform: translateZ(32px) rotate(-9deg); transform-origin: 50% 100%; }
-.aju-ear-right { right: 19%; transform: translateZ(32px) rotate(9deg); transform-origin: 50% 100%; }
-/* Bushy tail with a cream tip, peeking from behind the body's right side. */
-.aju-tail { position: absolute; z-index: 0; right: -3%; top: 50%; width: 24%; height: 34%; border: clamp(2px, 2.8%, 5px) solid #7c3410; border-radius: 50%; background: linear-gradient(145deg, #ffb52a, #e8750d); box-shadow: inset 3px 2px 3px rgba(255,235,120,.35); transform: rotate(28deg); transform-origin: 20% 80%; }
-.aju-tail::after { content: ""; position: absolute; left: 12%; top: -4%; width: 76%; height: 42%; border-radius: 50%; background: #ffe8c2; }
-.aju-arm, .aju-leg { position: absolute; z-index: 1; display: block; border: clamp(2px, 2.8%, 5px) solid #7c3410; background: linear-gradient(145deg, #ffb52a, #e8750d); box-shadow: inset 3px 2px 3px rgba(255,235,120,.35); }
-.aju-arm { top: 51%; width: 20%; height: 10%; border-radius: 999px; transform-origin: 15% 50%; }
-.aju-arm-left { left: 2%; transform: rotate(72deg); }
-.aju-arm-right { right: 2%; transform: rotate(105deg); transform-origin: 85% 50%; }
-.aju-wave .aju-arm-right, .aju-celebrating .aju-arm-right { transform: rotate(-55deg); animation: aju-wave 1.2s ease-in-out infinite; }
-.aju-pointing .aju-arm-right { width: 26%; transform: rotate(-8deg); }
-.aju-pointing-arm::after { content: ""; position: absolute; right: -22%; top: -45%; width: 45%; height: 135%; border-radius: 50%; background: #ff9f1c; border: inherit; }
-.aju-thinking .aju-arm-left { transform: rotate(-70deg); }
-.aju-happy .aju-arm-left, .aju-celebrating .aju-arm-left { transform: rotate(-55deg); }
-.aju-leg { z-index: 0; top: 80%; width: 15%; height: 20%; border-radius: 999px; }
-.aju-leg-left { left: 28%; transform: rotate(5deg); }
-.aju-leg-right { right: 28%; transform: rotate(-5deg); }
-/* Small friendly oval eyes (never big starry eyes — the old 阿橘 was
-   rejected for looking scary): dark ovals, taller than wide, one tiny
-   white highlight each. The CSS blink squashes them briefly. */
-.aju-eye { position: absolute; z-index: 5; top: 43%; width: 9%; aspect-ratio: 6 / 8.5; border: clamp(1px, 1.5%, 3px) solid #3d2c1e; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 14%, transparent 15%), #1b120c; transform: translateZ(24px); animation: mascot-blink 4.2s ease-in-out infinite; }
-.aju-eye-left { left: 33%; }
-.aju-eye-right { right: 33%; }
-/* Sleeping: eyes closed (thin lines), blink paused. */
-.aju-sleeping .aju-eye { animation: none; transform: translateZ(24px) scaleY(0.12); }
-/* Cream cheek patches with the warm blush on top (the fox's cream
-   cheeks from the approved sheet). */
-.aju-blush { position: absolute; z-index: 4; top: 58%; width: 16%; height: 9%; border-radius: 50%; background: #ffe8c2; transform: translateZ(22px); }
-.aju-blush::after { content: ""; position: absolute; inset: 18% 12%; border-radius: 50%; background: rgba(255, 119, 79, .55); filter: blur(1px); }
-.aju-blush-left { left: 21%; }
-.aju-blush-right { right: 21%; }
-/* Soft smile (curved bottom border) + small brown nose above it. */
-.aju-mouth { position: absolute; z-index: 5; left: 45%; top: 60%; width: 10%; height: 7%; border-bottom: clamp(2px, 2%, 4px) solid #3d2c1e; border-radius: 0 0 50% 50%; transform: translateZ(25px); }
-.aju-mouth::before { content: ""; position: absolute; left: 28%; top: -75%; width: 44%; height: 65%; background: #3d2c1e; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; }
-.aju-spark { position: absolute; z-index: 6; width: 8%; aspect-ratio: 1; background: #ea7a28; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .8; }
-.aju-spark-left { left: 5%; top: 25%; }
-.aju-spark-right { right: 5%; top: 20%; }
-.aju-laptop { position: absolute; z-index: 8; left: 27%; top: 64%; width: 46%; height: 27%; padding-top: 7%; border: 3px solid #3d2c1e; border-radius: 8px 8px 4px 4px; background: #fff8ec; color: #3d2c1e; text-align: center; font: 700 clamp(8px, 14%, 18px)/1 monospace; transform: translateZ(35px); animation: mascot-typing .7s ease-in-out infinite; }
-.aju-laptop::after { content: ""; position: absolute; left: -12%; bottom: -25%; width: 124%; height: 12%; border-radius: 999px; background: #3d2c1e; }
-.aju-laptop i { display: inline-block; width: 4px; height: 30%; margin-left: 3px; background: #3d2c1e; animation: mascot-caret 1s steps(1) infinite; }
-.aju-bowtie { position: absolute; z-index: 7; left: 42%; top: 62%; width: 16%; height: 9%; background: #171717; clip-path: polygon(0 18%, 40% 30%, 50% 0, 60% 30%, 100% 18%, 82% 100%, 50% 73%, 18% 100%); transform: translateZ(30px); }
-.aju-santa-hat, .aju-witch-hat, .aju-festival-hat, .aju-nightcap { position: absolute; z-index: 8; transform: translateZ(30px); }
-/* Santa hat: the red dome sits BEHIND the ears (z-index 8 < ears 9) so the
-   ears poke through it; the white brim runs below the ears. The old
-   "sprout peeks out" rule is gone — there is no sprout anymore. */
-.aju-santa-hat { left: 18%; top: -2%; width: 64%; height: 24%; border: 3px solid #7c3410; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #d9484f; transform: translateZ(30px) rotate(-8deg); }
-.aju-santa-hat::before { content: ""; position: absolute; left: -7%; right: -7%; bottom: -14%; height: 34%; border: 2px solid #7c3410; border-radius: 999px; background: #fff8ec; }
-.aju-santa-hat::after { content: ""; position: absolute; right: -10%; top: -20%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #fff8ec; border: 2px solid #7c3410; }
-/* Witch hat: tilted cone BETWEEN the ears (the ears, z-index 9, cover the
-   cone's sides; the cone's centre strip + apex show between them). Orange
-   band + gold buckle, clipped to the cone. No sprout. */
-.aju-witch-hat { left: 18%; top: -14%; width: 64%; height: 34%; background: #332442; border: 3px solid #24172e; clip-path: polygon(0 92%, 100% 92%, 72% 70%, 54% 0, 40% 60%); transform: translateZ(30px) rotate(-8deg); }
-.aju-witch-hat::before { content: ""; position: absolute; left: 0; right: 0; top: 28%; height: 13%; background: #f97316; }
-.aju-witch-hat::after { content: ""; position: absolute; left: 45%; top: 28%; width: 10%; height: 13%; background: #ffc93c; border: 2px solid #24172e; border-radius: 2px; }
-.aju-festival-hat { left: 39%; top: 0; padding: 3px 6px; border: 2px solid #7c3410; border-radius: 6px; background: #d9484f; color: #ffd65a; font-size: clamp(8px, 15%, 16px); font-weight: 900; }
-/* Sleeping nightcap (every season — it replaces the seasonal hat, never
-   the outfit): a soft cream cap; the ears (z-index 9) poke through it. */
-.aju-nightcap { left: 22%; top: 0; width: 56%; height: 18%; border: 2px solid #7c3410; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #ffe8c2; }
-.aju-nightcap::before { content: ""; position: absolute; left: -5%; right: -5%; bottom: -8%; height: 38%; border: 2px solid #7c3410; border-radius: 999px; background: #ffd9a0; }
-.aju-nightcap::after { content: ""; position: absolute; right: -9%; top: -14%; width: 20%; aspect-ratio: 1; border-radius: 50%; background: #fff8ec; border: 2px solid #7c3410; }
-.aju-scarf { position: absolute; z-index: 7; left: 21%; top: 70%; width: 58%; height: 10%; border: 3px solid #7c3410; border-radius: 999px; background: #d9484f; transform: translateZ(28px) rotate(3deg); }
-/* Base orange scarf (cute + festival seasons): the fox's small warm
-   orange scarf from the approved sheet — a band plus a hanging end.
-   Christmas uses the red .aju-scarf instead; Halloween's cape and the
-   premium vest cover the neck. */
-.aju-scarf-base { position: absolute; z-index: 7; left: 21%; top: 70%; width: 58%; height: 10%; border: 3px solid #7c3410; border-radius: 999px; background: #ea7a28; transform: translateZ(28px) rotate(3deg); }
-.aju-scarf-base::after { content: ""; position: absolute; right: 10%; top: 70%; width: 15%; height: 170%; border: 2px solid #7c3410; border-radius: 4px; background: #ea7a28; }
-/* Christmas red coat with 2 gold buttons (from the approved Christmas
-   sheet). Sits over the body's lower half; the red scarf and the laptop
-   paint over it. */
-.aju-coat { position: absolute; z-index: 6; left: 20%; top: 60%; width: 60%; height: 27%; border: 3px solid #7c3410; border-radius: 18% 18% 42% 42% / 30% 30% 60% 60%; background: #d9484f; transform: translateZ(20px); }
-.aju-coat::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 7% 16% at 50% 32%, #ffc93c 98%, transparent), radial-gradient(ellipse 7% 16% at 50% 68%, #ffc93c 98%, transparent); }
-/* Premium black vest with a white shirt collar and 3 gold buttons (from
-   the approved premium sheet). The bow tie paints over the collar. */
-.aju-vest { position: absolute; z-index: 6; left: 18%; top: 58%; width: 64%; height: 30%; border: 3px solid #7c3410; border-radius: 12% 12% 45% 45% / 20% 20% 60% 60%; background: #1f2937; transform: translateZ(20px); }
-.aju-vest::before { content: ""; position: absolute; left: 36%; top: 0; width: 28%; height: 32%; background: #fff8ec; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.aju-vest::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 6% 10% at 50% 42%, #ffc93c 98%, transparent), radial-gradient(ellipse 6% 10% at 50% 62%, #ffc93c 98%, transparent), radial-gradient(ellipse 6% 10% at 50% 82%, #ffc93c 98%, transparent); }
-.aju-cape { position: absolute; z-index: 2; left: 12%; top: 28%; width: 76%; height: 64%; background: #332442; opacity: .82; clip-path: polygon(0 7%, 20% 18%, 50% 7%, 80% 18%, 100% 7%, 88% 100%, 12% 100%); transform: translateZ(1px); }
-.aju-lantern, .aju-moon, .aju-dragon { position: absolute; z-index: 8; right: 11%; top: 38%; width: 16%; aspect-ratio: 1; border: 2px solid #7c3410; transform: translateZ(34px); }
-.aju-lantern { border-radius: 50%; background: #ef5b35; box-shadow: 0 0 0 3px #ffd65a inset; }
-.aju-moon { border-radius: 50%; background: #ffe08a; box-shadow: 5px -2px 0 #fff0b2 inset; }
-.aju-dragon { border-radius: 40% 60% 40% 60%; background: #2e8b57; }
-.aju-thought { position: absolute; z-index: 10; right: 0; top: -12%; width: 20%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #3d2c1e; border-radius: 50%; background: #fff8ec; color: #3d2c1e; font-weight: 900; transform: translateZ(40px); animation: mascot-think 2.6s ease-in-out infinite; }
-.aju-confetti { position: absolute; z-index: 10; left: 0; top: 10%; color: #d9484f; font-size: clamp(18px, 35%, 40px); transform: translateZ(40px); animation: mascot-confetti 1.4s ease-in-out infinite; }
-.aju-zzz { position: absolute; z-index: 10; right: 10%; top: 7%; color: #ea7a28; font: 900 clamp(14px, 25%, 28px)/1 sans-serif; animation: mascot-zzz 2.8s ease-in-out infinite; }
-.aju-zzz span { display: inline-block; font-size: .7em; animation: mascot-zzz 2.8s ease-in-out 1.4s infinite; }
-.aju-ledge { position: absolute; z-index: 12; left: 4%; right: 4%; bottom: 0; height: 25%; border: 3px solid #3d2c1e; border-radius: 999px; background: #fff8ec; box-shadow: 0 -4px 0 rgba(255,255,255,.35) inset; }
-.aju-peeking .aju-model { transform: translateY(22%) scale(.98); animation-name: mascot-peek; }
-.aju-peeking .aju-spark { opacity: .5; }
-@keyframes aju-idle { 0%, 100% { transform: translateY(0) rotateX(2deg) rotateY(-2deg); } 50% { transform: translateY(-3%) rotateX(-2deg) rotateY(2deg); } }
-@keyframes aju-wave { 0%, 100% { rotate: -55deg; } 50% { rotate: -38deg; } }
-@media (prefers-reduced-motion: reduce) { .aju-model, .aju-arm-right, .aju-laptop, .aju-eye, .aju-thought, .aju-confetti, .aju-zzz, .aju-zzz span { animation: none !important; } .aju-mascot.mascot-boing { animation: none !important; } }
+/* Pointing: a gentle lean toward what 阿狐 is recommending. */
+@keyframes mascot-lean { 0%, 100% { transform: rotate(0deg) translateX(0); } 50% { transform: rotate(-4deg) translateX(-3px); } }
+.mascot-lean {
+  animation: mascot-lean 1.2s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
 /* Pet widget: the speech bubble pops in softly when the line changes. */
 @keyframes pet-bubble-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .pet-bubble-in { animation: pet-bubble-in 0.35s ease-out; }
@@ -360,3 +306,4 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
   .fest-decorations { display: none !important; }
   .fest-code-layer { display: none !important; }
 }
+

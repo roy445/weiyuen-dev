@@ -2,12 +2,14 @@
 
 // 阿狐 (A-Hu) — the WEIYUEN.DEV brand mascot (replaces 阿橘, 2026-12-01).
 //
-// A lightweight, image-free CSS 3D mascot: layered CSS 3D primitives
-// (positioned spans in .aju-model, styled in src/app/globals.css) instead
-// of SVG or raster artwork, so it is immediately usable, fast on mobile,
-// and keeps the existing variant/season API intact. The paid GLB
-// generation route is currently unavailable because the account is 67
-// credits short.
+// PNG illustrations, the SAME 16 files as the DEMO preview:
+//   public/mascot/aju-{hero|coding|sleep|cheer}[-christmas|-halloween|-premium].png
+// rendered with a plain <img> (no next/image — the DEMO does the same, and
+// the files are static public assets). The image-free CSS 3D version
+// (.aju-* rules in globals.css) was replaced by these PNGs on 2026-12-01
+// because it looked very different from the DEMO's polished illustrations;
+// the PNGs must ship together with this component (the srcs below 404
+// without them).
 //
 // Concept: 一隻愛寫程式的小狐狸 — a round, cheerful little fox who loves
 // to code. Warm yellow-orange body, tall pointy ears with cream inner
@@ -17,47 +19,44 @@
 // scarf. Renaming: change MASCOT_NAME / MASCOT_NAME_EN in src/lib/mascot.ts
 // (NOT here — see the note above the imports).
 //
-// Variants: "wave" (waving hello, hero), "coding" (with laptop, admin),
-// "sleeping" (cooling / waiting states, e.g. a demo link warming up),
-// "happy" (empty states, success screens),
-// "thinking" (hand on chin + thought bubble — the pet widget's "let me
-// think" state), "pointing" (pointing at a recommendation),
-// "celebrating" (both arms up + confetti — click reactions), "peeking"
-// (peeking over a ledge — the pet widget's minimized state).
-// `season` dresses 阿狐 up with the site theme as a fully integrated
-// model, following the APPROVED fox three-view sheet (2026-12-01):
-//   "christmas" — Santa hat + red scarf + red coat with gold buttons;
-//     the fox's tall ears POKE THROUGH the hat (dome drawn behind the
-//     ears, brim below them) — the old "sprout peeks out" rule is gone
-//     (no sprout anymore).
-//   "halloween" — tilted witch hat BETWEEN the ears (orange band + gold
-//     buckle) + black cape; no sprout.
-//   "premium" — black vest + white shirt collar + black bow tie + gold
-//     buttons; the base orange scarf stays hidden under the vest.
-//   "cute" and the festival seasons — the base look: small warm orange
-//     scarf, no hat (festival hats: 福 hat / lantern / dragon / moon).
-// Sleeping keeps its cream nightcap in every season: the nightcap
-// REPLACES the seasonal hat, never the outfit (the ears poke through it).
-// The base model is IDENTICAL in every season — only the integrated
-// costume changes. Never an overlay layer.
-// The CSS 3D styles in globals.css were wiped by the festival push
-// (f4494591, pushed from a stale copy) and restored + fox-ified together
-// with this component on 2026-12-01 — if the mascot ever renders unstyled,
-// check that the `.aju-*` rules are present in src/app/globals.css.
+// Variants → DEMO pose (thinking/pointing are CSS tricks on the coding/
+// hero poses, so they need no extra images; peeking reuses hero):
+//   "wave" (waving hello, hero) → hero, "coding" (with laptop, admin) →
+//   coding, "sleeping" (cooling / waiting states) → sleep, "happy" (empty
+//   states, success screens) → cheer, "thinking" (hand on chin + thought
+//   bubble — the pet widget's "let me think" state) → coding + "?" bubble,
+//   "pointing" (leaning at a recommendation) → hero + lean,
+//   "celebrating" (both arms up — click reactions) → cheer,
+//   "peeking" (the pet widget's minimized state) → hero.
+// `season` picks the seasonal illustration, following the APPROVED fox
+// three-view sheet (2026-12-01); every seasonal variant is its own
+// standalone drawing (integrated outfit, never a sticker overlay):
+//   "christmas" — Santa hat with the ears poking THROUGH it + red scarf +
+//     red coat with 2 gold buttons; sleeping wears a red nightcap instead.
+//   "halloween" — tilted witch hat BETWEEN the tall ears (orange band +
+//     gold buckle) + black cape; sleeping wears a dark-purple nightcap.
+//   "premium" — black vest + white shirt collar + black bow tie + 3 gold
+//     buttons; sleeping wears a black nightcap instead.
+//   "cute" and the festival seasons (spring-festival / lantern /
+//     dragon-boat / mid-autumn) — the base look: small warm orange scarf,
+//     no hat. There are no separate festival PNGs; the festival seasons
+//     reuse the cute illustrations.
+// Sleeping keeps its nightcap in every season: the nightcap REPLACES the
+// seasonal hat, never the outfit (the outfit stays on).
 //
-// Animation: CSS keyframes in globals.css — gentle idle sway on the model,
-// blinking eyes, waving arm (wave), typing laptop + blinking cursor
-// (coding), floating Z's (sleeping), squash-and-stretch bounce (happy),
-// thought bubble (thinking), pointing nudge (pointing), confetti twinkle
-// (celebrating), peeking sway (peeking). Clicking 阿狐 makes it do a happy
-// little jump (and flash happy eyes for a moment). All motion is disabled
-// under prefers-reduced-motion by the global rule in globals.css.
+// Animation: layered CSS keyframes in globals.css (ported from the DEMO's
+// theme.css) — the wrapper floats, a pose layer gestures (hero waves,
+// coding types, sleep breathes, cheer bounces), and the image itself does
+// a periodic squash "blink". Clicking 阿狐 plays a happy pop with
+// sparkles (Heart/Sparkles). All motion is disabled under
+// prefers-reduced-motion by the global rule in globals.css.
 //
 // Locale: pass `locale` so the accessible name never shows Chinese on the
 // English site — en renders "A-Hu", zh-TW renders "阿狐 (A-Hu)". When the
 // prop is omitted the safe default is "A-Hu".
 
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useState, type KeyboardEvent } from "react";
+import { Heart, Sparkles } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import type { ThemeId } from "@/lib/theme";
@@ -75,15 +74,41 @@ type MascotProps = {
   locale?: Locale;
 };
 
-const seasonNames: Partial<Record<ThemeSeason, string>> = {
-  "spring-festival": "spring-festival",
-  lantern: "lantern",
-  "dragon-boat": "dragon-boat",
-  "mid-autumn": "mid-autumn",
-  christmas: "christmas",
-  halloween: "halloween",
-  premium: "premium",
+/** DEMO pose behind each repo variant. */
+type MascotPose = "hero" | "coding" | "sleep" | "cheer";
+
+const VARIANT_POSE: Record<MascotVariant, MascotPose> = {
+  wave: "hero",
+  coding: "coding",
+  sleeping: "sleep",
+  happy: "cheer",
+  thinking: "coding",
+  pointing: "hero",
+  celebrating: "cheer",
+  peeking: "hero",
 };
+
+/** Seasonal filename suffix; festival seasons reuse the cute (default) PNGs. */
+const SEASON_SUFFIX: Partial<Record<ThemeSeason, string>> = {
+  christmas: "-christmas",
+  halloween: "-halloween",
+  premium: "-premium",
+};
+
+/** Pose gesture layer (globals.css, ported from the DEMO). */
+const POSE_ANIM: Record<MascotPose, string> = {
+  hero: "mascot-wave",
+  coding: "mascot-type",
+  sleep: "mascot-breathe",
+  cheer: "mascot-cheer",
+};
+
+/** Resolve one variant × season to its PNG in public/mascot/. */
+export function mascotSrc(variant: MascotVariant, season: ThemeSeason): string {
+  const pose = VARIANT_POSE[variant];
+  const suffix = SEASON_SUFFIX[season] ?? "";
+  return `/mascot/aju-${pose}${suffix}.png`;
+}
 
 export default function Mascot({
   variant = "wave",
@@ -94,31 +119,26 @@ export default function Mascot({
   interactive = true,
   locale,
 }: MascotProps) {
-  const [boing, setBoing] = useState(false);
-  const boingTimer = useRef<number | null>(null);
+  const [popKey, setPopKey] = useState(0);
   const label = title ?? (locale === "zh-TW" ? `${MASCOT_NAME} (${MASCOT_NAME_EN})` : MASCOT_NAME_EN);
-  const seasonClass = seasonNames[season] ?? "cute";
+  const pose = VARIANT_POSE[variant];
   const sleeping = variant === "sleeping";
+  const src = mascotSrc(variant, season);
 
-  const jump = useCallback(() => {
+  const pop = useCallback(() => {
     if (!interactive) return;
-    setBoing(false);
-    if (boingTimer.current) window.clearTimeout(boingTimer.current);
-    boingTimer.current = window.setTimeout(() => setBoing(true), 30);
+    setPopKey((k) => k + 1);
   }, [interactive]);
 
   const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
     if (!interactive || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
-    jump();
-  }, [interactive, jump]);
+    pop();
+  }, [interactive, pop]);
 
   const rootClass = [
-    "aju-mascot",
-    `aju-${variant}`,
-    `aju-season-${seasonClass}`,
-    interactive ? "mascot-clickable" : "",
-    boing ? "mascot-boing" : "",
+    "relative inline-block",
+    interactive ? "cursor-pointer" : "",
     className ?? "",
   ].filter(Boolean).join(" ");
 
@@ -130,54 +150,60 @@ export default function Mascot({
       aria-label={label}
       title={title}
       tabIndex={interactive ? 0 : undefined}
-      onClick={interactive ? jump : undefined}
+      onClick={interactive ? pop : undefined}
       onKeyDown={onKeyDown}
-      onAnimationEnd={(event) => {
-        if (event.currentTarget === event.target && event.animationName === "mascot-boing") setBoing(false);
-      }}
     >
-      <div className="aju-scene" aria-hidden="true">
-        <span className="aju-spark aju-spark-left" />
-        <span className="aju-spark aju-spark-right" />
-        {sleeping && <span className="aju-zzz">Z<span>z</span></span>}
-        <div className="aju-model">
-          <span className="aju-tail" />
-          <span className="aju-leg aju-leg-left" />
-          <span className="aju-leg aju-leg-right" />
-          <span className="aju-arm aju-arm-left" />
-          <span className={`aju-arm aju-arm-right ${variant === "pointing" ? "aju-pointing-arm" : ""}`} />
-          <span className="aju-body" />
-          {/* Fox ears: tall and pointy, always visible in every season —
-              they poke through the Santa hat and the nightcap, and frame
-              the witch hat between them. Never covered by a hat. */}
-          <span className="aju-ear aju-ear-left" />
-          <span className="aju-ear aju-ear-right" />
-          {/* Seasonal hats — the nightcap replaces the hat while sleeping. */}
-          {season === "christmas" && !sleeping && <span className="aju-santa-hat" />}
-          {season === "halloween" && !sleeping && <span className="aju-witch-hat" />}
-          {season === "spring-festival" && !sleeping && <span className="aju-festival-hat">福</span>}
-          {sleeping && <span className="aju-nightcap" />}
-          {/* Seasonal outfits — kept while sleeping (only the hat swaps). */}
-          {season === "christmas" && <span className="aju-coat" />}
-          {season === "premium" && <span className="aju-vest" />}
-          {season === "premium" && <span className="aju-bowtie" />}
-          {season === "christmas" && <span className="aju-scarf" />}
-          {(season === "cute" || season === "spring-festival" || season === "lantern" || season === "dragon-boat" || season === "mid-autumn") && <span className="aju-scarf-base" />}
-          {season === "halloween" && <span className="aju-cape" />}
-          {season === "lantern" && <span className="aju-lantern" />}
-          {season === "dragon-boat" && <span className="aju-dragon" />}
-          {season === "mid-autumn" && <span className="aju-moon" />}
-          <span className="aju-eye aju-eye-left" />
-          <span className="aju-eye aju-eye-right" />
-          <span className="aju-blush aju-blush-left" />
-          <span className="aju-blush aju-blush-right" />
-          <span className="aju-mouth" />
-          {variant === "coding" && <span className="aju-laptop"><b>&lt;/&gt;</b><i /></span>}
-          {variant === "thinking" && <span className="aju-thought">?</span>}
-          {variant === "celebrating" && <span className="aju-confetti">✦</span>}
-        </div>
-        {variant === "peeking" && <span className="aju-ledge" />}
-      </div>
+      <span className="mascot-float block h-full w-full">
+        <span key={popKey} className={`${popKey > 0 ? "mascot-pop " : ""}block h-full w-full`}>
+          <span className={`${POSE_ANIM[pose]} block h-full w-full ${variant === "pointing" ? "mascot-lean" : ""}`}>
+            <img
+              src={src}
+              alt=""
+              aria-hidden="true"
+              className="mascot-blink mascot-shadow block h-full w-full object-contain"
+              draggable={false}
+            />
+          </span>
+        </span>
+      </span>
+      {sleeping && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[6%] top-0 font-bold text-accent"
+        >
+          <span className="mascot-zzz inline-block text-xl">z</span>
+          <span className="mascot-zzz ml-0.5 inline-block text-sm" style={{ animationDelay: "1.1s" }}>
+            z
+          </span>
+        </span>
+      )}
+      {variant === "thinking" && (
+        <span
+          aria-hidden="true"
+          className="mascot-think-bubble pointer-events-none absolute -left-1 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-card text-sm font-bold text-accent shadow-soft"
+        >
+          ?
+        </span>
+      )}
+      {popKey > 0 && (
+        <span key={`spark-${popKey}`} aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <Heart
+            size={22}
+            fill="currentColor"
+            className="mascot-spark absolute left-1/2 top-0 -ml-[11px] text-accent"
+          />
+          <Sparkles
+            size={18}
+            className="mascot-spark absolute left-[10%] top-[16%] text-[#ff9f1c]"
+            style={{ animationDelay: "0.08s" }}
+          />
+          <Sparkles
+            size={16}
+            className="mascot-spark absolute right-[10%] top-[12%] text-[#ffb020]"
+            style={{ animationDelay: "0.16s" }}
+          />
+        </span>
+      )}
     </div>
   );
 }
