@@ -1,16 +1,16 @@
 "use client";
 
-// 阿橘 (A-Ju) bottom-right pet widget — fixed on every public page.
+// 阿狐 (A-Hu) bottom-right pet widget — fixed on every public page.
 //
-// 阿橘 idles (floating, blinking, waving) and a speech bubble rotates
+// 阿狐 idles (floating, blinking, waving) and a speech bubble rotates
 // through lines that introduce Wei and recommend REAL site sections and
 // REAL visible projects only. Drafts (e.g. FLUXKIT) are never passed in by
 // the layout, so they are never recommended. Nothing here invents claims,
 // stats, or links: every href is a real route, every project line comes
 // from the visible-projects list the layout passes in.
 //
-// - Clicking 阿橘: happy jump + next line (celebrating variant briefly).
-// - Minimize button: collapses to a small peeking 阿橘 button; the choice
+// - Clicking 阿狐: happy jump + next line (celebrating variant briefly).
+// - Minimize button: collapses to a small peeking 阿狐 button; the choice
 //   is remembered in localStorage. Clicking the peeking button reopens it.
 // - Mobile: the pet is smaller, sits fixed at the bottom-right with
 //   safe-area insets, the bubble fits a 360px phone, and it auto-collapses
@@ -45,7 +45,7 @@ const ROTATE_MS = 7000;
 
 function buildLines(locale: Locale, projects: PetProject[]): PetLine[] {
   const lines: PetLine[] = [
-    { zh: "嗨，我是阿橘！Wei 是一名學生獨立開發者，喜歡把想法做成真正的產品。", en: "Hi, I'm A-Ju! Wei is a student independent developer who loves turning ideas into real products.", variant: "wave" },
+    { zh: "嗨，我是阿狐！Wei 是一名學生獨立開發者，喜歡把想法做成真正的產品。", en: "Hi, I'm A-Hu! Wei is a student independent developer who loves turning ideas into real products.", variant: "wave" },
     { zh: "「Building Ideas Into Real Products.」是 Wei 的信念！", en: "\u201CBuilding Ideas Into Real Products.\u201D — that's Wei's motto!", variant: "happy" },
     { zh: "Wei 是全端網站開發・人工智慧整合的開發者，正在持續做作品！", en: "Wei is a Full-Stack & AI Developer, always building something new!", variant: "coding" },
     { zh: "想看看 Wei 做了什麼？去作品集逛逛吧！", en: "Want to see what Wei has built? Come browse the Projects page!", href: `/${locale}/projects`, variant: "pointing" },
@@ -142,7 +142,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
         <button
           type="button"
           onClick={() => { if (minimized) toggleMinimized(false); else setPeekOverride(true); }}
-          aria-label={zh ? "打開阿橘" : "Open A-Ju"}
+          aria-label={zh ? "打開阿狐" : "Open A-Hu"}
           title={name}
           className="pet-wiggle block rounded-full border-2 border-line bg-card p-1 shadow-sticker transition hover:-translate-y-0.5"
         >
@@ -173,8 +173,8 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
         <button
           type="button"
           onClick={() => toggleMinimized(true)}
-          aria-label={zh ? "收起阿橘" : "Minimize A-Ju"}
-          title={zh ? "收起阿橘" : "Minimize A-Ju"}
+          aria-label={zh ? "收起阿狐" : "Minimize A-Hu"}
+          title={zh ? "收起阿狐" : "Minimize A-Hu"}
           className="mb-2 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-card p-1.5 text-muted shadow-soft transition hover:text-ink"
         >
           <Minus size={14} />

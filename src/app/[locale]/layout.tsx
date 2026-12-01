@@ -85,7 +85,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <FestivalDecorations theme={theme} />
       <main className="min-h-[70vh]"><PageFade>{children}</PageFade></main>
       <Footer locale={locale} githubUrl={githubUrl} email={email} season={theme} />
-      {/* 阿橘 bottom-right pet: introduces Wei and recommends real site
+      {/* 阿狐 bottom-right pet: introduces Wei and recommends real site
           sections / visible projects. Only real, published projects are
           passed in — drafts (e.g. FLUXKIT) are never recommended. The pet
           dresses up with the current theme (Santa hat / witch hat / bow tie). */}

@@ -49,7 +49,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
                 </div>
               </div>
               <p className="mt-3 text-sm font-bold">{locale === "zh-TW" ? `嗨，我是${MASCOT_NAME}！` : `Hi, I'm ${MASCOT_NAME_EN}!`}</p>
-              <p className="text-xs text-muted">{locale === "zh-TW" ? "一顆愛寫程式的小橘子" : "A little orange who loves to code"}</p>
+              <p className="text-xs text-muted">{locale === "zh-TW" ? "一隻愛寫程式的小狐狸" : "A little fox who loves to code"}</p>
             </StaggerItem>
           </div>
         </Stagger>

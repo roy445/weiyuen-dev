@@ -8,7 +8,7 @@ export default function Footer({ locale, githubUrl, email, season = "cute" }: { 
   return (
     <footer className="border-t border-line bg-card">
       {/* Extra bottom padding on phones so the last footer line is never
-          hidden under the collapsed 阿橘 peeking button (bottom-right). */}
+          hidden under the collapsed 阿狐 peeking button (bottom-right). */}
       <div className="mx-auto max-w-site px-4 pb-28 pt-10 sm:px-6 sm:pb-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">

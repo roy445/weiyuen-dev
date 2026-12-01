@@ -15,7 +15,7 @@
 // All user-supplied text is HTML-escaped before it enters an HTML body
 // (see escapeHtml in validation.ts); the plain-text body is raw text.
 // Templates are bilingual (zh-TW / en), yellow-orange cute branding with
-// 阿橘, and contain NO price or amount anywhere, by design.
+// 阿狐, and contain NO price or amount anywhere, by design.
 
 import nodemailer from "nodemailer";
 import { escapeHtml } from "./validation";
@@ -70,7 +70,7 @@ export async function sendOrderEmail(opts: {
   }
 }
 
-// --- Branded template shell (yellow-orange cute, 阿橘 header) ---
+// --- Branded template shell (yellow-orange cute, 阿狐 header) ---
 function shell(locale: Locale, title: string, bodyHtml: string): string {
   const mascot = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
   return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Nunito','Zen Maru Gothic',system-ui,sans-serif;color:#3D2C1E;">
