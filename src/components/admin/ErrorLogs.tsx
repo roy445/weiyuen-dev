@@ -11,9 +11,9 @@ import { errorCodeTone, formatErrorLogLine, formatTaipei, parseErrorDetail, type
 // and the source detail (route + key + HTTP status). Per-row 複製 copies
 // one line; 全部複製 copies every row; 清除 deletes all (with confirm).
 const TONE_CLASS: Record<string, string> = {
-  red: "bg-[#FEE2E2] text-[#991B1B]",
-  amber: "bg-[#FEF3C7] text-[#92400E]",
-  slate: "bg-[#E2E8F0] text-[#334155]",
+  red: "bg-danger-soft text-danger",
+  amber: "bg-warn-soft text-warn",
+  slate: "bg-surface text-muted",
 };
 
 export default function ErrorLogViewer({ locale }: { locale?: Locale }) {
@@ -62,7 +62,7 @@ export default function ErrorLogViewer({ locale }: { locale?: Locale }) {
       </div>
       {notice && <p className="text-xs text-muted" role="status">{notice}</p>}
       {loading ? <p className="text-sm text-muted">{t("logs.loading")}</p>
-        : error ? <p className="text-sm text-[#C2410C]" role="alert">{error}</p>
+        : error ? <p className="text-sm text-danger" role="alert">{error}</p>
         : logs.length === 0 ? <p className="text-sm text-muted">{t("logs.empty")}</p>
         : (
           <ul className="divide-y divide-line">
@@ -77,7 +77,7 @@ export default function ErrorLogViewer({ locale }: { locale?: Locale }) {
                 <li key={row.id} className="py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-muted">{formatTaipei(row.createdAt)}</span>
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${TONE_CLASS[errorCodeTone(row.code)] ?? TONE_CLASS.slate}`}>{row.code}</span>
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-mono2 text-xs font-bold ${TONE_CLASS[errorCodeTone(row.code)] ?? TONE_CLASS.slate}`}>{row.code}</span>
                     <button className="ml-auto text-xs text-accent underline" onClick={() => copyOne(row)}>{t("logs.copy")}</button>
                   </div>
                   <p className="mt-1 text-sm">{row.message}</p>

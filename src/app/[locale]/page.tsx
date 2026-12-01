@@ -1,15 +1,28 @@
 import Link from "next/link";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 import { getVisibleProjects, getSkills, getServices, getAbout, getEffectiveTheme } from "@/lib/public-data";
+import { CATEGORY_LABEL } from "@/lib/utils";
 import ProjectCard from "@/components/ProjectCard";
 import Mascot from "@/components/Mascot";
 import ReferralSection from "@/components/ReferralSection";
+import SkillBlock from "@/components/SkillBlock";
+import ServiceBlock from "@/components/ServiceBlock";
+import EmptyNote from "@/components/EmptyNote";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import { Reveal, Squish, Stagger, StaggerItem } from "@/components/motion";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
+
+function SectionHead({ title, action }: { title: string; action?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex items-end justify-between gap-4">
+      <h2 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h2>
+      {action}
+    </div>
+  );
+}
 
 export default async function HomePage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
@@ -20,90 +33,155 @@ export default async function HomePage({ params }: { params: { locale: string } 
   const { theme } = themeInfo;
   const featured = projects.filter((p) => p.featured);
   const heroText = about.hero_text || t(locale, "heroIntro");
+  const mascotName = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
+  const latest = projects.filter((p) => p.showOnHome).slice(0, 6);
   return (
     <div>
-      <section className="relative mx-auto max-w-site px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        {/* Floating doodles for a livelier hero (decorative only). */}
-        <span aria-hidden="true" className="float-slow pointer-events-none absolute left-[6%] top-10 hidden text-2xl text-butter sm:block">✦</span>
-        <span aria-hidden="true" className="float-slow-late pointer-events-none absolute right-[8%] top-24 hidden text-xl text-tang sm:block">✧</span>
-        <span aria-hidden="true" className="float-slow pointer-events-none absolute bottom-8 left-[42%] hidden text-lg text-mint sm:block">✦</span>
-        <Stagger>
-          <div className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <StaggerItem><p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">WEIYUEN.DEV</p></StaggerItem>
-              <StaggerItem><h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-                {locale === "zh-TW" ? "Student Independent Developer" : "Student Independent Developer"}
-              </h1></StaggerItem>
-              <StaggerItem><p className="mt-3 text-xl font-medium text-ink sm:text-2xl"><span className="squiggle">{t(locale, "tagline")}</span></p></StaggerItem>
-              <StaggerItem><p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">{heroText}</p></StaggerItem>
-              <StaggerItem><Squish className="mt-8 flex flex-wrap gap-3">
-                <Link href={`/${locale}/projects`} className="btn-primary">{t(locale, "explore")} <ArrowRight size={16} /></Link>
-                <Link href={`/${locale}/contact`} className="btn-secondary"><Mail size={16} /> {t(locale, "contactMe")}</Link>
-              </Squish></StaggerItem>
-              {about.availability ? <StaggerItem><p className="mt-6 inline-block rounded-full border border-line bg-card px-3 py-1 text-xs text-muted">{about.availability}</p></StaggerItem> : null}
-            </div>
-            <StaggerItem className="shrink-0 self-center text-center">
-              <div className="pop-in">
-                <div className="frame-doodle bg-sunny-soft p-2">
-                  <Mascot variant="wave" season={theme} size={148} locale={locale} />
-                </div>
-              </div>
-              <p className="mt-3 text-sm font-bold">{locale === "zh-TW" ? `嗨，我是${MASCOT_NAME}！` : `Hi, I'm ${MASCOT_NAME_EN}!`}</p>
-              <p className="text-xs text-muted">{locale === "zh-TW" ? "一隻愛寫程式的小狐狸" : "A little fox who loves to code"}</p>
+      {/* Hero (DEMO preview style): polka-dot grid + drifting glow blobs,
+          role-line kicker, WEIYUEN.DEV as the H1, font-display tagline,
+          sparkle pill + availability pill, full-width 阿狐 figure with a
+          rotated caption chip. No doodle frame, no floating ✦ spans. */}
+      <section className="relative mx-auto max-w-site overflow-hidden px-4 pb-5 pt-4 sm:px-6 sm:pt-10">
+        <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" className="hero-glow pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full" />
+        <div aria-hidden="true" className="hero-glow-amber pointer-events-none absolute -right-16 top-16 h-72 w-72 rounded-full" />
+        <Stagger className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <StaggerItem><p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "roleLine")}</p></StaggerItem>
+            <StaggerItem><h1 className="font-display mt-3 text-5xl font-bold leading-[1.02] sm:text-7xl">WEIYUEN.DEV</h1></StaggerItem>
+            <StaggerItem><p className="font-display mt-4 max-w-2xl text-2xl font-medium leading-snug sm:text-3xl">{t(locale, "tagline")}</p></StaggerItem>
+            <StaggerItem><p className="mt-3 max-w-2xl leading-relaxed text-muted">{heroText}</p></StaggerItem>
+            <StaggerItem>
+              <p className="mt-6 inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft px-4 py-2 text-sm font-medium text-accent">
+                <Sparkles size={15} className="bob shrink-0" aria-hidden="true" />
+                <span className="min-w-0">{t(locale, "heroSparkle")}</span>
+              </p>
             </StaggerItem>
+            {about.availability ? (
+              <StaggerItem>
+                <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-sm">
+                  <span className="pulse-dot-ok h-2 w-2 shrink-0 rounded-full bg-ok" aria-hidden="true" />
+                  <span className="min-w-0">{t(locale, "availabilityLabel")}{locale === "zh-TW" ? "：" : ": "}{about.availability}</span>
+                </p>
+              </StaggerItem>
+            ) : null}
+            <StaggerItem><Squish className="mt-8 flex flex-wrap gap-3">
+              <Link href={`/${locale}/projects`} className="btn-primary">{t(locale, "explore")} <ArrowRight size={16} /></Link>
+              <Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link>
+            </Squish></StaggerItem>
           </div>
+          <StaggerItem className="relative mx-auto w-full max-w-sm lg:max-w-none">
+            <figure className="pop-in relative">
+              <span className="mx-auto block w-fit">
+                <Mascot variant="wave" season={theme} size={320} locale={locale} />
+              </span>
+              <figcaption className="absolute -bottom-3 left-6 -rotate-3 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-white shadow-[0_10px_20px_-8px_rgb(180_110_20/0.6)]">
+                {mascotName} · {t(locale, "mascotKicker")}
+              </figcaption>
+            </figure>
+          </StaggerItem>
         </Stagger>
       </section>
 
-      <Reveal>
-        <section className="mx-auto max-w-site px-4 pb-16 sm:px-6">
-          <div className="flex items-end justify-between"><h2 className="text-2xl font-bold"><span className="squiggle">{t(locale, "featured")}</span></h2><Link href={`/${locale}/projects`} className="text-sm text-accent hover:underline">{locale === "zh-TW" ? "查看全部 →" : "View all →"}</Link></div>
-          {featured.length === 0 && projects.length === 0 ? (
-            <div className="card mt-6 flex flex-col items-center gap-2 py-10 text-center text-sm text-muted">
-              <Mascot variant="happy" season={theme} size={96} locale={locale} />
-              <p>{t(locale, "noProjects")}</p>
-              <p className="text-xs">{locale === "zh-TW" ? `${MASCOT_NAME}正在等第一個作品上架！` : `${MASCOT_NAME_EN} is waiting for the first project!`}</p>
+      <div className="mx-auto max-w-site px-4 sm:px-6">
+        {/* Meet 阿狐 */}
+        <Reveal className="mt-16">
+          <section aria-label={mascotName}>
+            <SectionHead title={t(locale, "mascotMeet")} />
+            <p className="-mt-3 mb-6 max-w-2xl leading-relaxed text-muted">{t(locale, "mascotIntro")}</p>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <figure className="rounded-2xl border border-line bg-card p-4">
+                <span className="mx-auto block w-fit"><Mascot variant="coding" season={theme} size={300} locale={locale} /></span>
+                <figcaption className="mt-3 text-center text-sm font-semibold text-accent">{mascotName} · {t(locale, "mascotCodingCaption")}</figcaption>
+              </figure>
+              <figure className="rounded-2xl border border-line bg-card p-4">
+                <span className="mx-auto block w-fit"><Mascot variant="sleeping" season={theme} size={300} locale={locale} /></span>
+                <figcaption className="mt-3 text-center text-sm font-semibold text-accent">{mascotName} · {t(locale, "mascotSleepCaption")}</figcaption>
+              </figure>
             </div>
-          ) : (
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {(featured.length ? featured : projects).slice(0, 6).map((p, i) => (<Reveal key={p.id} delay={Math.min(i, 5) * 0.06}><ProjectCard p={p} locale={locale} /></Reveal>))}
-            </div>
-          )}
-        </section>
-      </Reveal>
+          </section>
+        </Reveal>
 
-      <Reveal>
-        <section className="border-y border-line bg-surface">
-          <div className="mx-auto max-w-site px-4 py-14 sm:px-6">
-            <h2 className="text-2xl font-bold">{t(locale, "skills")}</h2>
-            {skills.length === 0 ? <p className="mt-4 text-sm text-muted">{t(locale, "noSkills")}</p> : (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{skills.slice(0, 9).map((s, i) => (<Reveal key={s.id} delay={Math.min(i, 5) * 0.05}><div className="card lift hover:border-accent/40"><p className="font-semibold">{s.name}</p><p className="mt-1 text-xs text-accent">{s.category}</p>{s.description ? <p className="mt-2 text-sm text-muted">{s.description}</p> : null}</div></Reveal>))}</div>
+        {/* Featured projects */}
+        <Reveal className="mt-16">
+          <section>
+            <SectionHead
+              title={t(locale, "featured")}
+              action={<Link href={`/${locale}/projects`} className="shrink-0 text-sm font-medium text-accent">{t(locale, "viewAll")} →</Link>}
+            />
+            {featured.length === 0 && projects.length === 0 ? (
+              <EmptyNote locale={locale} season={theme}>{t(locale, "noProjects")}</EmptyNote>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {(featured.length ? featured : projects).slice(0, 6).map((p) => (<ProjectCard key={p.slug} p={p} locale={locale} />))}
+              </div>
             )}
-          </div>
-        </section>
-      </Reveal>
+          </section>
+        </Reveal>
 
-      <Reveal>
-        <section className="mx-auto max-w-site px-4 py-14 sm:px-6">
-          <h2 className="text-2xl font-bold">{t(locale, "services")}</h2>
-          {services.length === 0 ? <p className="mt-4 text-sm text-muted">{t(locale, "noServices")}</p> : (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.slice(0, 6).map((s, i) => (<Reveal key={s.id} delay={Math.min(i, 5) * 0.05}><div className="card lift hover:border-accent/40"><h3 className="font-semibold">{s.title}</h3>{s.description ? <p className="mt-2 text-sm leading-relaxed text-muted">{s.description}</p> : null}<Link href={`/${locale}/contact`} className="mt-3 inline-block text-sm font-medium text-accent hover:underline">{t(locale, "contactMe")} →</Link></div></Reveal>))}</div>
-          )}
-          <div className="card lift mt-12 bg-sunny-soft">
-            <h2 className="text-xl font-bold">{t(locale, "contactTitle")}</h2>
-            <p className="mt-2 text-sm text-ink/70">{t(locale, "contactIntro")}</p>
-            <Link href={`/${locale}/contact`} className="btn-primary mt-5">{t(locale, "contactMe")} <ArrowRight size={16} /></Link>
-          </div>
-        </section>
-      </Reveal>
+        {/* Latest (projects flagged showOnHome in admin — same as the DEMO
+            preview; hidden when there is nothing flagged). */}
+        {latest.length > 0 ? (
+          <Reveal className="mt-16">
+            <section>
+              <SectionHead title={t(locale, "latest")} />
+              <div className="divide-y divide-line rounded-xl border border-line bg-card">
+                {latest.map((p) => {
+                  const cat = p.categorySlug ? CATEGORY_LABEL[p.categorySlug] : null;
+                  return (
+                    <Link key={p.slug} href={`/${locale}/projects/${p.slug}`} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-surface">
+                      <span>
+                        <span className="font-medium">{p.title}</span>
+                        <span className="block text-sm text-muted">{cat ? (locale === "zh-TW" ? cat.zh : cat.en) : ""}</span>
+                      </span>
+                      <ArrowUpRight size={18} className="shrink-0 text-muted" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          </Reveal>
+        ) : null}
 
-      {/* Collaboration referral: introduce Wei with verified facts only and
-          invite visitors to recommend him. */}
-      <Reveal>
-        <div className="mx-auto max-w-site px-4 pb-16 sm:px-6">
+        {/* Skills */}
+        <Reveal className="mt-16">
+          <section>
+            <SectionHead
+              title={t(locale, "skills")}
+              action={<Link href={`/${locale}/skills`} className="shrink-0 text-sm font-medium text-accent">{t(locale, "viewAll")} →</Link>}
+            />
+            <SkillBlock skills={skills.slice(0, 6)} locale={locale} noSkillsText={t(locale, "noSkills")} season={theme} />
+          </section>
+        </Reveal>
+
+        {/* Services */}
+        <Reveal className="mt-16">
+          <section>
+            <SectionHead
+              title={t(locale, "services")}
+              action={<Link href={`/${locale}/services`} className="shrink-0 text-sm font-medium text-accent">{t(locale, "viewAll")} →</Link>}
+            />
+            <ServiceBlock services={services.slice(0, 4)} locale={locale} noServicesText={t(locale, "noServices")} season={theme} />
+          </section>
+        </Reveal>
+
+        {/* Collaborate accent band (replaces the old sunny-soft contact card). */}
+        <Reveal className="mt-16">
+          <section className="shine rounded-2xl bg-accent px-6 py-10 text-white sm:px-10">
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">{t(locale, "collaborateTitle")}</h2>
+            <p className="mt-3 max-w-xl opacity-90">{t(locale, "collaborateBody")}</p>
+            <Link href={`/${locale}/contact`} className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-medium text-accent transition hover:opacity-90 active:scale-[0.97]">
+              {t(locale, "contactMe")}
+            </Link>
+          </section>
+        </Reveal>
+
+        {/* Collaboration referral: introduce Wei with verified facts only and
+            invite visitors to recommend him. */}
+        <Reveal className="mt-16 pb-16">
           <ReferralSection locale={locale} season={theme} />
-        </div>
-      </Reveal>
+        </Reveal>
+      </div>
     </div>
   );
 }

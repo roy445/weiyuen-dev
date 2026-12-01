@@ -1,34 +1,40 @@
 import Link from "next/link";
+import { Mail, GitBranch } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import Mascot from "@/components/Mascot";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import type { ThemeId } from "@/lib/theme";
+// Footer (DEMO preview style): transparent background, font-display brand
+// row with a 36px 阿狐, icon links for email/GitHub, privacy + admin
+// links, no copyright line. Extra bottom padding on phones so the last
+// footer line is never hidden under the fixed 阿狐 pet (bottom-right).
 export default function Footer({ locale, githubUrl, email, season = "cute" }: { locale: Locale; githubUrl?: string | null; email?: string | null; season?: ThemeId }) {
   return (
-    <footer className="border-t border-line bg-card">
-      {/* Extra bottom padding on phones so the last footer line is never
-          hidden under the collapsed 阿狐 peeking button (bottom-right). */}
-      <div className="mx-auto max-w-site px-4 pb-28 pt-10 sm:px-6 sm:pb-10">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-start gap-3">
-            <Mascot variant="happy" season={season} size={64} className="shrink-0" locale={locale} />
-            <div>
-              <p className="font-bold">WEIYUEN<span className="text-accent">.DEV</span></p>
-              <p className="mt-1 text-sm text-muted">{t(locale, "footerNote")} — {t(locale, "tagline")}</p>
-              <p className="mt-1 text-xs text-muted">{locale === "zh-TW" ? `${MASCOT_NAME}陪你一起把想法變成產品！` : `${MASCOT_NAME_EN} turns ideas into real products with you!`}</p>
-            </div>
-          </div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted" aria-label="Footer">
-            <Link href={`/${locale}/projects`} className="inline-flex min-h-11 items-center hover:text-ink">{t(locale, "projects")}</Link>
-            <Link href={`/${locale}/about`} className="inline-flex min-h-11 items-center hover:text-ink">{t(locale, "about")}</Link>
-            <Link href={`/${locale}/contact`} className="inline-flex min-h-11 items-center hover:text-ink">{t(locale, "contact")}</Link>
-            <Link href={`/${locale}/privacy`} className="inline-flex min-h-11 items-center hover:text-ink">{t(locale, "privacy")}</Link>
-            {githubUrl ? <a href={githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-ink">GitHub</a> : null}
-            {email ? <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center break-all hover:text-ink">{email}</a> : null}
-          </nav>
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-site flex-col gap-4 px-4 pb-60 pt-8 text-sm text-muted sm:px-6 sm:pb-8 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="flex items-center gap-2 font-display font-semibold text-ink">
+            <Mascot variant="happy" season={season} size={36} locale={locale} interactive={false} className="h-9 w-9" />
+            WEIYUEN.DEV
+          </p>
+          <p className="mt-1">{t(locale, "footerNote")} — {t(locale, "tagline")}</p>
+          <p className="mt-1">{locale === "zh-TW" ? `${MASCOT_NAME}陪你一起把想法變成產品！` : `${MASCOT_NAME_EN} turns ideas into real products with you!`}</p>
         </div>
-        <p className="mt-8 text-xs text-muted">© {new Date().getFullYear()} WEIYUEN.DEV. All rights reserved.</p>
+        <div className="flex flex-wrap items-center gap-4">
+          {email ? (
+            <a href={`mailto:${email}`} className="inline-flex items-center gap-1.5 hover:text-ink">
+              <Mail size={15} /> {email}
+            </a>
+          ) : null}
+          {githubUrl ? (
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-ink">
+              <GitBranch size={15} /> GitHub
+            </a>
+          ) : null}
+          <Link href={`/${locale}/privacy`} className="hover:text-ink">{t(locale, "privacy")}</Link>
+          <Link href="/admin" className="hover:text-ink">{t(locale, "adminLink")}</Link>
+        </div>
       </div>
     </footer>
   );

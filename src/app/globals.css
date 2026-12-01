@@ -9,17 +9,20 @@
    brass), NOT the old black theme. */
 :root {
   color-scheme: light;
-  --paper: 255 248 236; --surface: 255 241 214; --card: 255 253 248;
-  --ink: 61 44 30; --muted: 138 122 104;
-  --accent: 234 122 40; --accent-hover: 217 106 18;
-  --honey: 255 159 28; --honey-hover: 255 176 32; --on-honey: 61 44 30;
-  --line: 243 223 192;
+  --paper: 255 248 236; --surface: 255 240 218; --card: 255 255 255;
+  --ink: 71 50 24; --muted: 154 122 82;
+  --accent: 205 98 7; --accent-hover: 179 84 6; --accent-soft: 255 231 199;
+  --honey: 255 159 28; --honey-hover: 255 176 32; --on-honey: 255 255 255;
+  --line: 242 221 184;
+  --warn: 199 116 0; --warn-soft: 253 240 211;
+  --danger: 214 69 91; --danger-soft: 255 227 231;
+  --ok: 47 158 99; --ok-soft: 220 245 230;
   --sunny-soft: 255 243 196; --sunny: 255 201 60;
   --butter-soft: 255 240 194; --butter: 255 176 32;
   --mint-soft: 226 244 233; --mint: 140 201 168;
   --tang-soft: 255 228 214; --tang: 249 115 22;
   --selection: 255 224 138;
-  --radius-btn: 9999px; --radius-card: 1.75rem; --radius-input: 1rem;
+  --radius-btn: 9999px; --radius-card: 1.375rem; --radius-input: 1rem;
 }
 [data-theme="christmas"] {
   /* Deepened red-green Christmas: pale evergreen-tinted paper and surfaces
@@ -28,9 +31,12 @@
      accents; gold stays as the warm highlight. */
   --paper: 242 250 242; --surface: 228 242 230; --card: 255 253 248;
   --ink: 74 42 32; --muted: 139 106 94;
-  --accent: 22 110 66; --accent-hover: 16 88 52;
+  --accent: 22 110 66; --accent-hover: 16 88 52; --accent-soft: 208 236 220;
   --honey: 178 44 36; --honey-hover: 196 58 46; --on-honey: 255 248 240;
   --line: 205 226 205;
+  --warn: 168 123 15; --warn-soft: 252 240 214;
+  --danger: 178 44 36; --danger-soft: 250 222 210;
+  --ok: 22 110 66; --ok-soft: 208 236 220;
   --sunny-soft: 252 240 214; --sunny: 212 175 55;
   --butter-soft: 252 243 224; --butter: 212 175 55;
   --mint-soft: 208 236 220; --mint: 74 172 122;
@@ -78,28 +84,38 @@
   --tang-soft: 248 224 212; --tang: 177 91 58; --selection: 241 218 151;
 }
 [data-theme="halloween"] {
-  --paper: 255 244 224; --surface: 253 235 208; --card: 255 253 246;
-  --ink: 51 36 26; --muted: 139 110 88;
-  --accent: 217 72 15; --accent-hover: 192 60 10;
-  --honey: 249 115 22; --honey-hover: 251 131 44; --on-honey: 61 44 30;
-  --line: 240 217 181;
-  --sunny-soft: 255 233 201; --sunny: 255 176 32;
-  --butter-soft: 255 240 194; --butter: 255 176 32;
-  --mint-soft: 226 244 233; --mint: 140 201 168;
-  --tang-soft: 255 228 214; --tang: 217 72 15;
-  --selection: 255 214 150;
+  /* Deep plum night (DEMO parity): pumpkin orange + slime green on a dark
+     base. A dark theme, but every surface still comes from the variables,
+     so text stays readable. */
+  color-scheme: dark;
+  --paper: 22 16 31; --surface: 43 32 68; --card: 33 24 48;
+  --ink: 244 236 220; --muted: 179 164 204;
+  --accent: 224 123 31; --accent-hover: 199 106 21; --accent-soft: 61 43 22;
+  --honey: 224 123 31; --honey-hover: 199 106 21; --on-honey: 255 255 255;
+  --line: 65 50 99;
+  --warn: 255 179 64; --warn-soft: 61 47 16;
+  --danger: 255 107 129; --danger-soft: 61 31 43;
+  --ok: 147 212 94; --ok-soft: 34 51 26;
+  --sunny-soft: 61 43 22; --sunny: 255 179 64;
+  --butter-soft: 61 43 22; --butter: 255 179 64;
+  --mint-soft: 34 51 26; --mint: 147 212 94;
+  --tang-soft: 61 31 43; --tang: 255 107 129;
+  --selection: 61 43 22;
 }
 [data-theme="premium"] {
-  --paper: 250 247 242; --surface: 241 237 228; --card: 255 255 255;
-  --ink: 31 41 55; --muted: 100 116 139;
-  --accent: 166 124 46; --accent-hover: 140 104 36;
-  --honey: 31 42 68; --honey-hover: 42 56 88; --on-honey: 255 255 255;
-  --line: 227 221 210;
-  --sunny-soft: 245 239 227; --sunny: 212 175 55;
-  --butter-soft: 245 239 227; --butter: 166 124 46;
-  --mint-soft: 232 240 232; --mint: 92 140 110;
-  --tang-soft: 240 232 220; --tang: 166 124 46;
-  --selection: 232 214 160;
+  --paper: 245 245 243; --surface: 237 239 240; --card: 255 255 255;
+  --ink: 31 42 51; --muted: 100 112 122;
+  --accent: 23 93 99; --accent-hover: 18 72 77; --accent-soft: 224 235 236;
+  --honey: 23 93 99; --honey-hover: 18 72 77; --on-honey: 255 255 255;
+  --line: 215 220 224;
+  --warn: 168 106 8; --warn-soft: 243 236 217;
+  --danger: 179 53 44; --danger-soft: 246 227 224;
+  --ok: 47 125 79; --ok-soft: 224 239 228;
+  --sunny-soft: 243 236 217; --sunny: 179 135 44;
+  --butter-soft: 243 236 217; --butter: 179 135 44;
+  --mint-soft: 224 239 228; --mint: 76 122 95;
+  --tang-soft: 246 227 224; --tang: 179 53 44;
+  --selection: 224 235 236;
   --radius-btn: 4px; --radius-card: 6px; --radius-input: 4px;
 }
 
@@ -108,9 +124,9 @@ html { scroll-behavior: smooth; }
    `hidden`) keeps position: sticky working. */
 html, body { overflow-x: clip; }
 body { @apply bg-paper text-ink font-sans antialiased; }
-/* Rounded display font for headings (Baloo 2 / Zen Maru Gothic, loaded in
+/* Rounded display font for headings (Fredoka / Noto Sans TC, loaded in
    the root layout with system fallbacks). Body stays the clean Nunito stack. */
-h1, h2, h3 { font-family: "Baloo 2", "Zen Maru Gothic", "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: "Fredoka", "Noto Sans TC", system-ui, sans-serif; letter-spacing: 0.01em; }
 ::selection { background: rgb(var(--selection)); color: rgb(var(--ink)); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: rgb(var(--butter)); border-radius: 8px; border: 2px solid rgb(var(--paper)); }
@@ -118,33 +134,63 @@ h1, h2, h3 { font-family: "Baloo 2", "Zen Maru Gothic", "Nunito", "Noto Sans TC"
 :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .hero-glow, .hero-glow-amber, .bob, .pulse-dot, .pulse-dot-ok, .pulse-dot-accent { animation: none !important; }
 }
 /* 16px text on phones: iOS Safari auto-zooms on focus when an input is
    smaller than 16px, which breaks the layout. 40px+ tall on mobile. */
-input, textarea, select { @apply w-full border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted outline-none focus:border-accent focus:ring-2 focus:ring-sunny-soft sm:text-sm; border-radius: var(--radius-input); }
+input, textarea, select { @apply w-full border border-line bg-card px-3 py-2.5 text-base text-ink placeholder:text-muted outline-none focus:border-accent focus:ring-2 focus:ring-sunny-soft sm:text-sm; border-radius: var(--radius-input); }
 input[type="checkbox"] { accent-color: rgb(var(--accent)); }
-/* Primary button: honey background, warm text. 44px tall on phones (tap
-   target), 40px on desktop. Hover lifts gently (CSS `translate` so it
-   never fights the active:scale transform). */
-.btn-primary { @apply inline-flex items-center gap-2 bg-honey px-5 py-3 text-sm font-bold shadow-sticker transition duration-200 hover:bg-honeyHover active:scale-[0.97] sm:py-2.5; border-radius: var(--radius-btn); color: rgb(var(--on-honey)); }
+/* Primary button: accent background, white text, soft warm shadow.
+   44px tall on phones (tap target), 40px on desktop. Hover lifts gently
+   (CSS `translate` so it never fights the active:scale transform). */
+.btn-primary { @apply inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-medium text-white transition duration-200 hover:bg-accentHover active:scale-[0.97] sm:py-2.5; border-radius: var(--radius-btn); box-shadow: 0 12px 24px -10px rgb(230 145 30 / 0.55); }
 .btn-primary:hover { translate: 0 -1px; }
-.btn-secondary { @apply inline-flex items-center gap-2 border-2 border-line bg-white px-5 py-3 text-sm font-medium text-ink shadow-soft transition duration-200 hover:border-accent hover:text-accent active:scale-[0.97] sm:py-2.5; border-radius: var(--radius-btn); }
+.btn-secondary { @apply inline-flex items-center gap-2 border-2 border-line bg-card px-5 py-3 text-sm font-medium text-ink shadow-soft transition duration-200 hover:border-accent hover:text-accent active:scale-[0.97] sm:py-2.5; border-radius: var(--radius-btn); }
 .btn-secondary:hover { translate: 0 -1px; }
-/* Sticker-style card: warm border + offset hard shadow (illustration feel). */
-.card { @apply border-2 border-line bg-card p-5 shadow-sticker; border-radius: var(--radius-card); }
-/* Hover lift for cards that opt in (.lift): gentle rise + deeper shadow.
-   Uses the standalone `translate` property so it never fights Tailwind's
-   hover:-translate utilities on the same element. */
-.lift { transition: translate .25s ease, box-shadow .25s ease, border-color .25s ease; }
-.lift:hover { translate: 0 -3px; box-shadow: 6px 6px 0 rgba(61, 44, 30, 0.08), 0 14px 34px rgba(61, 44, 30, 0.10); }
+/* Soft card: 1px warm border + soft shadow (no sticker offset). */
+.card { @apply border border-line bg-card p-5; border-radius: var(--radius-card); box-shadow: 0 8px 30px rgba(61, 44, 30, 0.08); }
+/* Hover lift for cards that opt in (.lift): bouncy rise + soft warm
+   shadow (DEMO parity). Uses `transform` like the DEMO. */
+.lift { transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.4, 1), border-color 0.3s, box-shadow 0.45s; }
+.lift:hover { transform: translateY(-5px); box-shadow: 0 20px 38px -18px rgb(230 145 30 / 0.45); }
+/* Light sweep on hover (DEMO parity). */
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.35) 50%, transparent 60%); transform: translateX(-120%); transition: transform 0.9s ease; pointer-events: none; }
+.shine:hover::after { transform: translateX(120%); }
+/* ---- hero decoration: soft polka dots + drifting pastel blobs (DEMO) ---- */
+.hero-grid { background-image: radial-gradient(circle, rgb(230 145 30 / 0.18) 2.2px, transparent 2.8px); background-size: 26px 26px; mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%); }
+@keyframes glow-drift { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; } 50% { transform: translate(40px, 14px) scale(1.12); opacity: 0.85; } }
+.hero-glow { background: radial-gradient(closest-side, rgb(255 179 64 / 0.5), transparent); animation: glow-drift 11s ease-in-out infinite; }
+.hero-glow-amber { background: radial-gradient(closest-side, rgb(249 115 22 / 0.2), transparent); animation: glow-drift 13s ease-in-out infinite reverse; }
+[data-theme="christmas"] .hero-glow { background: radial-gradient(closest-side, rgb(178 44 36 / 0.28), transparent); }
+[data-theme="christmas"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(22 110 66 / 0.25), transparent); }
+[data-theme="christmas"] .hero-grid { background-image: radial-gradient(circle, rgb(178 44 36 / 0.16) 2.2px, transparent 2.8px); }
+[data-theme="halloween"] .hero-glow { background: radial-gradient(closest-side, rgb(224 123 31 / 0.35), transparent); }
+[data-theme="halloween"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(147 212 94 / 0.16), transparent); }
+[data-theme="halloween"] .hero-grid { background-image: radial-gradient(circle, rgb(224 123 31 / 0.22) 2.2px, transparent 2.8px); }
+[data-theme="premium"] .hero-grid { opacity: 0.35; }
+/* ---- status pulse dots (DEMO) ---- */
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(199 116 0 / 0.4); } 70% { box-shadow: 0 0 0 9px rgb(199 116 0 / 0); } 100% { box-shadow: 0 0 0 0 rgb(199 116 0 / 0); } }
+.pulse-dot { animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring-ok { 0% { box-shadow: 0 0 0 0 rgb(47 158 99 / 0.35); } 70% { box-shadow: 0 0 0 9px rgb(47 158 99 / 0); } 100% { box-shadow: 0 0 0 0 rgb(47 158 99 / 0); } }
+.pulse-dot-ok { animation: pulse-ring-ok 2.2s ease-out infinite; }
+@keyframes pulse-ring-accent { 0% { box-shadow: 0 0 0 0 rgb(205 98 7 / 0.35); } 70% { box-shadow: 0 0 0 9px rgb(205 98 7 / 0); } 100% { box-shadow: 0 0 0 0 rgb(205 98 7 / 0); } }
+.pulse-dot-accent { animation: pulse-ring-accent 1.6s ease-out infinite; }
+/* ---- nav link underline sweep (DEMO) ---- */
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.3rem; height: 3px; border-radius: 3px; background: rgb(var(--accent)); transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+/* ---- gentle bobbing for cute decorative accents (DEMO) ---- */
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.bob { animation: bob 3.2s ease-in-out infinite; }
 /* Hand-drawn illustration frame for images / hero art. */
 .frame-doodle { border: 3px solid rgb(var(--ink)); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; box-shadow: 6px 6px 0 rgb(var(--selection)); }
 .frame-doodle2 { border: 3px solid rgb(var(--ink)); border-radius: 15px 225px 15px 255px / 225px 15px 255px 15px; box-shadow: -6px 6px 0 rgb(var(--butter)); }
 /* Squiggly hand-drawn underline for headings (accent color per theme). */
-.squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23EA7A28' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: 0 100%; background-size: 60px 8px; padding-bottom: 10px; }
-[data-theme="christmas"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%231E7A4C' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-theme="halloween"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D9480F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-[data-theme="premium"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23A67C2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23CD6207' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: 0 100%; background-size: 60px 8px; padding-bottom: 10px; }
+[data-theme="christmas"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23166E42' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="halloween"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23E07B1F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="premium"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23175D63' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="spring-festival"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23BE2A36' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="lantern"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D46518' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="dragon-boat"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23247D5B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
@@ -160,7 +206,7 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 [data-theme="premium"] .frame-doodle,
 [data-theme="premium"] .frame-doodle2 { border-radius: 4px !important; }
 [data-theme="premium"] .shadow-sticker { box-shadow: 0 1px 0 rgba(31, 41, 55, 0.12); }
-[data-theme="premium"] .card { box-shadow: 0 1px 3px rgba(31, 41, 55, 0.10); }
+[data-theme="premium"] .card { box-shadow: 0 1px 3px rgba(31, 41, 55, 0.15); }
 [data-theme="premium"] .btn-primary, [data-theme="premium"] .btn-secondary { box-shadow: 0 1px 3px rgba(31, 41, 55, 0.15); }
 /* --- 阿狐 (A-Hu) — PNG mascot (ported from the DEMO preview's
    theme.css, 2026-12-01; replaces the deleted CSS 3D .aju-* block) --------

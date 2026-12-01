@@ -18,19 +18,19 @@ export default function PromoBanner({ promo, theme, locale }: { promo: PromoInfo
   if (dismissed || !promo.enabled || !message.trim()) return null;
   if (promo.theme && promo.theme !== theme) return null;
   return (
-    <div className="banner-in border-b-2 border-line bg-sunny-soft" role="region" aria-label={locale === "zh-TW" ? "優惠公告" : "Announcement"}>
+    <div className="banner-in bg-accent-soft" role="region" aria-label={locale === "zh-TW" ? "優惠公告" : "Announcement"}>
       <div className="mx-auto flex max-w-site items-center justify-center gap-3 px-4 py-2.5 text-sm">
         {label.trim() ? (
-          <span className="shrink-0 rounded-full bg-honey px-3 py-0.5 text-xs font-bold" style={{ color: "rgb(var(--on-honey))" }}>
+          <span className="shrink-0 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-white">
             {label}
           </span>
         ) : null}
-        <p className="min-w-0 font-medium">{message}</p>
+        <p className="min-w-0 font-medium text-accent">{message}</p>
         <button
           type="button"
           onClick={() => setDismissed(true)}
           aria-label={locale === "zh-TW" ? "關閉公告" : "Dismiss announcement"}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-bold leading-none transition hover:bg-butter-soft"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-bold leading-none text-accent transition hover:bg-white/50"
         >
           ×
         </button>

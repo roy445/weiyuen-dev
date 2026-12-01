@@ -96,7 +96,7 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
               </div>
             ))}
           </dl>
-          {status === "error" && <p className="mt-4 text-sm text-[#C2410C]" role="alert">{error}</p>}
+          {status === "error" && <p className="mt-4 text-sm text-danger" role="alert">{error}</p>}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button type="button" className="btn-secondary" onClick={() => setStep("form")}>{t(locale, "orderBackToEdit")}</button>
             <button type="button" disabled={status === "sending"} className="btn-primary disabled:opacity-60" onClick={submit}>

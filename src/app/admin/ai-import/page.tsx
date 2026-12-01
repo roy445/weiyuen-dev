@@ -87,15 +87,15 @@ export default function AiImportPage() {
           </label>
         </div>
         <button className="btn-primary" disabled={loading}>{loading ? t("ai.loading") : t("ai.fetch")}</button>
-        {error && <p className="rounded-2xl border border-line bg-[#FFF3E8] p-3 text-sm text-[#9A3412]">{error}</p>}
+        {error && <p className="rounded-2xl border border-line bg-danger-soft p-3 text-sm text-danger">{error}</p>}
       </form>
 
       {proposal && (
         <div className="card mt-6 space-y-4">
           <h2 className="font-semibold">{t("ai.proposalTitle")}</h2>
-          {proposal.privateWarning && <p className="rounded-2xl border border-line bg-[#FFF3E8] p-3 text-sm text-[#9A3412]">{proposal.privateWarning}</p>}
+          {proposal.privateWarning && <p className="rounded-2xl border border-line bg-warn-soft p-3 text-sm text-warn">{proposal.privateWarning}</p>}
           {proposal.duplicates.checked && (proposal.duplicates.slugExists || proposal.duplicates.githubExists) && (
-            <p className="rounded-2xl border border-line bg-[#FFF3E8] p-3 text-sm text-[#9A3412]">
+            <p className="rounded-2xl border border-line bg-warn-soft p-3 text-sm text-warn">
               {t("ai.duplicateNote")}{proposal.duplicates.slugExists ? t("ai.slugDup").replace("{SLUG}", proposal.slug) : ""}{proposal.duplicates.githubExists ? t("ai.githubDup") : ""}{t("ai.dupSuffix")}
             </p>
           )}
@@ -131,11 +131,11 @@ export default function AiImportPage() {
           {proposal.readmeExcerpt && (
             <details className="text-sm">
               <summary className="cursor-pointer font-medium">{t("ai.readme")}</summary>
-              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-2xl border border-line bg-[#FFF3E8] p-3 text-xs">{proposal.readmeExcerpt}</pre>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-2xl border border-line bg-surface p-3 text-xs">{proposal.readmeExcerpt}</pre>
             </details>
           )}
           {created ? (
-            <p className="rounded-2xl border border-line bg-[#FFF3E8] p-3 text-sm">
+            <p className="rounded-2xl border border-line bg-accent-soft p-3 text-sm text-accent">
               {t("ai.createdPrefix")}<a className="font-medium underline" href={`/admin/projects/${created.id}/edit`}>{t("ai.createdEdit")}</a>{t("ai.createdMid")}<a className="font-medium underline" href="/admin/projects">{t("ai.createdList")}</a>{t("ai.createdSuffix")}
             </p>
           ) : (

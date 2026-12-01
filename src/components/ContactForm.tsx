@@ -48,7 +48,7 @@ export default function ContactForm({ locale, contactEmail }: { locale: Locale; 
       {/* Honeypot — leave empty; bots fill it. Hidden from sighted users and screen readers. */}
       <div aria-hidden="true" className="hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <label className="flex items-start gap-2 py-1 text-sm text-muted"><input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 shrink-0" /><span>{t(locale, "consent")}</span></label>
-      {status === "error" && <p className="text-sm text-[#C2410C]" role="alert">{error}</p>}
+      {status === "error" && <p className="text-sm text-danger" role="alert">{error}</p>}
       <button type="submit" disabled={status === "sending"} className="btn-primary disabled:opacity-60">{status === "sending" ? t(locale, "sending") : t(locale, "submit")}</button>
     </form>
   );

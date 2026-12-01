@@ -5,6 +5,7 @@ import FestivalDecorations from "@/components/FestivalDecorations";
 import Footer from "@/components/Footer";
 import Mascot from "@/components/Mascot";
 import PetWidget from "@/components/PetWidget";
+import BackToTop from "@/components/BackToTop";
 import PromoBanner from "@/components/PromoBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { PageFade } from "@/components/motion";
@@ -46,7 +47,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">WEIYUEN.DEV</p>
         <Mascot variant="sleeping" season={theme} size={128} className="mt-6" locale={locale} />
         <div className="mt-4 flex items-center gap-3">
-          <span className={`h-2.5 w-2.5 rounded-full ${site.status === "maintenance" ? "bg-butter" : "bg-[#F97316]"}`} />
+          <span className={`h-2.5 w-2.5 rounded-full ${site.status === "maintenance" ? "bg-warn" : "bg-accent"}`} />
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         </div>
         <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{customMessage || fallback}</p>
@@ -60,8 +61,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <>
       <AnalyticsTracker />
       {site.status === "warming" ? (
-        <div className="border-b border-butter bg-butter-soft px-4 py-2 text-center text-xs font-medium text-ink sm:text-sm" role="status">
-          <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-butter align-middle" />
+        <div className="border-b border-line bg-warn-soft px-4 py-2 text-center text-xs font-medium text-warn sm:text-sm" role="status">
+          <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-warn align-middle" />
           {customMessage || t(locale, "warmingBanner")}
         </div>
       ) : null}
@@ -74,6 +75,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <FestivalDecorations theme={theme} />
       <main className="min-h-[70vh]"><PageFade>{children}</PageFade></main>
       <Footer locale={locale} githubUrl={githubUrl} email={email} season={theme} />
+      <BackToTop locale={locale} />
       {/* 阿狐 bottom-right pet: introduces Wei and recommends real site
           sections / visible projects. Only real, published projects are
           passed in — drafts (e.g. FLUXKIT) are never recommended. The pet

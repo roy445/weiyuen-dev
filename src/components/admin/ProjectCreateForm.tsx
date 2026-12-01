@@ -26,7 +26,7 @@ export default function ProjectCreateForm({ locale = "zh-TW" }: { locale?: Local
         <label className="text-sm">{t("projectForm.titleEn")}<input name="titleEn" maxLength={200} className="mt-1" /></label>
       </div>
       <label className="block text-sm">{t("projectForm.summaryZh")}<textarea name="summaryZh" rows={2} maxLength={2000} className="mt-1" /></label>
-      <div className="rounded-2xl border border-line bg-[#FFF3E8] p-3">
+      <div className="rounded-2xl border border-line bg-surface p-3">
         <p className="text-sm font-medium">{t("projectForm.demoTitle")}</p>
         <p className="mt-1 text-xs leading-relaxed text-muted">{t("projectForm.demoNote")}</p>
         <div className="mt-2 grid gap-3 sm:grid-cols-3">
@@ -37,7 +37,7 @@ export default function ProjectCreateForm({ locale = "zh-TW" }: { locale?: Local
       </div>
       <label className="block text-sm">{t("projectForm.techStack")}<input name="techStack" placeholder="Next.js, TypeScript" className="mt-1" /></label>
       <div className="flex gap-4 text-sm"><label className="flex items-center gap-1"><input type="checkbox" name="featured" className="!w-auto" /> {t("projectForm.featured")}</label><label className="flex items-center gap-1"><input type="checkbox" name="showOnHome" className="!w-auto" /> {t("projectForm.showOnHome")}</label></div>
-      {msg && <p className="text-sm text-[#C2410C]" role="alert">{msg}</p>}
+      {msg && <p className="text-sm text-danger" role="alert">{msg}</p>}
       <button className="btn-primary">{t("projectForm.create")}</button>
       <p className="text-xs text-muted">{t("projectForm.createNote")}</p>
     </form>

@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { ArrowLeft, ArrowRight, ExternalLink, GitBranch, Power } from "lucide-react";
 import { isLocale, type Locale, t } from "@/lib/i18n";
+import { CATEGORY_LABEL } from "@/lib/utils";
 import { getProjectBySlug, getVisibleProjects } from "@/lib/public-data";
 import { Reveal } from "@/components/motion";
-import { DemoStatusBadge, DemoStatusNote, isDemoStatus } from "@/components/DemoStatus";
-import { SleepingMini } from "@/components/Mascot";
+import ProjectCard from "@/components/ProjectCard";
+import { DemoStatusBadge, DemoStatusNote, StatusBadge, isDemoStatus } from "@/components/DemoStatus";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: { locale: string; slug: string } }): Promise<Metadata> {
   if (!isLocale(params.locale)) return {};
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: { locale: string; s
 }
 function Section({ title, body }: { title: string; body: string | null }) {
   if (!body) return null;
-  return (<Reveal><section className="mt-8"><h2 className="text-lg font-semibold">{title}</h2><p className="mt-2 whitespace-pre-line break-words leading-relaxed text-muted">{body}</p></section></Reveal>);
+  return (<Reveal><section className="mt-10"><h2 className="font-display text-2xl font-semibold">{title}</h2><p className="mt-3 whitespace-pre-line break-words leading-relaxed text-muted">{body}</p></section></Reveal>);
 }
 export default async function ProjectDetailPage({ params }: { params: { locale: string; slug: string } }) {
   if (!isLocale(params.locale)) notFound();
@@ -29,44 +31,55 @@ export default async function ProjectDetailPage({ params }: { params: { locale: 
   const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
   const related = all.filter((x) => x.slug !== p.slug && x.categorySlug === p.categorySlug).slice(0, 3);
   const zh = locale === "zh-TW";
+  const cat = p.categorySlug ? CATEGORY_LABEL[p.categorySlug] : null;
+  // Per-project demo-link status: the demo site runs on a free tier and may
+  // be cooling / waking / offline. The link stays clickable while
+  // cooling/waking (with a note); offline disables it.
+  const demoStatus = isDemoStatus(p.demoStatus) ? p.demoStatus : "online";
   return (
-    <article className="mx-auto max-w-site px-4 py-14 sm:px-6">
-      <Link href={`/${locale}/projects`} className="text-sm text-accent hover:underline">← {t(locale, "backToProjects")}</Link>
-      <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">{p.title}</h1>
-      {p.subtitle ? <p className="mt-2 text-lg text-muted">{p.subtitle}</p> : null}
-      {p.coverImageUrl ? <div className="frame-doodle relative mt-8 aspect-[16/9] overflow-hidden bg-[#FFF1D6]"><Image src={p.coverImageUrl} alt={p.title} fill className="object-cover" sizes="100vw" priority /></div> : null}
-      {p.images.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{p.images.map((img) => (<div key={img.url} className="frame-doodle2 relative aspect-[16/9] overflow-hidden bg-[#FFF1D6]"><Image src={img.url} alt={img.altText ?? p.title} fill className="object-cover" sizes="50vw" loading="lazy" /></div>))}</div>}
+    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <Link href={`/${locale}/projects`} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+        <ArrowLeft size={15} /> {t(locale, "backToProjects")}
+      </Link>
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted">{cat ? (zh ? cat.zh : cat.en) : ""}</span>
+        <StatusBadge status={p.status} locale={locale} />
+        {p.demoUrl ? <DemoStatusBadge status={demoStatus} locale={locale} /> : null}
+        {p.techStack?.map((tag) => (
+          <span key={tag} className="rounded-md bg-surface px-2 py-0.5 text-xs text-muted">{tag}</span>
+        ))}
+      </div>
+      <h1 className="font-display mt-3 break-words text-4xl font-bold leading-tight sm:text-5xl">{p.title}</h1>
+      {p.subtitle ? <p className="font-display mt-2 text-xl text-muted">{p.subtitle}</p> : null}
+      {p.coverImageUrl ? <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-xl border border-line bg-surface"><Image src={p.coverImageUrl} alt={p.title} fill className="object-cover" sizes="100vw" priority /></div> : null}
+      {p.images.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{p.images.map((img) => (<div key={img.url} className="relative aspect-[16/9] overflow-hidden rounded-xl border border-line bg-surface"><Image src={img.url} alt={img.altText ?? p.title} fill className="object-cover" sizes="50vw" loading="lazy" /></div>))}</div>}
       <div className="mt-8">
-        {(() => {
-          // Per-project demo-link status: the demo site runs on a free tier
-          // and may be cooling / waking / offline. The link stays clickable
-          // while cooling/waking (with a note); offline disables it.
-          const demoStatus = isDemoStatus(p.demoStatus) ? p.demoStatus : "online";
-          if (!p.demoUrl) return null;
-          return (
-            <div className="flex flex-wrap items-center gap-3">
-              {demoStatus === "offline" ? (
-                <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-line bg-[#F3E9E2] px-5 py-2.5 text-sm font-medium text-muted" aria-disabled="true">
-                  {t(locale, "demoDisabled")}
-                </span>
-              ) : (
-                <a href={p.demoUrl} target="_blank" rel="noreferrer" className={demoStatus === "online" ? "btn-primary" : "btn-secondary"}>
-                  {t(locale, "demoVisit")} →
-                </a>
-              )}
-              {demoStatus !== "online" ? (<span className="inline-flex items-center gap-2"><DemoStatusBadge status={demoStatus} locale={locale} />{(demoStatus === "cooling" || demoStatus === "waking") && <SleepingMini size={28} locale={locale} />}</span>) : null}
-              {p.githubUrl ? <a href={p.githubUrl} target="_blank" rel="noreferrer" className="btn-secondary">GitHub →</a> : null}
-            </div>
-          );
-        })()}
-        {p.demoUrl && isDemoStatus(p.demoStatus) && p.demoStatus !== "online" ? (
-          <DemoStatusNote status={p.demoStatus} locale={locale} messageZh={p.demoStatusMessageZh} messageEn={p.demoStatusMessageEn} />
+        {p.demoUrl ? (
+          <div className="flex flex-wrap items-center gap-3">
+            {demoStatus === "offline" ? (
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-4 py-2.5 text-sm font-medium text-muted" aria-disabled="true">
+                <Power size={15} /> {t(locale, "demoBadgeOffline")}
+              </span>
+            ) : (
+              <a href={p.demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">
+                <ExternalLink size={15} /> {t(locale, "demoVisit")}
+              </a>
+            )}
+            {p.githubUrl ? (
+              <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-medium">
+                <GitBranch size={15} /> GitHub
+              </a>
+            ) : null}
+          </div>
         ) : null}
-        {p.demoUrl && isDemoStatus(p.demoStatus) && p.demoStatus === "offline" ? (
+        {p.demoUrl && demoStatus !== "online" ? (
+          <DemoStatusNote status={demoStatus} locale={locale} messageZh={p.demoStatusMessageZh} messageEn={p.demoStatusMessageEn} />
+        ) : null}
+        {p.demoUrl && demoStatus === "offline" ? (
           <p className="mt-2 text-sm"><Link href={`/${locale}/contact`} className="font-medium text-accent hover:underline">{t(locale, "contactMe")} →</Link></p>
         ) : null}
       </div>
-      {p.videoUrl ? <div className="mt-8"><video src={p.videoUrl} controls className="w-full rounded-3xl border border-line" /></div> : null}
+      {p.videoUrl ? <div className="mt-8"><video src={p.videoUrl} controls className="w-full rounded-xl border border-line" /></div> : null}
       <Section title={zh ? "專案背景" : "Background"} body={p.background} />
       <Section title={zh ? "解決的問題" : "Problem"} body={p.problem} />
       <Section title={zh ? "開發目的" : "Purpose"} body={p.purpose} />
@@ -74,11 +87,26 @@ export default async function ProjectDetailPage({ params }: { params: { locale: 
       <Section title={zh ? "我負責的工作" : "My Role"} body={p.myRole} />
       <Section title={zh ? "開發過程" : "Process"} body={p.process} />
       <Section title={zh ? "開發成果" : "Outcome"} body={p.outcome} />
-      {p.techStack?.length ? <section className="mt-8"><h2 className="text-lg font-semibold">{zh ? "技術架構" : "Tech Stack"}</h2><div className="mt-2 flex flex-wrap gap-1.5">{p.techStack.map((x) => (<span key={x} className="rounded-full border border-line bg-card px-2.5 py-1 text-xs">{x}</span>))}</div></section> : null}
-      {related.length > 0 && <section className="mt-12"><h2 className="text-lg font-semibold">{zh ? "相關專案" : "Related Projects"}</h2><div className="mt-4 flex flex-col gap-2">{related.map((r) => (<Link key={r.id} href={`/${locale}/projects/${r.slug}`} className="rounded-full border border-line bg-card px-4 py-3 text-sm font-medium hover:border-accent">{r.title}</Link>))}</div></section>}
-      <nav className="mt-12 flex justify-between gap-4 border-t border-line pt-6 text-sm">
-        {prev ? <Link href={`/${locale}/projects/${prev.slug}`} className="min-w-0 break-words text-accent hover:underline">← {prev.title}</Link> : <span />}
-        {next ? <Link href={`/${locale}/projects/${next.slug}`} className="min-w-0 break-words text-right text-accent hover:underline">{next.title} →</Link> : <span />}
+      {p.techStack?.length ? <section className="mt-10"><h2 className="font-display text-2xl font-semibold">{zh ? "技術架構" : "Tech Stack"}</h2><div className="mt-3 flex flex-wrap gap-1.5">{p.techStack.map((x) => (<span key={x} className="rounded-md bg-surface px-2 py-0.5 text-xs text-muted">{x}</span>))}</div></section> : null}
+      {related.length > 0 && (
+        <section className="mt-14">
+          <h2 className="font-display mb-6 text-2xl font-semibold">{zh ? "相關專案" : "Related Projects"}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {related.map((r) => (<ProjectCard key={r.slug} p={r} locale={locale} />))}
+          </div>
+        </section>
+      )}
+      <nav className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6" aria-label="Project navigation">
+        {prev ? (
+          <Link href={`/${locale}/projects/${prev.slug}`} className="inline-flex min-w-0 items-center gap-1.5 break-words text-left text-sm font-medium text-accent">
+            <ArrowLeft size={15} className="shrink-0" /> {t(locale, "prevProject")}{zh ? "：" : ": "}{prev.title}
+          </Link>
+        ) : <span />}
+        {next ? (
+          <Link href={`/${locale}/projects/${next.slug}`} className="inline-flex min-w-0 items-center gap-1.5 break-words text-right text-sm font-medium text-accent">
+            {t(locale, "nextProject")}{zh ? "：" : ": "}{next.title} <ArrowRight size={15} className="shrink-0" />
+          </Link>
+        ) : null}
       </nav>
     </article>
   );

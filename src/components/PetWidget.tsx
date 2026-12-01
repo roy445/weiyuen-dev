@@ -32,7 +32,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Minus } from "lucide-react";
+import { X, ChevronRight } from "lucide-react";
 import Mascot, { type MascotVariant } from "@/components/Mascot";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import type { Locale } from "@/lib/i18n";
@@ -75,6 +75,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
   const lines = useMemo(() => buildLines(locale, projects), [locale, projects]);
   const [ready, setReady] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const [bubbleOpen, setBubbleOpen] = useState(true);
   const [index, setIndex] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
   const celebrateTimer = useRef<number | null>(null);
@@ -118,6 +119,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
 
   const poke = () => {
     setCelebrating(true);
+    setBubbleOpen(true);
     if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
     celebrateTimer.current = window.setTimeout(() => setCelebrating(false), 900);
     setIndex((i) => (i + 1) % lines.length);
@@ -133,8 +135,8 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
   const name = zh ? MASCOT_NAME : MASCOT_NAME_EN;
 
   // Collapsed = visitor minimized it, or the footer is on screen (the pet
-  // shrinks to the peeking button so the footer stays fully tappable).
-  // Tapping the peeking button reopens it: permanently when the visitor had
+  // shrinks to a pill button so the footer stays fully tappable).
+  // Tapping the pill reopens it: permanently when the visitor had
   // minimized it, or just until the footer scrolls away when it was the
   // auto-collapse.
   if (collapsed) {
@@ -145,9 +147,10 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           onClick={() => { if (minimized) toggleMinimized(false); else setPeekOverride(true); }}
           aria-label={zh ? "打開阿狐" : "Open A-Hu"}
           title={name}
-          className="block rounded-full border-2 border-line bg-card p-1 shadow-sticker transition hover:-translate-y-0.5"
+          className="flex items-center gap-1 rounded-full border-2 border-line bg-card py-1 pl-1 pr-2.5 shadow-[0_16px_32px_-12px_rgb(230_145_30/0.55)] transition hover:border-accent"
         >
-          <span className="block w-12 sm:w-14"><Mascot variant="peeking" season={season} size={56} locale={locale} interactive={false} className="h-auto w-full" /></span>
+          <span className="block h-9 w-9 shrink-0"><Mascot variant="wave" season={season} size={36} locale={locale} interactive={false} className="h-9 w-9" /></span>
+          <ChevronRight size={16} className="rotate-180 text-accent" />
         </button>
       </div>
     );
@@ -156,35 +159,49 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
   const line = lines[index % lines.length];
   const variant: MascotVariant = celebrating ? "celebrating" : line.variant;
   const bubble = (
-    <div key={index} className="pet-bubble-in relative rounded-3xl rounded-br-lg border-2 border-line bg-card px-4 py-3 shadow-sticker">
+    <div key={index} className="pet-bubble-in relative mb-1 w-[min(264px,calc(100vw-5rem))] rounded-2xl border-2 border-line bg-card p-3 pr-10 shadow-[0_20px_38px_-18px_rgb(180_110_20/0.45)] sm:p-3.5 sm:pr-10">
+      <button
+        type="button"
+        onClick={() => setBubbleOpen(false)}
+        aria-label={zh ? "關閉對話框" : "Close bubble"}
+        className="absolute right-1 top-1 rounded-full p-2 text-muted transition hover:bg-surface hover:text-ink"
+      >
+        <X size={14} />
+      </button>
       <p className="text-xs font-bold text-accent">{name}</p>
       <p className="mt-1 break-words text-sm leading-relaxed">{zh ? line.zh : line.en}</p>
       {line.href ? (
-        <span className="mt-1 inline-block text-xs font-medium text-accent">{zh ? "點我去看看 →" : "Tap to visit →"}</span>
+        <Link href={line.href} className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
+          {zh ? "點我去看看 →" : "Tap to visit →"}
+        </Link>
       ) : null}
+      <span aria-hidden="true" className="absolute -bottom-[9px] right-10 h-4 w-4 rotate-45 border-b-2 border-r-2 border-line bg-card" />
     </div>
   );
 
   return (
-    <div className="fixed bottom-[max(4.5rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex w-[calc(100vw-1.5rem)] max-w-[248px] flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:w-[300px]" role="complementary" aria-label={name}>
-      {line.href ? (
-        <Link href={line.href} className="block w-full" aria-label={zh ? line.zh : line.en}>{bubble}</Link>
-      ) : bubble}
-      <div className="flex items-end gap-1">
+    <div className="fixed bottom-[max(4.5rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-1 sm:bottom-5 sm:right-5" role="complementary" aria-label={name}>
+      {bubbleOpen ? bubble : null}
+      <div className="flex items-end gap-1.5">
+        {!bubbleOpen && (
+          <span className="mb-2 hidden rounded-full bg-card px-2.5 py-1 text-xs text-muted shadow-[0_10px_20px_-10px_rgb(180_110_20/0.5)] sm:block">
+            {zh ? "點阿狐聊聊" : "Tap A-Hu to chat"}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => toggleMinimized(true)}
           aria-label={zh ? "收起阿狐" : "Minimize A-Hu"}
           title={zh ? "收起阿狐" : "Minimize A-Hu"}
-          className="mb-2 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-card p-1.5 text-muted shadow-soft transition hover:text-ink"
+          className="mb-1 rounded-full border border-line bg-card p-2.5 text-muted shadow-soft transition hover:text-ink"
         >
-          <Minus size={14} />
+          <X size={14} />
         </button>
         <button
           type="button"
           onClick={poke}
           aria-label={zh ? `${name}：點我換一句話` : `${name}: tap me for another line`}
-          className="block rounded-full border-2 border-line bg-sunny-soft p-1 shadow-sticker transition hover:-translate-y-0.5"
+          className="block transition hover:-translate-y-0.5"
         >
           <span className="block w-16 sm:w-[84px]"><Mascot variant={variant} season={season} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
         </button>

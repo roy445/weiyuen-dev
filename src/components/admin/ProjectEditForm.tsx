@@ -182,7 +182,7 @@ export default function ProjectEditForm({ initial, categories, locale = "zh-TW" 
         <label className="block text-sm">{t("projectForm.seoDescription")}<textarea name="seoDescription" rows={2} maxLength={2000} defaultValue={initial.seoDescription} className="mt-1" /></label>
       </section>
 
-      {msg && <p className="text-sm text-[#C2410C]" role="alert">{msg}</p>}
+      {msg && <p className="text-sm text-danger" role="alert">{msg}</p>}
       <div className="flex flex-wrap gap-3">
         <button className="btn-primary" disabled={saving}>{saving ? t("projectForm.saving") : t("projectForm.save")}</button>
         <Link href="/admin/projects" className="btn-secondary">{t("projectForm.cancel")}</Link>

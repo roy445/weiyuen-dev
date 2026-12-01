@@ -73,17 +73,17 @@ export async function sendOrderEmail(opts: {
 // --- Branded template shell (yellow-orange cute, 阿狐 header) ---
 function shell(locale: Locale, title: string, bodyHtml: string): string {
   const mascot = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Nunito','Zen Maru Gothic',system-ui,sans-serif;color:#3D2C1E;">
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Nunito','Noto Sans TC',system-ui,sans-serif;color:#473218;">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
 <div style="background:#FF9F1C;border-radius:24px 24px 0 0;padding:20px 24px;text-align:center;">
 <div style="font-size:28px;font-weight:800;color:#FFF8EC;">WEIYUEN.DEV</div>
 <div style="margin-top:4px;font-size:14px;color:#FFF8EC;">${mascot} · ${locale === "zh-TW" ? "把想法做成真正的產品" : "Building Ideas Into Real Products."}</div>
 </div>
 <div style="background:#ffffff;border:2px solid #FFD08A;border-top:none;border-radius:0 0 24px 24px;padding:24px;">
-<h1 style="margin:0 0 12px;font-size:20px;">${escapeHtml(title)}</h1>
+<h1 style="margin:0 0 12px;font-size:20px;font-family:'Fredoka','Noto Sans TC',sans-serif;">${escapeHtml(title)}</h1>
 ${bodyHtml}
 </div>
-<p style="margin:16px 4px 0;font-size:12px;color:#8A7A68;text-align:center;">WEIYUEN.DEV · ${locale === "zh-TW" ? "學生獨立開發者" : "Student Independent Developer"}</p>
+<p style="margin:16px 4px 0;font-size:12px;color:#9A7A52;text-align:center;">WEIYUEN.DEV · ${locale === "zh-TW" ? "學生獨立開發者" : "Student Independent Developer"}</p>
 </div></body></html>`;
 }
 

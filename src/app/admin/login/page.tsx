@@ -24,7 +24,7 @@ export default function AdminLoginPage() {
       <form onSubmit={onSubmit} className="card mt-6 space-y-4">
         <label className="block text-sm font-medium">信箱<input name="email" type="email" required className="mt-1" /></label>
         <label className="block text-sm font-medium">{t("login.password")}<input name="password" type="password" required minLength={8} className="mt-1" /></label>
-        {error && <p className="text-sm text-[#C2410C]" role="alert">{error}</p>}
+        {error && <p className="text-sm text-danger" role="alert">{error}</p>}
         <button className="btn-primary w-full justify-center" disabled={busy}>{busy ? t("login.busy") : t("login.submit")}</button>
       </form>
     </div>

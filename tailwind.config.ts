@@ -19,6 +19,10 @@ const config: Config = {
         muted: v("muted"), // warm gray-brown secondary text
         accent: v("accent"), // deep orange (links / small text)
         accentHover: v("accent-hover"),
+        accentSoft: v("accent-soft"), // soft accent tint (badges / highlights)
+        warn: { soft: v("warn-soft"), DEFAULT: v("warn") },
+        danger: { soft: v("danger-soft"), DEFAULT: v("danger") },
+        ok: { soft: v("ok-soft"), DEFAULT: v("ok") },
         honey: v("honey"), // primary yellow-orange (buttons)
         honeyHover: v("honey-hover"),
         line: v("line"), // warm tan border
@@ -31,14 +35,23 @@ const config: Config = {
         tang: { soft: v("tang-soft"), DEFAULT: v("tang") }, // soft orange tint
       },
       fontFamily: {
-        // Cute + professional: rounded display headings (Baloo 2 for Latin,
-        // Zen Maru Gothic for CJK), friendly rounded body (Nunito) — all
-        // with system fallbacks if Google Fonts is unreachable.
+        // Cute + professional: rounded display headings (Fredoka for Latin,
+        // Noto Sans TC for CJK), friendly rounded body (Nunito), code
+        // (JetBrains Mono) — all with system fallbacks if Google Fonts
+        // is unreachable.
         sans: ["Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ["Baloo 2", "Zen Maru Gothic", "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "sans-serif"],
+        display: ["Fredoka", "Noto Sans TC", "system-ui", "sans-serif"],
+        mono2: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       maxWidth: { site: "72rem" },
       borderRadius: {
+        // DEMO cute scale: plump rounded corners (premium overrides these
+        // via --radius-btn / --radius-card / --radius-input in globals.css).
+        md: "0.75rem",
+        lg: "1rem",
+        xl: "1.375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.25rem",
         "4xl": "2rem",
         // Hand-drawn / sticker-style irregular corners (illustration frames).
         doodle: "255px 15px 225px 15px / 15px 225px 15px 255px",

@@ -194,7 +194,7 @@ export function ThemeScheduleControl({ locale }: WithLocale) {
           </label>
           <span className="flex items-center gap-3">
             <label className="flex items-center gap-1 text-xs font-medium"><input type="checkbox" checked={r.enabled} onChange={(e) => setRow(i, { enabled: e.target.checked })} className="!w-auto" />{tt(locale, "themeSchedule.enabled")}</label>
-            <button type="button" className="text-xs text-[#C2410C] underline" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>{tt(locale, "themeSchedule.delete")}</button>
+            <button type="button" className="text-xs text-danger underline" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>{tt(locale, "themeSchedule.delete")}</button>
           </span>
         </div>
       ))}
@@ -296,10 +296,10 @@ export function DeleteButton({ url, label, locale }: { url: string; label: strin
   const [confirming, setConfirming] = useState(false);
   return confirming ? (
     <span className="inline-flex gap-2">
-      <button className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-[#C2410C] underline" onClick={async () => { await fetch(url, { method: "DELETE" }); router.refresh(); }}>{tt(locale, "common.confirmDelete")}</button>
+      <button className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-danger underline" onClick={async () => { await fetch(url, { method: "DELETE" }); router.refresh(); }}>{tt(locale, "common.confirmDelete")}</button>
       <button className="inline-flex min-h-11 items-center px-2 text-xs text-muted underline" onClick={() => setConfirming(false)}>{tt(locale, "common.cancel")}</button>
     </span>
-  ) : (<button className="inline-flex min-h-11 items-center px-2 text-xs text-[#C2410C] underline" onClick={() => setConfirming(true)}>{label}</button>);
+  ) : (<button className="inline-flex min-h-11 items-center px-2 text-xs text-danger underline" onClick={() => setConfirming(true)}>{label}</button>);
 }
 
 export function MessageStatus({ id, status, locale = "zh-TW" }: { id: string; status: string; locale?: Locale }) {
@@ -445,7 +445,7 @@ export function SimpleCreateForm({ endpoint, fields, buttonLabel, locale }: { en
           </label>
         ))}
       </div>
-      {msg && <p className="text-sm text-[#C2410C]" role="alert">{msg}</p>}
+      {msg && <p className="text-sm text-danger" role="alert">{msg}</p>}
       <button className="btn-primary">{buttonLabel}</button>
     </form>
   );
