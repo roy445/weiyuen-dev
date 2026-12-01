@@ -24,8 +24,8 @@
 //   "wave" (waving hello, hero) → hero, "coding" (with laptop, admin) →
 //   coding, "sleeping" (cooling / waiting states) → sleep, "happy" (empty
 //   states, success screens) → cheer, "thinking" (hand on chin + thought
-//   bubble — the pet widget's "let me think" state) → coding + "?" bubble,
-//   "pointing" (leaning at a recommendation) → hero + lean,
+//   bubble — the pet widget's "let me think" state) → coding + static "?" bubble,
+//   "pointing" (recommending something) → hero,
 //   "celebrating" (both arms up — click reactions) → cheer,
 //   "peeking" (the pet widget's minimized state) → hero.
 // `season` picks the seasonal illustration, following the APPROVED fox
@@ -44,11 +44,12 @@
 // Sleeping keeps its nightcap in every season: the nightcap REPLACES the
 // seasonal hat, never the outfit (the outfit stays on).
 //
-// Animation: layered CSS keyframes in globals.css (ported from the DEMO's
-// theme.css) — the wrapper floats, a pose layer gestures (hero waves,
-// coding types, sleep breathes, cheer bounces), and the image itself does
-// a periodic squash "blink". Clicking 阿狐 plays a happy pop with
-// sparkles (Heart/Sparkles). All motion is disabled under
+// Animation (2026-12-01, Wei: 「不要讓他一直動，點擊才會笑」): the fox
+// is STATIC by default — no idle float, blink, wave, typing, breathing,
+// cheer, lean, or drifting z's. The ONLY motion is the click/Enter/Space
+// celebrate: a happy pop (mascot-pop, 0.55s, once) with sparkles
+// (mascot-spark, 0.8s, once). The sleeping "z z" and thinking "?" bubble
+// are static text/bubbles. All motion is disabled under
 // prefers-reduced-motion by the global rule in globals.css.
 //
 // Locale: pass `locale` so the accessible name never shows Chinese on the
@@ -95,14 +96,6 @@ const SEASON_SUFFIX: Partial<Record<ThemeSeason, string>> = {
   premium: "-premium",
 };
 
-/** Pose gesture layer (globals.css, ported from the DEMO). */
-const POSE_ANIM: Record<MascotPose, string> = {
-  hero: "mascot-wave",
-  coding: "mascot-type",
-  sleep: "mascot-breathe",
-  cheer: "mascot-cheer",
-};
-
 /** Resolve one variant × season to its PNG in public/mascot/. */
 export function mascotSrc(variant: MascotVariant, season: ThemeSeason): string {
   const pose = VARIANT_POSE[variant];
@@ -121,7 +114,6 @@ export default function Mascot({
 }: MascotProps) {
   const [popKey, setPopKey] = useState(0);
   const label = title ?? (locale === "zh-TW" ? `${MASCOT_NAME} (${MASCOT_NAME_EN})` : MASCOT_NAME_EN);
-  const pose = VARIANT_POSE[variant];
   const sleeping = variant === "sleeping";
   const src = mascotSrc(variant, season);
 
@@ -153,26 +145,22 @@ export default function Mascot({
       onClick={interactive ? pop : undefined}
       onKeyDown={onKeyDown}
     >
-      <span className="mascot-float block h-full w-full">
-        <span key={popKey} className={`${popKey > 0 ? "mascot-pop " : ""}block h-full w-full`}>
-          <span className={`${POSE_ANIM[pose]} block h-full w-full ${variant === "pointing" ? "mascot-lean" : ""}`}>
-            <img
-              src={src}
-              alt=""
-              aria-hidden="true"
-              className="mascot-blink mascot-shadow block h-full w-full object-contain"
-              draggable={false}
-            />
-          </span>
-        </span>
+      <span key={popKey} className={`${popKey > 0 ? "mascot-pop " : ""}block h-full w-full`}>
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          className="mascot-shadow block h-full w-full object-contain"
+          draggable={false}
+        />
       </span>
       {sleeping && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute right-[6%] top-0 font-bold text-accent"
         >
-          <span className="mascot-zzz inline-block text-xl">z</span>
-          <span className="mascot-zzz ml-0.5 inline-block text-sm" style={{ animationDelay: "1.1s" }}>
+          <span className="inline-block text-xl">z</span>
+          <span className="ml-0.5 inline-block text-sm">
             z
           </span>
         </span>
@@ -180,7 +168,7 @@ export default function Mascot({
       {variant === "thinking" && (
         <span
           aria-hidden="true"
-          className="mascot-think-bubble pointer-events-none absolute -left-1 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-card text-sm font-bold text-accent shadow-soft"
+          className="pointer-events-none absolute -left-1 top-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-card text-sm font-bold text-accent shadow-soft"
         >
           ?
         </span>

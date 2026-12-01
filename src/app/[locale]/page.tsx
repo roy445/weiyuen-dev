@@ -44,7 +44,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
             </div>
             <StaggerItem className="shrink-0 self-center text-center">
               <div className="pop-in">
-                <div className="frame-doodle mascot-float bg-sunny-soft p-2">
+                <div className="frame-doodle bg-sunny-soft p-2">
                   <Mascot variant="wave" season={theme} size={148} locale={locale} />
                 </div>
               </div>

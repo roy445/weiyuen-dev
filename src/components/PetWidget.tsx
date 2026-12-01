@@ -2,15 +2,16 @@
 
 // 阿狐 (A-Hu) bottom-right pet widget — fixed on every public page.
 //
-// 阿狐 idles (floating, blinking, waving) and a speech bubble rotates
+// 阿狐 is STATIC by default (2026-12-01, Wei: 「不要讓他一直動，點擊才會笑」) —
+// no idle floating, blinking, waving, or wiggling; it only celebrates
+// (pop + sparkles) when clicked/tapped, and the speech bubble rotates
 // through lines that introduce Wei and recommend REAL site sections and
 // REAL visible projects only. Drafts (e.g. FLUXKIT) are never passed in by
 // the layout, so they are never recommended. Nothing here invents claims,
 // stats, or links: every href is a real route, every project line comes
 // from the visible-projects list the layout passes in.
 //
-// - Clicking 阿狐: happy jump + next line (celebrating variant briefly).
-// - Minimize button: collapses to a small peeking 阿狐 button; the choice
+// - Clicking 阿狐: happy jump + next line (celebrating variant briefly).// - Minimize button: collapses to a small peeking 阿狐 button; the choice
 //   is remembered in localStorage. Clicking the peeking button reopens it.
 // - Mobile: the pet is smaller, sits fixed at the bottom-right with
 //   safe-area insets, the bubble fits a 360px phone, and it auto-collapses
@@ -144,7 +145,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           onClick={() => { if (minimized) toggleMinimized(false); else setPeekOverride(true); }}
           aria-label={zh ? "打開阿狐" : "Open A-Hu"}
           title={name}
-          className="pet-wiggle block rounded-full border-2 border-line bg-card p-1 shadow-sticker transition hover:-translate-y-0.5"
+          className="block rounded-full border-2 border-line bg-card p-1 shadow-sticker transition hover:-translate-y-0.5"
         >
           <span className="block w-12 sm:w-14"><Mascot variant="peeking" season={season} size={56} locale={locale} interactive={false} className="h-auto w-full" /></span>
         </button>
@@ -183,7 +184,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           type="button"
           onClick={poke}
           aria-label={zh ? `${name}：點我換一句話` : `${name}: tap me for another line`}
-          className="pet-wiggle block rounded-full border-2 border-line bg-sunny-soft p-1 shadow-sticker transition hover:-translate-y-0.5"
+          className="block rounded-full border-2 border-line bg-sunny-soft p-1 shadow-sticker transition hover:-translate-y-0.5"
         >
           <span className="block w-16 sm:w-[84px]"><Mascot variant={variant} season={season} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
         </button>
