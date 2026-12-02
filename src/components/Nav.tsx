@@ -39,24 +39,24 @@ export default function Nav({ locale }: { locale: Locale }) {
   return (
     <header className={`sticky top-0 z-40 border-b transition-all duration-300 ${scrolled ? "border-line bg-paper/95 shadow-soft" : "border-transparent bg-paper/80"} backdrop-blur`}>
       <div className="mx-auto flex max-w-site items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href={`/${locale}`} className="flex items-center gap-2 font-display text-lg font-bold tracking-tight transition hover:opacity-80" aria-label="WEIYUEN.DEV home">
+        <Link href={`/${locale}`} className="flex items-center gap-2 py-1.5 font-display text-lg font-bold tracking-tight transition hover:opacity-80 lg:py-0" aria-label="WEIYUEN.DEV home">
           <Mascot variant="wave" size={32} locale={locale} interactive={false} className="h-8 w-8 shrink-0" />
           <span>WEIYUEN<span className="text-accent">.DEV</span></span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className={`nav-link rounded-lg px-3 py-2 text-sm font-medium ${isActive(l.match) ? "active text-accent" : "text-muted hover:text-ink"}`}>{l.label}</Link>
+            <Link key={l.href} href={l.href} className={`nav-link rounded-lg px-3 py-3 text-sm font-medium lg:py-2 ${isActive(l.match) ? "active text-accent" : "text-muted hover:text-ink"}`}>{l.label}</Link>
           ))}
           {/* Language labels are ASCII-only (EN / ZH) so the switcher never
               shows CJK characters while the site is in English. */}
-          <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-3 py-2 text-sm font-medium"><Globe size={14} />{other === "zh-TW" ? "ZH" : "EN"}</Link>
+          <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-3 py-3 text-sm font-medium lg:py-2"><Globe size={14} />{other === "zh-TW" ? "ZH" : "EN"}</Link>
         </nav>
         <button className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-card p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
       {open && (
         <nav className="border-t border-line bg-card px-4 py-2 md:hidden" aria-label="Mobile">
-          {links.map((l) => (<Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block w-full rounded-lg px-3 py-2.5 text-left font-medium">{l.label}</Link>))}
-          <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="block w-full rounded-lg px-3 py-2.5 text-left font-medium text-accent">{other === "zh-TW" ? "Switch to Chinese" : "Switch to English"}</Link>
+          {links.map((l) => (<Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block w-full rounded-lg px-3 py-3 text-left font-medium">{l.label}</Link>))}
+          <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="block w-full rounded-lg px-3 py-3 text-left font-medium text-accent">{other === "zh-TW" ? "Switch to Chinese" : "Switch to English"}</Link>
         </nav>
       )}
     </header>

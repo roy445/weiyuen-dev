@@ -23,17 +23,17 @@ export default function Footer({ locale, githubUrl, email, season = "cute" }: { 
         </div>
         <div className="flex flex-wrap items-center gap-4">
           {email ? (
-            <a href={`mailto:${email}`} className="inline-flex items-center gap-1.5 hover:text-ink">
+            <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center gap-1.5 px-1 hover:text-ink lg:min-h-0 lg:px-0">
               <Mail size={15} /> {email}
             </a>
           ) : null}
           {githubUrl ? (
-            <a href={githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-ink">
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 px-1 hover:text-ink lg:min-h-0 lg:px-0">
               <GitBranch size={15} /> GitHub
             </a>
           ) : null}
-          <Link href={`/${locale}/privacy`} className="hover:text-ink">{t(locale, "privacy")}</Link>
-          <Link href="/admin" className="hover:text-ink">{t(locale, "adminLink")}</Link>
+          <Link href={`/${locale}/privacy`} className="inline-flex min-h-11 items-center px-1 hover:text-ink lg:min-h-0 lg:px-0">{t(locale, "privacy")}</Link>
+          <Link href="/admin" className="inline-flex min-h-11 items-center px-1 hover:text-ink lg:min-h-0 lg:px-0">{t(locale, "adminLink")}</Link>
         </div>
       </div>
     </footer>

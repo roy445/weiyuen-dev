@@ -45,7 +45,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
         <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="hero-glow pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full" />
         <div aria-hidden="true" className="hero-glow-amber pointer-events-none absolute -right-16 top-16 h-72 w-72 rounded-full" />
-        <Stagger className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <Stagger className="relative grid items-center gap-6 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
           <div>
             <StaggerItem><p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "roleLine")}</p></StaggerItem>
             <StaggerItem><h1 className="font-display mt-3 text-5xl font-bold leading-[1.02] sm:text-7xl">WEIYUEN.DEV</h1></StaggerItem>
@@ -85,7 +85,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
 
       <div className="mx-auto max-w-site px-4 sm:px-6">
         {/* Meet 阿狐 */}
-        <Reveal className="mt-16">
+        <Reveal className="mt-12 sm:mt-16">
           <section aria-label={mascotName}>
             <SectionHead title={t(locale, "mascotMeet")} />
             <p className="-mt-3 mb-6 max-w-2xl leading-relaxed text-muted">{t(locale, "mascotIntro")}</p>
@@ -103,11 +103,11 @@ export default async function HomePage({ params }: { params: { locale: string } 
         </Reveal>
 
         {/* Featured projects */}
-        <Reveal className="mt-16">
+        <Reveal className="mt-12 sm:mt-16">
           <section>
             <SectionHead
               title={t(locale, "featured")}
-              action={<Link href={`/${locale}/projects`} className="shrink-0 text-sm font-medium text-accent">{t(locale, "viewAll")} →</Link>}
+              action={<Link href={`/${locale}/projects`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
             {featured.length === 0 && projects.length === 0 ? (
               <EmptyNote locale={locale} season={theme}>{t(locale, "noProjects")}</EmptyNote>
@@ -122,7 +122,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
         {/* Latest (projects flagged showOnHome in admin — same as the DEMO
             preview; hidden when there is nothing flagged). */}
         {latest.length > 0 ? (
-          <Reveal className="mt-16">
+          <Reveal className="mt-12 sm:mt-16">
             <section>
               <SectionHead title={t(locale, "latest")} />
               <div className="divide-y divide-line rounded-xl border border-line bg-card">
@@ -144,33 +144,33 @@ export default async function HomePage({ params }: { params: { locale: string } 
         ) : null}
 
         {/* Skills */}
-        <Reveal className="mt-16">
+        <Reveal className="mt-12 sm:mt-16">
           <section>
             <SectionHead
               title={t(locale, "skills")}
-              action={<Link href={`/${locale}/skills`} className="shrink-0 text-sm font-medium text-accent">{t(locale, "viewAll")} →</Link>}
+              action={<Link href={`/${locale}/skills`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
             <SkillBlock skills={skills.slice(0, 6)} locale={locale} noSkillsText={t(locale, "noSkills")} season={theme} />
           </section>
         </Reveal>
 
         {/* Services */}
-        <Reveal className="mt-16">
+        <Reveal className="mt-12 sm:mt-16">
           <section>
             <SectionHead
               title={t(locale, "services")}
-              action={<Link href={`/${locale}/services`} className="shrink-0 text-sm font-medium text-accent">{t(locale, "viewAll")} →</Link>}
+              action={<Link href={`/${locale}/services`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
             <ServiceBlock services={services.slice(0, 4)} locale={locale} noServicesText={t(locale, "noServices")} season={theme} />
           </section>
         </Reveal>
 
         {/* Collaborate accent band (replaces the old sunny-soft contact card). */}
-        <Reveal className="mt-16">
+        <Reveal className="mt-12 sm:mt-16">
           <section className="shine rounded-2xl bg-accent px-6 py-10 text-white sm:px-10">
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">{t(locale, "collaborateTitle")}</h2>
             <p className="mt-3 max-w-xl opacity-90">{t(locale, "collaborateBody")}</p>
-            <Link href={`/${locale}/contact`} className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-medium text-accent transition hover:opacity-90 active:scale-[0.97]">
+            <Link href={`/${locale}/contact`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-white px-6 py-3 font-medium text-accent transition hover:opacity-90 active:scale-[0.97]">
               {t(locale, "contactMe")}
             </Link>
           </section>
@@ -178,7 +178,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
 
         {/* Collaboration referral: introduce Wei with verified facts only and
             invite visitors to recommend him. */}
-        <Reveal className="mt-16 pb-16">
+        <Reveal className="mt-12 pb-16 sm:mt-16">
           <ReferralSection locale={locale} season={theme} />
         </Reveal>
       </div>

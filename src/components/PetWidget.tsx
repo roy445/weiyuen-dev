@@ -164,14 +164,14 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
         type="button"
         onClick={() => setBubbleOpen(false)}
         aria-label={zh ? "關閉對話框" : "Close bubble"}
-        className="absolute right-1 top-1 rounded-full p-2 text-muted transition hover:bg-surface hover:text-ink"
+        className="absolute right-1 top-1 flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-muted transition hover:bg-surface hover:text-ink"
       >
         <X size={14} />
       </button>
       <p className="text-xs font-bold text-accent">{name}</p>
       <p className="mt-1 break-words text-sm leading-relaxed">{zh ? line.zh : line.en}</p>
       {line.href ? (
-        <Link href={line.href} className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
+        <Link href={line.href} className="mt-2.5 inline-flex min-h-11 items-center gap-1 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
           {zh ? "點我去看看 →" : "Tap to visit →"}
         </Link>
       ) : null}
@@ -193,7 +193,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           onClick={() => toggleMinimized(true)}
           aria-label={zh ? "收起阿狐" : "Minimize A-Hu"}
           title={zh ? "收起阿狐" : "Minimize A-Hu"}
-          className="mb-1 rounded-full border border-line bg-card p-2.5 text-muted shadow-soft transition hover:text-ink"
+          className="mb-1 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-card p-2.5 text-muted shadow-soft transition hover:text-ink"
         >
           <X size={14} />
         </button>
@@ -203,7 +203,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           aria-label={zh ? `${name}：點我換一句話` : `${name}: tap me for another line`}
           className="block transition hover:-translate-y-0.5"
         >
-          <span className="block w-16 sm:w-[84px]"><Mascot variant={variant} season={season} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
+          <span className="pet-mascot block w-16 sm:w-[84px]"><Mascot variant={variant} season={season} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
         </button>
       </div>
     </div>
