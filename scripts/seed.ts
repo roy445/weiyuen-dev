@@ -47,11 +47,14 @@ type Draft = {
   slug: string; category: string; status?: "draft" | "published" | "in_development" | "paused" | "archived";
   demoUrl?: string | null; demoStatus?: "online" | "cooling" | "waking" | "offline";
   demoStatusMessageZh?: string; demoStatusMessageEn?: string;
+  githubUrl?: string | null; coverImageUrl?: string | null;
   techStack?: string[]; tags?: string[];
   zh: Tr; en: Tr;
 };
 
 const FLUXKIT_TECH = ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "FFmpeg.wasm", "Tesseract.js", "pdf-lib", "NextAuth", "Stripe"];
+
+const STUDYNOVA_TECH = ["TypeScript", "React", "Next.js", "Tailwind CSS", "PostgreSQL", "Drizzle ORM", "Redis", "BullMQ"];
 
 async function main() {
   const db = getDb();
@@ -154,10 +157,52 @@ async function main() {
       await db.update(siteSettings).set({ valueEn: next.valueEn, updatedAt: sql`now()` }).where(eq(siteSettings.key, r.key));
     }
   }
-  // Draft projects — Wei has NOT confirmed publish status for any of these.
-  // The five original directions stay minimal (title + summary only).
+  // Draft projects — Wei has NOT confirmed publish status for the remaining
+  // four. StudyNova AI was confirmed and published 2026-12-05 (see below);
+  // the other four original directions stay minimal (title + summary only).
   const drafts: Draft[] = [
-    { slug: "studynova-ai", category: "ai", zh: { title: "StudyNova AI", summary: "AI 學習平台（方向確認中，內容待補）。" }, en: { title: "StudyNova AI", summary: "AI learning platform (details to be confirmed)." } },
+    // StudyNova AI — published 2026-12-05 at Wei's confirmation. All content
+    // below is from the repo roy445/StudyNova README (read 2026-12-05).
+    // Demo https://study-nova-psi.vercel.app (Vercel, verified live) and
+    // GitHub https://github.com/roy445/StudyNova were both provided/confirmed
+    // by Wei. demo_status is "online": Vercel is always-on, no warm-up note.
+    // Do NOT claim version v1.2.0 (live env version unconfirmed) and do NOT
+    // present Nova Pro self-purchase as available (README: currently closed).
+    // Cover: Wei's own StudyNova screenshot (STUDYNOVA LEARNING screen),
+    // copied unmodified to public/projects/studynova-cover.jpg. The JPEG
+    // cannot go through the UTF-8 snapshot push (2026-12-05: CLI rejects
+    // non-UTF-8), so coverImageUrl stays empty until the image lands via a
+    // binary-capable push — then set coverImageUrl "/projects/studynova-cover.jpg".
+    {
+      slug: "studynova-ai", category: "ai", status: "published",
+      demoUrl: "https://study-nova-psi.vercel.app", demoStatus: "online",
+      githubUrl: "https://github.com/roy445/StudyNova",
+      techStack: STUDYNOVA_TECH, tags: STUDYNOVA_TECH,
+      zh: {
+        title: "StudyNova AI",
+        subtitle: "專為台灣國中／高中學生打造的 AI 學習平台",
+        summary: "AI 讀書計畫、成績分析、教材 OCR、AI 出題、錯題本、單字、錄音評分與每週小考，全部寫入真實資料庫的全端學習平台。",
+        background: "StudyNova AI 是我為台灣國中／高中學生打造的全端學習平台：AI 學習平台、個人學習管理、成績分析、教材分析、OCR、錯題、測驗、錄音分析、每週小考、社交分享、Novi AI 助理、Nova 養成與管理後台，全部整合在同一個產品裡。所有資料都真實寫入 PostgreSQL，經過伺服器驗證、授權、交易與稽核。",
+        problem: "讀書常常要開好幾個不同的工具：查單字、做筆記、找題目、記錯題、算成績，資料散在各處，複習也沒有系統。",
+        purpose: "做一個真正能每天用的讀書平台：從讀書計畫、教材、測驗到錯題與小考都在同一個地方，AI 幫忙整理重點、出題與分析，讓學習更聰明、進步看得見。",
+        features: "AI 讀書計畫、專注計時器、每日任務與連續天數；成績登錄（段考／小考／模擬考／作業／平時）與 AI 成績分析、目標分數與考試倒數；教材上傳（PDF／TXT／圖片）與 AI 重點、單字、句子、筆記；OCR 多圖上傳、排序、旋轉、裁切、螢光筆框選、AI OCR 與 8 種 AI 轉換；AI 出題（6 種題型、5 種難度）、自動計分與錯題自動建檔；錯題本（錯誤次數、複習次數、熟練度、間隔複習、AI 更簡單解法）；單字／句子（單字卡、中英互測、拼寫、限時挑戰、TTS 朗讀）；錄音分析（AI 逐字稿、流暢度、正確度、完整度、語速評分、漏字偵測）；每週小考（考卷／答案分開上傳、AI OCR 與題答配對、管理員確認才發布）；社交（NOVA ID 好友、讀書房共同計時、分享卡）；Nova 點數、XP、成就、Novi 五級養成與商店；管理後台（使用者、公告、活動、優惠碼、題庫匯入、AI 健康、稽核紀錄）。",
+        myRole: "獨立開發者：產品規劃、前端、後端、資料庫、AI 串接與部署全部自己完成。",
+        process: "Next.js（App Router）+ TypeScript + Tailwind CSS 4 前端；PostgreSQL + Drizzle ORM（80+ 資料表）；Redis + BullMQ 佇列（未設定時自動改用 PostgreSQL 佇列）；檔案以 S3 相容儲存、私有存取；AI 以多模型備援串接；部署在 Vercel。",
+        outcome: "已完成 AI 學習平台、成績分析、教材 OCR、AI 出題、錯題本、單字、錄音分析、每週小考、社交、Nova 點數與管理後台，並上線於 Vercel。已知限制：Nova Pro 目前關閉自行購買；部分功能需管理員設定（如 AI Provider 金鑰、推播金鑰）才能完整使用。",
+      },
+      en: {
+        title: "StudyNova AI",
+        subtitle: "An AI learning platform built for junior and senior high school students in Taiwan",
+        summary: "AI study plans, grade analysis, material OCR, AI-generated quizzes, a wrong-question book, vocabulary, voice scoring, and weekly quizzes — a full-stack learning platform backed by a real database.",
+        background: "StudyNova AI is a full-stack learning platform I built for junior and senior high school students in Taiwan: an AI learning platform, personal study management, grade analysis, material analysis, OCR, wrong questions, quizzes, voice analysis, weekly quizzes, social sharing, the Novi AI assistant, Nova progression, and an admin panel — all in one product. All data is written to a real PostgreSQL database, verified server-side, with authorization, transactions, and auditing.",
+        problem: "Studying usually means juggling several different tools: looking up vocabulary, taking notes, finding questions, tracking wrong answers, and calculating grades — data scattered everywhere, and review with no system.",
+        purpose: "To build a study platform you can actually use every day: study plans, materials, quizzes, wrong questions, and weekly quizzes in one place, with AI organizing key points, generating questions, and analyzing progress — so learning is smarter and progress is visible.",
+        features: "AI study plans, a focus timer, daily tasks, and streaks; grade logging (midterms, quizzes, mock exams, homework, daily grades) with AI grade analysis, target scores, and exam countdowns; material uploads (PDF/TXT/images) with AI key points, vocabulary, sentences, and notes; OCR with multi-image upload, ordering, rotation, cropping, highlighter selection, AI OCR, and 8 AI conversions; AI-generated quizzes (6 question types, 5 difficulty levels), auto-grading, and automatic wrong-question records; a wrong-question book (error counts, review counts, mastery, spaced review, simpler AI explanations); vocabulary and sentences (flashcards, zh-en quizzes, spelling, timed challenges, TTS reading); voice analysis (AI transcripts, fluency, accuracy, completeness, and speed scores, missed-word detection); weekly quizzes (separate question/answer uploads, AI OCR with question-answer matching, published only after admin review); social features (NOVA ID friends, shared study rooms, share cards); Nova points, XP, achievements, five-level Novi progression, and a shop; an admin panel (users, announcements, events, promo codes, question-bank import, AI health, audit logs).",
+        myRole: "Sole independent developer: product planning, frontend, backend, database, AI integration, and deployment — all by me.",
+        process: "Next.js (App Router) + TypeScript + Tailwind CSS 4 frontend; PostgreSQL + Drizzle ORM (80+ tables); Redis + BullMQ queue (falls back to a PostgreSQL queue when not configured); files on S3-compatible storage with private access; AI connected with a multi-model fallback; deployed on Vercel.",
+        outcome: "Shipped the AI learning platform, grade analysis, material OCR, AI quizzes, wrong-question book, vocabulary, voice analysis, weekly quizzes, social features, Nova points, and the admin panel, live on Vercel. Known limits: Nova Pro self-purchase is currently closed; some features need admin setup (such as AI provider keys and push keys) to work fully.",
+      },
+    },
     { slug: "joinjoy", category: "web", zh: { title: "JoinJoy", summary: "社群活動規劃平台（方向確認中，內容待補）。" }, en: { title: "JoinJoy", summary: "Community event planning platform (details to be confirmed)." } },
     { slug: "voxline", category: "app", zh: { title: "Voxline", summary: "應用程式與字幕相關專案（方向確認中，內容待補）。" }, en: { title: "Voxline", summary: "App / subtitle-related project (details to be confirmed)." } },
     { slug: "dear-future-me", category: "web", zh: { title: "Dear Future Me", summary: "時光膠囊網站（方向確認中，內容待補）。" }, en: { title: "Dear Future Me", summary: "Time-capsule website (details to be confirmed)." } },
@@ -207,7 +252,7 @@ async function main() {
       slug: d.slug, categoryId: cat?.id ?? null, status: d.status ?? "draft", featured: false, showOnHome: false,
       demoUrl: d.demoUrl ?? null, demoStatus: d.demoStatus ?? "online",
       demoStatusMessageZh: d.demoStatusMessageZh ?? null, demoStatusMessageEn: d.demoStatusMessageEn ?? null,
-      githubUrl: null, videoUrl: null, techStack: d.techStack ?? [],
+      githubUrl: d.githubUrl ?? null, coverImageUrl: d.coverImageUrl ?? null, videoUrl: null, techStack: d.techStack ?? [],
     }).onConflictDoNothing().returning({ id: projects.id });
     if (!p) continue;
     const tr = (locale: "zh-TW" | "en", t: Tr) => ({
