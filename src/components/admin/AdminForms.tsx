@@ -105,6 +105,9 @@ function themeOptions(locale: Locale | undefined) {
     { value: "christmas", label: tt(locale, "theme.christmas"), desc: tt(locale, "theme.christmasDesc") },
     { value: "halloween", label: tt(locale, "theme.halloween"), desc: tt(locale, "theme.halloweenDesc") },
     { value: "premium", label: tt(locale, "theme.premium"), desc: tt(locale, "theme.premiumDesc") },
+    { value: "gold", label: tt(locale, "theme.gold"), desc: tt(locale, "theme.goldDesc") },
+    { value: "red", label: tt(locale, "theme.red"), desc: tt(locale, "theme.redDesc") },
+    { value: "green", label: tt(locale, "theme.green"), desc: tt(locale, "theme.greenDesc") },
   ] as const;
 }
 

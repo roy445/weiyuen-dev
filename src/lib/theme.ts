@@ -1,7 +1,9 @@
 // Site themes (WEIYUEN.DEV) — pure logic, no DB, no "use client".
 //
 // Themes: cute (default yellow-orange brand), christmas, halloween,
-// premium (professional, square buttons/cards — NOT the old black theme).
+// premium (professional, square buttons/cards — NOT the old black theme),
+// gold / red / green (manual-only colour themes, 2026-12-05 — never in
+// DEFAULT_SCHEDULES and never offered as schedule themes).
 // Resolution order (manual override always wins):
 //   1. manual override from site_settings `site_theme` (null/empty = auto)
 //   2. first enabled schedule in `theme_schedules` whose range contains today
@@ -12,9 +14,9 @@
 // defaults). Ranges are inclusive on both ends. Dates are evaluated in
 // Asia/Taipei, the owner's timezone.
 
-export type ThemeId = "cute" | "spring-festival" | "lantern" | "dragon-boat" | "mid-autumn" | "christmas" | "halloween" | "premium";
+export type ThemeId = "cute" | "spring-festival" | "lantern" | "dragon-boat" | "mid-autumn" | "christmas" | "halloween" | "premium" | "gold" | "red" | "green";
 
-export const THEMES: ThemeId[] = ["cute", "spring-festival", "lantern", "dragon-boat", "mid-autumn", "christmas", "halloween", "premium"];
+export const THEMES: ThemeId[] = ["cute", "spring-festival", "lantern", "dragon-boat", "mid-autumn", "christmas", "halloween", "premium", "gold", "red", "green"];
 
 export function isTheme(v: unknown): v is ThemeId {
   return typeof v === "string" && (THEMES as string[]).includes(v);
@@ -29,6 +31,9 @@ export const THEME_META: Record<ThemeId, { zh: string; en: string }> = {
   christmas: { zh: "聖誕節", en: "Christmas" },
   halloween: { zh: "萬聖節", en: "Halloween" },
   premium: { zh: "高級專業", en: "Premium Professional" },
+  gold: { zh: "金色", en: "Gold" },
+  red: { zh: "紅色", en: "Red" },
+  green: { zh: "綠色", en: "Green" },
 };
 
 export type ThemeSchedule = { theme: ThemeId; start: string; end: string; enabled: boolean };

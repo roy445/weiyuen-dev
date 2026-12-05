@@ -1,6 +1,6 @@
 // Theme resolution unit checks (src/lib/theme.ts).
 // Run: npx tsc src/lib/theme.ts scripts/theme.test.ts --outDir /tmp/theme-test --module commonjs --target es2020 && node /tmp/theme-test/scripts/theme.test.js
-import { resolveTheme, parseSchedules, todayTaipei, DEFAULT_SCHEDULES } from "../src/lib/theme";
+import { resolveTheme, parseSchedules, todayTaipei, DEFAULT_SCHEDULES, isTheme, THEMES, THEME_META } from "../src/lib/theme";
 
 let passed = 0;
 let failed = 0;
@@ -67,6 +67,21 @@ check("parse: enabled defaults true", parseSchedules(JSON.stringify([{ theme: "c
 
 // 7. todayTaipei returns YYYY-MM-DD.
 check("todayTaipei format", /^\d{4}-\d{2}-\d{2}$/.test(todayTaipei()), true);
+
+// 8. Gold / red / green colour themes (2026-12-05, Wei: 「把網站加入
+//    金紅綠三種色彩主題」). Manual-only: valid themes, resolvable by
+//    manual override, present in THEME_META — but NEVER in
+//    DEFAULT_SCHEDULES (no auto-schedule dates) and never offered as
+//    schedule themes (SCHEDULE_THEMES in AdminForms.tsx stays
+//    cute/christmas/halloween/premium).
+for (const t of ["gold", "red", "green"] as const) {
+  check(`new theme: isTheme(${t})`, isTheme(t), true);
+  check(`new theme: in THEMES`, THEMES.includes(t), true);
+  check(`new theme: manual resolveTheme returns ${t}`, resolveTheme(t, [], "2026-07-04"), t);
+  check(`new theme: THEME_META.${t} zh`, THEME_META[t].zh, t === "gold" ? "金色" : t === "red" ? "紅色" : "綠色");
+  check(`new theme: THEME_META.${t} en`, THEME_META[t].en, t === "gold" ? "Gold" : t === "red" ? "Red" : "Green");
+  check(`new theme: ${t} NOT in DEFAULT_SCHEDULES`, DEFAULT_SCHEDULES.some((s) => s.theme === t), false);
+}
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

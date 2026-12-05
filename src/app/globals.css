@@ -118,6 +118,59 @@
   --selection: 224 235 236;
   --radius-btn: 4px; --radius-card: 6px; --radius-input: 4px;
 }
+[data-theme="gold"] {
+  /* Warm gold + cream (manual-only theme, 2026-12-05). Deep-gold accent
+     (#926A00) keeps white button text at ~4.9:1 contrast. */
+  --paper: 255 248 230; --surface: 250 236 200; --card: 255 252 242;
+  --ink: 74 52 20; --muted: 146 116 66;
+  --accent: 146 106 0; --accent-hover: 122 88 0; --accent-soft: 250 235 196;
+  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 74 52 20;
+  --line: 238 214 160;
+  --warn: 146 106 0; --warn-soft: 250 238 205;
+  --danger: 178 44 36; --danger-soft: 250 222 210;
+  --ok: 34 125 80; --ok-soft: 214 240 222;
+  --sunny-soft: 255 243 196; --sunny: 212 175 55;
+  --butter-soft: 255 240 194; --butter: 212 175 55;
+  --mint-soft: 226 244 233; --mint: 110 180 140;
+  --tang-soft: 255 228 214; --tang: 200 110 20;
+  --selection: 255 226 150;
+}
+[data-theme="red"] {
+  /* Festive red + warm pale base (manual-only theme, 2026-12-05).
+     Accent #B22020 keeps white button text at ~6.7:1 contrast. */
+  --paper: 255 244 240; --surface: 252 228 222; --card: 255 252 248;
+  --ink: 74 28 26; --muted: 150 96 90;
+  --accent: 178 32 32; --accent-hover: 150 24 24; --accent-soft: 250 216 210;
+  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 74 28 26;
+  --line: 240 200 192;
+  --warn: 168 106 8; --warn-soft: 250 238 205;
+  --danger: 178 32 32; --danger-soft: 250 216 210;
+  --ok: 34 125 80; --ok-soft: 214 240 222;
+  --sunny-soft: 255 240 200; --sunny: 212 175 55;
+  --butter-soft: 255 242 205; --butter: 212 175 55;
+  --mint-soft: 224 242 228; --mint: 110 180 140;
+  --tang-soft: 255 225 215; --tang: 200 60 40;
+  --selection: 255 214 200;
+}
+[data-theme="green"] {
+  /* Deep evergreen + pale green base (manual-only theme, 2026-12-05).
+     Accent #166E42 keeps white button text at ~5.9:1 contrast. Gold
+     honey (not cranberry) and no snow/trees keep it distinct from
+     the Christmas theme. */
+  --paper: 240 248 240; --surface: 222 240 226; --card: 252 255 250;
+  --ink: 28 66 44; --muted: 92 122 100;
+  --accent: 22 110 66; --accent-hover: 16 88 52; --accent-soft: 208 236 220;
+  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 28 66 44;
+  --line: 198 224 204;
+  --warn: 168 123 15; --warn-soft: 252 240 214;
+  --danger: 178 44 36; --danger-soft: 250 222 210;
+  --ok: 22 110 66; --ok-soft: 208 236 220;
+  --sunny-soft: 252 240 214; --sunny: 212 175 55;
+  --butter-soft: 252 243 224; --butter: 212 175 55;
+  --mint-soft: 208 236 220; --mint: 74 172 122;
+  --tang-soft: 250 222 210; --tang: 178 44 36;
+  --selection: 214 240 200;
+}
 
 html { scroll-behavior: smooth; }
 /* Safety net: no page ever scrolls sideways on a phone. `clip` (unlike
@@ -169,6 +222,15 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 [data-theme="halloween"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(147 212 94 / 0.16), transparent); }
 [data-theme="halloween"] .hero-grid { background-image: radial-gradient(circle, rgb(224 123 31 / 0.22) 2.2px, transparent 2.8px); }
 [data-theme="premium"] .hero-grid { opacity: 0.35; }
+[data-theme="gold"] .hero-glow { background: radial-gradient(closest-side, rgb(212 175 55 / 0.4), transparent); }
+[data-theme="gold"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(146 106 0 / 0.22), transparent); }
+[data-theme="gold"] .hero-grid { background-image: radial-gradient(circle, rgb(212 175 55 / 0.2) 2.2px, transparent 2.8px); }
+[data-theme="red"] .hero-glow { background: radial-gradient(closest-side, rgb(178 32 32 / 0.3), transparent); }
+[data-theme="red"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(212 175 55 / 0.22), transparent); }
+[data-theme="red"] .hero-grid { background-image: radial-gradient(circle, rgb(178 32 32 / 0.18) 2.2px, transparent 2.8px); }
+[data-theme="green"] .hero-glow { background: radial-gradient(closest-side, rgb(22 110 66 / 0.3), transparent); }
+[data-theme="green"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(212 175 55 / 0.2), transparent); }
+[data-theme="green"] .hero-grid { background-image: radial-gradient(circle, rgb(22 110 66 / 0.18) 2.2px, transparent 2.8px); }
 /* ---- status pulse dots (DEMO) ---- */
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(199 116 0 / 0.4); } 70% { box-shadow: 0 0 0 9px rgb(199 116 0 / 0); } 100% { box-shadow: 0 0 0 0 rgb(199 116 0 / 0); } }
 .pulse-dot { animation: pulse-ring 1.8s ease-out infinite; }
@@ -195,6 +257,9 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 [data-theme="lantern"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23D46518' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="dragon-boat"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23247D5B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 [data-theme="mid-autumn"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23664C91' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="gold"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23926A00' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="red"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23B22020' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+[data-theme="green"] .squiggle { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M0 5 Q 7.5 0 15 5 T 30 5 T 45 5 T 60 5' fill='none' stroke='%23166E42' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 /* Dashed divider, doodle style. */
 .divider-dashed { border-top: 2px dashed rgb(var(--line)); }
 /* Premium theme: buttons and cards go SQUARE (border-radius ~0). The

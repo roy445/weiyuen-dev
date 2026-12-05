@@ -7,8 +7,11 @@
 // src/components/FestivalCodeLayer.tsx are deleted, the locale layout no
 // longer renders a code layer, and this suite asserts the removal holds
 // (no references anywhere in src). All other festival decorations stay:
-// Christmas trees / snow / string lights, Halloween moon / bats /
-// pumpkins / cobwebs, and the themes themselves.
+// Christmas snow / string lights, Halloween moon / bats /
+// pumpkins / cobwebs, and the themes themselves. The big Christmas
+// trees were REMOVED 2026-12-05 at Wei's request ("大聖誕樹拿掉") and
+// this suite asserts the removal holds (no ChristmasTree component or
+// usage left in FestivalDecorations.tsx).
 import { readFileSync, readdirSync, existsSync } from "fs";
 import { join } from "path";
 
@@ -62,10 +65,16 @@ check("removed: no FestivalCodeLayer / festival-code reference in any src file",
 
 // 4. Decorations still render the seasonal visuals (spot-check the SVG
 //    builders still exist — the removal touched only the code chip).
+//    The big Christmas trees were removed 2026-12-05 (Wei: 「大聖誕樹拿掉」):
+//    ChristmasTree must NOT exist anymore, while snow and the string
+//    lights stay.
 const decor = readFileSync("src/components/FestivalDecorations.tsx", "utf8");
 for (const part of ["ChristmasDecor", "HalloweenDecor", "ChristmasLights", "Pumpkin"]) {
   check(`decorations: ${part} still present`, decor.includes(part));
 }
+check("decorations: ChristmasTree removed", !decor.includes("ChristmasTree"));
+check("decorations: snow still renders (fest-snow)", decor.includes("fest-snow"));
+check("decorations: string lights still render (ChristmasLights usage)", decor.includes("<ChristmasLights />"));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
