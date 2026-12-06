@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
-import { SettingsField, BilingualSettingsField, SiteStatusControl, ThemeControl, ThemeScheduleControl, PromoControl } from "@/components/admin/AdminForms";
+import { SettingsField, BilingualSettingsField, SiteStatusControl, PromoControl } from "@/components/admin/AdminForms";
 import { getAdminLocale, adminT } from "@/lib/admin-i18n";
 export const dynamic = "force-dynamic";
 async function getMap(keys: string[]) {
@@ -21,8 +21,6 @@ export default async function AdminSettings() {
       <p className="mt-1 text-sm text-muted">{t("settings.note")}</p>
       <div className="mt-6 space-y-4">
         <SiteStatusControl locale={locale} />
-        <ThemeControl locale={locale} />
-        <ThemeScheduleControl locale={locale} />
         <PromoControl locale={locale} />
         <SettingsField settingKey="order_link_expiry_days" label={t("settings.orderExpiry")} hint={t("settings.hint.orderExpiry")} initial={s.order_link_expiry_days.value || "7"} locale={locale} />
         <SettingsField settingKey="order_email_from" label={t("settings.orderEmailFrom")} hint={t("settings.hint.orderEmailFrom")} initial={s.order_email_from.value} locale={locale} />

@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
-import FestivalDecorations from "@/components/FestivalDecorations";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import PromoBanner from "@/components/PromoBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { PageFade, ScrollProgress } from "@/components/motion";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { getSetting, getSiteStatus, getEffectiveTheme, getPromo } from "@/lib/public-data";
+import { getSetting, getSiteStatus, getPromo } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 
@@ -31,10 +30,9 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale: Locale = params.locale;
-  const [githubUrl, email, site, themeInfo, promo] = await Promise.all([
-    getSetting("github_url"), getSetting("contact_email"), getSiteStatus(), getEffectiveTheme(), getPromo(),
+  const [githubUrl, email, site, promo] = await Promise.all([
+    getSetting("github_url"), getSetting("contact_email"), getSiteStatus(), getPromo(),
   ]);
-  const { theme } = themeInfo;
   const customMessage = locale === "zh-TW" ? site.messageZh : site.messageEn;
 
   if (site.status === "maintenance" || site.status === "offline") {
@@ -46,7 +44,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <span className="mt-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-accent font-display text-3xl font-bold text-onAccent" aria-hidden>W.</span>
         <div className="mt-4 flex items-center gap-3">
           <span className={`h-2.5 w-2.5 rounded-full ${site.status === "maintenance" ? "bg-warn" : "bg-accent"}`} />
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <h1 className="font-display text-4xl font-black tracking-[-0.03em] sm:text-5xl">{title}</h1>
         </div>
         <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{customMessage || fallback}</p>
         {email ? <a href={`mailto:${email}`} className="mt-6 break-all text-sm font-medium text-accent hover:underline">{email}</a> : null}
@@ -65,13 +63,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {customMessage || t(locale, "warmingBanner")}
         </div>
       ) : null}
-      <PromoBanner promo={promo} theme={theme} locale={locale} />
+      <PromoBanner promo={promo} locale={locale} />
       <Nav locale={locale} />
-      {/* Festival decorations (snow + string lights / Halloween moon + bats
-          + pumpkins): visual only, driven by the resolved theme. Rendered
-          after Nav so the top light garland (z-41) sits above the floating
-          capsule nav (z-40). */}
-      <FestivalDecorations theme={theme} />
       <main className="min-h-[70vh]"><PageFade>{children}</PageFade></main>
       <Footer locale={locale} githubUrl={githubUrl} email={email} />
       <BackToTop locale={locale} />

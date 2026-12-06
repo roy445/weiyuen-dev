@@ -3,7 +3,6 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { t, type Locale } from "@/lib/i18n";
 import EmptyNote from "@/components/EmptyNote";
-import type { ThemeId } from "@/lib/theme";
 
 export type ServiceItem = {
   id: string | number; imageUrl?: string | null; title: string;
@@ -15,8 +14,8 @@ export type ServiceItem = {
 // (dark text on the bright accent). The repo schema has no
 // includes/audience columns, so those sections are omitted rather than
 // invented (see the parity change list).
-export default function ServiceBlock({ services, locale, noServicesText, season = "cute" }: { services: ServiceItem[]; locale: Locale; noServicesText: string; season?: ThemeId }) {
-  if (services.length === 0) return <EmptyNote locale={locale} season={season}>{noServicesText}</EmptyNote>;
+export default function ServiceBlock({ services, locale, noServicesText }: { services: ServiceItem[]; locale: Locale; noServicesText: string }) {
+  if (services.length === 0) return <EmptyNote locale={locale}>{noServicesText}</EmptyNote>;
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {services.map((s) => (
@@ -27,7 +26,7 @@ export default function ServiceBlock({ services, locale, noServicesText, season 
             </div>
           ) : null}
           <div className="p-5">
-            <h3 className="font-display text-lg font-semibold">{s.title}</h3>
+            <h3 className="font-display text-lg font-bold tracking-tight">{s.title}</h3>
             {s.description ? <p className="mt-2 text-sm leading-relaxed text-muted">{s.description}</p> : null}
             {s.details ? <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed">{s.details}</p> : null}
             <Link

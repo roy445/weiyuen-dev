@@ -52,7 +52,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
   if (!order) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{t(locale, "orderTitle")}</h1>
         <Notice locale={locale} title={t(locale, "orderNotFound")} text={t(locale, "orderNotFoundText")} />
       </div>
     );
@@ -61,7 +61,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
   if (isOrderExpired(order)) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{t(locale, "orderTitle")}</h1>
         <Notice locale={locale} title={t(locale, "orderExpired")} text={t(locale, "orderExpiredText")} />
       </div>
     );
@@ -71,7 +71,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <div>
-          <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{t(locale, "orderTitle")}</h1>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t(locale, "orderIntro")}</p>
         </div>
         <OrderForm locale={locale} token={token} />
@@ -98,7 +98,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
       <div className="flex items-start gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok" aria-hidden><CheckCircle2 size={26} /></span>
         <div>
-          <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{t(locale, "orderTitle")}</h1>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t(locale, "orderLocked")}</p>
           <p className="mt-1 text-sm text-muted">{t(locale, "orderLockedText")}</p>
         </div>

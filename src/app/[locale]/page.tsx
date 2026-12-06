@@ -13,14 +13,15 @@ import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-// Section head (redesign v2): faint English watermark behind the title,
-// decode heading, optional "view all" action.
+// Section head (redesign v2, type v3): faint English watermark behind
+// the title, decode heading, optional "view all" action. The heading is
+// the extra-bold grotesque, white, tight, very large.
 function SectionHead({ title, watermark, action }: { title: string; watermark: string; action?: React.ReactNode }) {
   return (
     <div className="relative mb-6">
-      <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-5xl font-bold uppercase leading-none sm:text-6xl">{watermark}</span>
+      <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">{watermark}</span>
       <div className="relative flex items-end justify-between gap-4">
-        <DecodeText as="h2" text={title} className="font-display text-2xl font-bold sm:text-3xl" />
+        <DecodeText as="h2" text={title} className="font-display text-3xl font-extrabold sm:text-4xl" />
         {action}
       </div>
     </div>
@@ -50,13 +51,17 @@ export default async function HomePage({ params }: { params: { locale: string } 
         <div aria-hidden="true" className="hero-glow pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full" />
         <div aria-hidden="true" className="hero-glow-amber pointer-events-none absolute -right-16 top-16 h-72 w-72 rounded-full" />
         <HeroParallax className="pointer-events-none absolute inset-x-0 top-2 sm:top-6" amount={70}>
-          <span aria-hidden className="hero-outline block whitespace-nowrap text-center font-display text-[16.5vw] font-bold leading-none tracking-tight">WEIYUEN.DEV</span>
+          <span aria-hidden className="hero-outline block whitespace-nowrap text-center font-display text-[16.5vw] font-black leading-none tracking-tight">WEIYUEN.DEV</span>
         </HeroParallax>
         <Stagger className="relative">
           <div>
             <StaggerItem><p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "roleLine")}</p></StaggerItem>
-            <StaggerItem><h1 className="font-display mt-3 text-5xl font-black leading-[1.02] sm:text-7xl">WEIYUEN<span className="text-accent">.DEV</span></h1></StaggerItem>
-            <StaggerItem><p className="font-display mt-4 max-w-2xl text-2xl font-medium leading-snug sm:text-3xl">{t(locale, "tagline")}</p></StaggerItem>
+            <StaggerItem><h1 className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl">WEIYUEN<span className="text-accent">.DEV</span></h1></StaggerItem>
+            {/* Hero quote (redesign v3): the tagline in the handwritten
+                face — Caveat, WHITE, large. The tagline is the same
+                English string in both locales, so the script face
+                renders identically in zh-TW and en. */}
+            <StaggerItem><p className="font-hand mt-4 max-w-2xl text-4xl font-bold leading-snug sm:text-5xl">{t(locale, "tagline")}</p></StaggerItem>
             <StaggerItem><p className="mt-3 max-w-2xl leading-relaxed text-muted">{heroText}</p></StaggerItem>
             <StaggerItem>
               <p className="mt-6 inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft px-4 py-2 text-sm font-medium text-accent">
@@ -90,15 +95,15 @@ export default async function HomePage({ params }: { params: { locale: string } 
               <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statProjects")}</dt>
-                  <dd className="mt-1 font-display text-3xl font-bold">{projects.length}</dd>
+                  <dd className="mt-1 font-display text-4xl font-extrabold">{projects.length}</dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statSkills")}</dt>
-                  <dd className="mt-1 font-display text-3xl font-bold">{skills.length}</dd>
+                  <dd className="mt-1 font-display text-4xl font-extrabold">{skills.length}</dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statDemosOnline")}</dt>
-                  <dd className="mt-1 font-display text-3xl font-bold">{demosOnline}</dd>
+                  <dd className="mt-1 font-display text-4xl font-extrabold">{demosOnline}</dd>
                 </div>
               </dl>
             </StaggerItem>
@@ -178,9 +183,10 @@ export default async function HomePage({ params }: { params: { locale: string } 
 
         {/* Collaborate band (dark orange, dark text on the bright accent). */}
         <Reveal className="mt-12 sm:mt-16">
-          <section className="shine rounded-2xl bg-accent px-6 py-10 text-onAccent sm:px-10">
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">{t(locale, "collaborateTitle")}</h2>
-            <p className="mt-3 max-w-xl opacity-80">{t(locale, "collaborateBody")}</p>
+          <section className="shine relative overflow-hidden rounded-2xl bg-accent px-6 py-10 text-onAccent sm:px-10">
+            <span aria-hidden className="pointer-events-none absolute -top-3 left-4 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none tracking-[0.2em] text-paper/10 sm:text-7xl">Collaborate</span>
+            <h2 className="relative font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "collaborateTitle")}</h2>
+            <p className="relative mt-3 max-w-xl opacity-80">{t(locale, "collaborateBody")}</p>
             <Link href={`/${locale}/contact`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-paper px-6 py-3 font-medium text-ink transition hover:opacity-90 active:scale-[0.97]">
               {t(locale, "contactMe")}
             </Link>

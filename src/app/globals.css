@@ -1,14 +1,14 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 
-/* --- Theme tokens (redesign v2, 2026-12-06) ------------------------------
+/* --- Design tokens (redesign v2, 2026-12-06; theme system removed 2026-12-06) ---
    Colors are "R G B" triplets so Tailwind opacity modifiers keep working
    (see tailwind.config.ts: rgb(var(--x) / <alpha-value>)).
-   :root = dark premium (near-black #0E0E11 + white + warm orange #FF9F1C
-   as the single accent). Every [data-theme] block is a dark base with a
-   different accent variation — the admin theme switcher and auto-schedule
-   keep working, they just recolor the dark premium base now. No pink
-   anywhere. Buttons use --on-accent (dark text) on the bright accent so
-   white-on-orange contrast failures cannot happen. */
+   :root = the single dark premium design (near-black #0E0E11 + white +
+   warm orange #FF9F1C as the single accent). There is no theme system:
+   no [data-theme] blocks, no theme switcher, no auto-schedule, no
+   festival decorations. No pink anywhere. Buttons use --on-accent (dark
+   text) on the bright accent so white-on-orange contrast failures cannot
+   happen. */
 :root {
   color-scheme: dark;
   --paper: 14 14 17; --surface: 21 21 26; --card: 27 27 33;
@@ -27,198 +27,18 @@
   --selection: 58 36 8;
   --radius-btn: 9999px; --radius-card: 1rem; --radius-input: 0.75rem;
 }
-[data-theme="christmas"] {
-  /* Dark Christmas: deep green-tinted base, evergreen accent, cranberry
-     honey, gold highlights. Snow + string lights (FestivalDecorations)
-     still render on top. */
-  color-scheme: dark;
-  --paper: 12 20 15; --surface: 18 30 22; --card: 22 36 26;
-  --ink: 240 246 240; --muted: 150 168 154;
-  --accent: 52 211 153; --accent-hover: 110 231 183; --accent-soft: 18 46 34;
-  --honey: 196 44 48; --honey-hover: 214 60 64; --on-honey: 255 255 255;
-  --on-accent: 26 18 6;
-  --line: 38 52 42;
-  --warn: 255 201 60; --warn-soft: 58 44 12;
-  --danger: 229 72 77; --danger-soft: 56 26 30;
-  --ok: 52 211 153; --ok-soft: 18 46 34;
-  --sunny-soft: 58 44 12; --sunny: 212 175 55;
-  --butter-soft: 58 44 12; --butter: 212 175 55;
-  --mint-soft: 18 46 34; --mint: 74 172 122;
-  --tang-soft: 56 26 30; --tang: 229 72 77;
-  --selection: 46 60 46;
-}
-[data-theme="spring-festival"] {
-  /* Dark Lunar New Year: deep red base, red accent, gold honey. */
-  color-scheme: dark;
-  --paper: 20 12 12; --surface: 30 18 18; --card: 36 22 22;
-  --ink: 250 240 230; --muted: 180 150 140;
-  --accent: 229 72 77; --accent-hover: 240 96 100; --accent-soft: 56 26 28;
-  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 40 26 6;
-  --on-accent: 26 18 6;
-  --line: 52 36 34;
-  --warn: 212 175 55; --warn-soft: 56 44 14;
-  --danger: 229 72 77; --danger-soft: 56 26 28;
-  --ok: 74 172 122; --ok-soft: 20 44 32;
-  --sunny-soft: 56 44 14; --sunny: 235 178 53;
-  --butter-soft: 56 44 14; --butter: 225 164 36;
-  --mint-soft: 20 44 32; --mint: 116 174 115;
-  --tang-soft: 56 26 28; --tang: 229 72 77;
-  --selection: 60 40 30;
-}
-[data-theme="lantern"] {
-  /* Dark Lantern Festival: deep amber base, amber accent, gold honey. */
-  color-scheme: dark;
-  --paper: 20 16 10; --surface: 30 24 14; --card: 36 30 18;
-  --ink: 250 244 230; --muted: 180 160 120;
-  --accent: 245 166 35; --accent-hover: 250 184 60; --accent-soft: 58 40 12;
-  --honey: 245 166 35; --honey-hover: 250 184 60; --on-honey: 40 26 6;
-  --on-accent: 26 18 6;
-  --line: 54 44 24;
-  --warn: 245 166 35; --warn-soft: 58 40 12;
-  --danger: 229 72 77; --danger-soft: 56 26 28;
-  --ok: 74 172 122; --ok-soft: 20 44 32;
-  --sunny-soft: 58 40 12; --sunny: 242 184 51;
-  --butter-soft: 58 40 12; --butter: 232 169 37;
-  --mint-soft: 20 44 32; --mint: 123 177 106;
-  --tang-soft: 58 32 14; --tang: 245 166 35;
-  --selection: 60 44 16;
-}
-[data-theme="dragon-boat"] {
-  /* Dark Dragon Boat Festival: deep green-teal base, teal accent, orange honey. */
-  color-scheme: dark;
-  --paper: 12 20 17; --surface: 18 30 25; --card: 22 36 30;
-  --ink: 238 246 240; --muted: 150 168 158;
-  --accent: 45 190 140; --accent-hover: 70 205 160; --accent-soft: 16 46 36;
-  --honey: 239 155 45; --honey-hover: 248 175 58; --on-honey: 40 26 6;
-  --on-accent: 26 18 6;
-  --line: 36 52 44;
-  --warn: 239 155 45; --warn-soft: 58 40 12;
-  --danger: 229 72 77; --danger-soft: 56 26 28;
-  --ok: 52 211 153; --ok-soft: 16 46 36;
-  --sunny-soft: 56 46 14; --sunny: 212 181 54;
-  --butter-soft: 56 46 14; --butter: 211 173 46;
-  --mint-soft: 16 46 36; --mint: 105 180 133;
-  --tang-soft: 58 34 12; --tang: 239 155 45;
-  --selection: 40 56 44;
-}
-[data-theme="mid-autumn"] {
-  /* Dark Mid-Autumn Festival: deep purple base, gold accent. */
-  color-scheme: dark;
-  --paper: 18 14 24; --surface: 28 22 36; --card: 34 28 44;
-  --ink: 244 240 248; --muted: 170 160 190;
-  --accent: 212 175 55; --accent-hover: 226 191 77; --accent-soft: 52 40 16;
-  --honey: 221 157 45; --honey-hover: 234 176 57; --on-honey: 40 28 6;
-  --on-accent: 26 18 6;
-  --line: 50 42 64;
-  --warn: 212 175 55; --warn-soft: 52 40 16;
-  --danger: 229 72 77; --danger-soft: 56 28 40;
-  --ok: 74 172 122; --ok-soft: 20 44 32;
-  --sunny-soft: 52 40 16; --sunny: 238 190 67;
-  --butter-soft: 52 40 16; --butter: 224 171 54;
-  --mint-soft: 20 44 32; --mint: 136 172 112;
-  --tang-soft: 56 32 26; --tang: 200 120 80;
-  --selection: 56 44 26;
-}
-[data-theme="halloween"] {
-  /* Deep plum night: pumpkin orange + slime green on a dark base. */
-  color-scheme: dark;
-  --paper: 22 16 31; --surface: 43 32 68; --card: 33 24 48;
-  --ink: 244 236 220; --muted: 179 164 204;
-  --accent: 224 123 31; --accent-hover: 199 106 21; --accent-soft: 61 43 22;
-  --honey: 224 123 31; --honey-hover: 199 106 21; --on-honey: 255 255 255;
-  --on-accent: 26 18 6;
-  --line: 65 50 99;
-  --warn: 255 179 64; --warn-soft: 61 47 16;
-  --danger: 255 107 129; --danger-soft: 61 31 43;
-  --ok: 147 212 94; --ok-soft: 34 51 26;
-  --sunny-soft: 61 43 22; --sunny: 255 179 64;
-  --butter-soft: 61 43 22; --butter: 255 179 64;
-  --mint-soft: 34 51 26; --mint: 147 212 94;
-  --tang-soft: 61 31 43; --tang: 255 107 129;
-  --selection: 61 43 22;
-}
-[data-theme="premium"] {
-  /* Dark premium: near-black slate + brass accent, square corners. */
-  color-scheme: dark;
-  --paper: 13 15 18; --surface: 20 23 28; --card: 26 30 36;
-  --ink: 240 242 244; --muted: 150 160 170;
-  --accent: 201 162 39; --accent-hover: 212 175 55; --accent-soft: 50 40 14;
-  --honey: 201 162 39; --honey-hover: 212 175 55; --on-honey: 30 24 6;
-  --on-accent: 26 18 6;
-  --line: 40 46 54;
-  --warn: 212 175 55; --warn-soft: 50 40 14;
-  --danger: 229 72 77; --danger-soft: 56 28 32;
-  --ok: 52 211 153; --ok-soft: 16 46 36;
-  --sunny-soft: 50 40 14; --sunny: 201 162 39;
-  --butter-soft: 50 40 14; --butter: 201 162 39;
-  --mint-soft: 16 46 36; --mint: 76 160 130;
-  --tang-soft: 56 28 32; --tang: 229 72 77;
-  --selection: 50 40 14;
-  --radius-btn: 6px; --radius-card: 6px; --radius-input: 6px;
-}
-[data-theme="gold"] {
-  /* Dark gold: deep warm-brown base, gold accent. Manual-only (2026-12-05). */
-  color-scheme: dark;
-  --paper: 18 15 10; --surface: 28 22 14; --card: 34 28 18;
-  --ink: 246 238 220; --muted: 175 155 115;
-  --accent: 212 175 55; --accent-hover: 226 191 77; --accent-soft: 54 42 14;
-  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 40 30 6;
-  --on-accent: 26 18 6;
-  --line: 52 42 22;
-  --warn: 212 175 55; --warn-soft: 54 42 14;
-  --danger: 229 72 77; --danger-soft: 56 28 30;
-  --ok: 52 211 153; --ok-soft: 18 46 34;
-  --sunny-soft: 54 42 14; --sunny: 212 175 55;
-  --butter-soft: 54 42 14; --butter: 212 175 55;
-  --mint-soft: 18 46 34; --mint: 110 180 140;
-  --tang-soft: 56 32 14; --tang: 220 140 40;
-  --selection: 54 42 14;
-}
-[data-theme="red"] {
-  /* Dark red: deep warm-red base, red accent. Manual-only (2026-12-05). */
-  color-scheme: dark;
-  --paper: 20 12 12; --surface: 30 18 18; --card: 38 22 22;
-  --ink: 248 238 236; --muted: 180 145 140;
-  --accent: 229 72 77; --accent-hover: 240 96 100; --accent-soft: 56 26 28;
-  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 40 26 6;
-  --on-accent: 26 18 6;
-  --line: 54 36 34;
-  --warn: 212 175 55; --warn-soft: 56 44 14;
-  --danger: 229 72 77; --danger-soft: 56 26 28;
-  --ok: 52 211 153; --ok-soft: 18 46 34;
-  --sunny-soft: 56 44 14; --sunny: 212 175 55;
-  --butter-soft: 56 44 14; --butter: 212 175 55;
-  --mint-soft: 18 46 34; --mint: 110 180 140;
-  --tang-soft: 56 28 26; --tang: 220 90 70;
-  --selection: 56 28 26;
-}
-[data-theme="green"] {
-  /* Dark green: deep evergreen base, green accent, gold honey. Manual-only (2026-12-05). */
-  color-scheme: dark;
-  --paper: 12 20 15; --surface: 18 30 22; --card: 22 38 28;
-  --ink: 238 246 240; --muted: 150 170 155;
-  --accent: 52 211 153; --accent-hover: 110 231 183; --accent-soft: 16 46 34;
-  --honey: 212 175 55; --honey-hover: 226 191 77; --on-honey: 28 40 20;
-  --on-accent: 26 18 6;
-  --line: 36 52 42;
-  --warn: 212 175 55; --warn-soft: 56 44 14;
-  --danger: 229 72 77; --danger-soft: 56 28 30;
-  --ok: 52 211 153; --ok-soft: 16 46 34;
-  --sunny-soft: 56 44 14; --sunny: 212 175 55;
-  --butter-soft: 56 44 14; --butter: 212 175 55;
-  --mint-soft: 16 46 34; --mint: 74 172 122;
-  --tang-soft: 56 28 30; --tang: 229 72 77;
-  --selection: 40 56 44;
-}
-
 html { scroll-behavior: smooth; }
 /* Safety net: no page ever scrolls sideways on a phone. `clip` (unlike
    `hidden`) keeps position: sticky working. */
 html, body { overflow-x: clip; }
-body { @apply bg-paper text-ink font-sans antialiased; }
-/* Display font for headings (Fredoka / Noto Sans TC 900, loaded in the
-   root layout with system fallbacks). Body stays the clean Nunito stack. */
-h1, h2, h3 { font-family: "Fredoka", "Noto Sans TC", system-ui, sans-serif; letter-spacing: 0.01em; }
+/* Body (redesign v3, samhacker typography): regular grotesque sans
+   (Inter), GRAY body copy, WIDE line-height. */
+body { @apply bg-paper text-ink font-sans antialiased; line-height: 1.8; }
+/* Display headings (redesign v3): extra-bold grotesque (Archivo 800–900
+   / Noto Sans TC 900 for CJK), WHITE, TIGHT letter-spacing, tight
+   leading. Sizes stay on the classes; this rule fixes the family,
+   colour and tracking for every h1–h3 on every page, admin included. */
+h1, h2, h3 { font-family: "Archivo", "Noto Sans TC", system-ui, sans-serif; letter-spacing: -0.03em; color: #fff; line-height: 1.12; }
 ::selection { background: rgb(var(--selection)); color: rgb(var(--ink)); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: rgb(var(--butter)); border-radius: 8px; border: 2px solid rgb(var(--paper)); }
@@ -254,22 +74,6 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 @keyframes glow-drift { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; } 50% { transform: translate(40px, 14px) scale(1.12); opacity: 0.85; } }
 .hero-glow { background: radial-gradient(closest-side, rgb(255 159 28 / 0.32), transparent); animation: glow-drift 11s ease-in-out infinite; }
 .hero-glow-amber { background: radial-gradient(closest-side, rgb(255 176 32 / 0.16), transparent); animation: glow-drift 13s ease-in-out infinite reverse; }
-[data-theme="christmas"] .hero-glow { background: radial-gradient(closest-side, rgb(52 211 153 / 0.28), transparent); }
-[data-theme="christmas"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(196 44 48 / 0.25), transparent); }
-[data-theme="christmas"] .hero-grid { background-image: radial-gradient(circle, rgb(52 211 153 / 0.14) 2.2px, transparent 2.8px); }
-[data-theme="halloween"] .hero-glow { background: radial-gradient(closest-side, rgb(224 123 31 / 0.35), transparent); }
-[data-theme="halloween"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(147 212 94 / 0.16), transparent); }
-[data-theme="halloween"] .hero-grid { background-image: radial-gradient(circle, rgb(224 123 31 / 0.2) 2.2px, transparent 2.8px); }
-[data-theme="premium"] .hero-grid { opacity: 0.35; }
-[data-theme="gold"] .hero-glow { background: radial-gradient(closest-side, rgb(212 175 55 / 0.35), transparent); }
-[data-theme="gold"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(212 175 55 / 0.18), transparent); }
-[data-theme="gold"] .hero-grid { background-image: radial-gradient(circle, rgb(212 175 55 / 0.16) 2.2px, transparent 2.8px); }
-[data-theme="red"] .hero-glow { background: radial-gradient(closest-side, rgb(229 72 77 / 0.3), transparent); }
-[data-theme="red"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(212 175 55 / 0.2), transparent); }
-[data-theme="red"] .hero-grid { background-image: radial-gradient(circle, rgb(229 72 77 / 0.16) 2.2px, transparent 2.8px); }
-[data-theme="green"] .hero-glow { background: radial-gradient(closest-side, rgb(52 211 153 / 0.3), transparent); }
-[data-theme="green"] .hero-glow-amber { background: radial-gradient(closest-side, rgb(212 175 55 / 0.18), transparent); }
-[data-theme="green"] .hero-grid { background-image: radial-gradient(circle, rgb(52 211 153 / 0.16) 2.2px, transparent 2.8px); }
 /* ---- status pulse dots ---- */
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(255 179 64 / 0.4); } 70% { box-shadow: 0 0 0 9px rgb(255 179 64 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 179 64 / 0); } }
 .pulse-dot { animation: pulse-ring 1.8s ease-out infinite; }
@@ -277,20 +81,13 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 .pulse-dot-ok { animation: pulse-ring-ok 2.2s ease-out infinite; }
 @keyframes pulse-ring-accent { 0% { box-shadow: 0 0 0 0 rgb(255 159 28 / 0.35); } 70% { box-shadow: 0 0 0 9px rgb(255 159 28 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 159 28 / 0); } }
 .pulse-dot-accent { animation: pulse-ring-accent 1.6s ease-out infinite; }
-/* ---- nav link underline sweep ---- */
-.nav-link { position: relative; }
+/* ---- nav link underline sweep + samhacker nav type: SMALL, FULL
+   UPPERCASE, WIDE letter-spacing. ---- */
+.nav-link { position: relative; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.78rem; font-weight: 600; }
 .nav-link::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.3rem; height: 3px; border-radius: 3px; background: rgb(var(--accent)); transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1); }
 .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 /* Dashed divider. */
 .divider-dashed { border-top: 2px dashed rgb(var(--line)); }
-/* Premium theme: buttons and cards go SQUARE (border-radius ~0). The
-   radius variables already handle .btn-*, .card and inputs; this covers
-   the remaining pill shapes (nav pills, tags, bubbles). */
-[data-theme="premium"] .rounded-full,
-[data-theme="premium"] .rounded-3xl,
-[data-theme="premium"] .rounded-2xl { border-radius: 6px !important; }
-[data-theme="premium"] .card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
-[data-theme="premium"] .btn-primary, [data-theme="premium"] .btn-secondary { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 /* ---- redesign v2 motion (2026-12-06) ------------------------------------
    Rule learned from the preview scroll bug: content is NEVER pre-hidden.
    `.reveal` renders fully visible by default; when it first enters the
@@ -305,10 +102,14 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 .page-in { animation: page-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 /* Hero background word: a giant outline-only "WEIYUEN.DEV". */
 .hero-outline { color: transparent; -webkit-text-stroke: 2px rgb(255 255 255 / 0.13); user-select: none; }
-/* Faint uppercase English watermark behind section titles. */
-.watermark { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.09); letter-spacing: 0.28em; user-select: none; }
-/* Handwritten accent (slogan / signature). Caveat, loaded in root layout. */
-.font-hand { font-family: "Caveat", "Noto Sans TC", cursive; }
+/* Faint uppercase English watermark beside/behind section titles
+   (redesign v3, systematic): wide-tracked, extra-bold, outline-only so
+   it never competes with the title. Every public section head uses it
+   (see PageHead + SectionHead + the per-page wrappers). */
+.watermark { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.09); letter-spacing: 0.32em; font-weight: 800; user-select: none; }
+/* Handwritten accent (hero quote + wordmark). Caveat, loaded in the root
+   layout; WHITE so it reads as a signature over the dark base. */
+.font-hand { font-family: "Caveat", "Noto Sans TC", cursive; color: #fff; }
 /* Magnetic hover wrapper (JS translates the element toward the cursor;
    the transition makes the follow soft instead of rigid). */
 .magnetic { display: inline-block; transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1); will-change: transform; }
@@ -327,20 +128,3 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 /* Announcement banner slides down gently when it appears. */
 @keyframes banner-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .banner-in { animation: banner-in 0.4s ease-out; }
-/* Festival decorations (Christmas / Halloween, see FestivalDecorations.tsx).
-   CSS/SVG only, transform/opacity animations only. The whole layer is
-   hidden under prefers-reduced-motion (stronger than the global rule,
-   which would otherwise leave snowflakes parked mid-air). */
-@keyframes fest-snow-fall { from { transform: translate3d(0, -12vh, 0); } to { transform: translate3d(0, 112vh, 0); } }
-@keyframes fest-snow-sway { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
-@keyframes fest-twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-@keyframes fest-bat-fly { 0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-28vw, -16px, 0); } 50% { transform: translate3d(-56vw, 10px, 0); } 75% { transform: translate3d(-84vw, -12px, 0); } 100% { transform: translate3d(-115vw, 0, 0); } }
-@keyframes fest-bat-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.5); } }
-.fest-snow { position: absolute; top: -8vh; animation: fest-snow-fall linear infinite; will-change: transform; }
-.fest-snow-sway { display: block; animation: fest-snow-sway ease-in-out infinite alternate; color: #FFFFFF; text-shadow: 0 0 6px rgba(255, 255, 255, 0.9); }
-.fest-twinkle { animation: fest-twinkle 1.6s ease-in-out infinite; }
-.fest-bat { position: absolute; animation: fest-bat-fly linear infinite; will-change: transform; }
-.fest-bat-flap { display: block; transform-box: fill-box; transform-origin: center; animation: fest-bat-flap 0.55s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .fest-decorations { display: none !important; }
-}

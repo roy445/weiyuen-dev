@@ -41,9 +41,12 @@ export default function Nav({ locale }: { locale: Locale }) {
     <header className="sticky top-3 z-40 sm:top-4">
       <div className="mx-auto max-w-site px-4 sm:px-6">
         <div className={`flex items-center justify-between gap-3 rounded-full border px-3 py-2 backdrop-blur transition-all duration-300 ${scrolled ? "border-line bg-paper/95 shadow-soft" : "border-line/70 bg-paper/80"}`}>
-          <Link href={`/${locale}`} className="flex items-center gap-2 py-1.5 font-display text-lg font-bold tracking-tight transition hover:opacity-80 lg:py-0" aria-label="WEIYUEN.DEV home">
+          <Link href={`/${locale}`} className="flex items-center gap-2 py-1.5 transition hover:opacity-80 lg:py-0" aria-label="WEIYUEN.DEV home">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent font-display text-base font-bold text-onAccent" aria-hidden>W.</span>
-            <span>WEIYUEN<span className="text-accent">.DEV</span></span>
+            {/* Wordmark in the handwritten face (redesign v3, samhacker
+                typography): Caveat, white, larger so the script stays
+                legible at nav size. */}
+            <span className="font-hand text-2xl font-bold leading-none">WEIYUEN<span className="text-accent">.DEV</span></span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {links.map((l) => (
@@ -51,13 +54,13 @@ export default function Nav({ locale }: { locale: Locale }) {
             ))}
             {/* Language labels are ASCII-only (EN / ZH) so the switcher never
                 shows CJK characters while the site is in English. */}
-            <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-3 text-sm font-medium lg:py-2"><Globe size={14} />{other === "zh-TW" ? "ZH" : "EN"}</Link>
+            <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-3 text-xs font-semibold uppercase tracking-[0.18em] lg:py-2"><Globe size={14} />{other === "zh-TW" ? "ZH" : "EN"}</Link>
           </nav>
           <button className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-card p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
         {open && (
           <nav className="mt-2 rounded-2xl border border-line bg-card px-2 py-2 shadow-soft md:hidden" aria-label="Mobile">
-            {links.map((l) => (<Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block w-full rounded-lg px-3 py-3 text-left font-medium">{l.label}</Link>))}
+            {links.map((l) => (<Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block w-full rounded-lg px-3 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em]">{l.label}</Link>))}
             <Link href={`/${other}${rest}`} onClick={syncAdminLocale} className="block w-full rounded-lg px-3 py-3 text-left font-medium text-accent">{other === "zh-TW" ? "Switch to Chinese" : "Switch to English"}</Link>
           </nav>
         )}

@@ -44,10 +44,12 @@ const PUBLIC_CONTACT_EMAIL = "r03259468@gmail.com";
 const PROTECTED_KEYS = new Set([
   "contact_email", "site_status", "status_message_zh", "status_message_en",
   "title", "bio", "philosophy", "vision",
-  // Theme + promo (Admin → Settings can change them; re-seed never overwrites).
-  "site_theme", "theme_schedules",
+  // Theme keys (`site_theme`, `theme_schedules`, `promo_theme`) were
+  // removed 2026-12-06 with the whole theme system (redesign v3) and are
+  // no longer seeded. Old rows in a live database are inert.
+  // Promo (Admin → Settings can change it; re-seed never overwrites).
   "promo_enabled", "promo_label_zh", "promo_label_en",
-  "promo_message_zh", "promo_message_en", "promo_theme",
+  "promo_message_zh", "promo_message_en",
   // Order system (Admin → Settings can change them; re-seed never overwrites).
   "order_link_expiry_days", "order_email_from",
 ]);
@@ -115,19 +117,14 @@ async function main() {
     { key: "site_status", value: "online" },
     { key: "status_message_zh", value: null },
     { key: "status_message_en", value: null },
-    // Site theme (Admin → Settings → 網站主題）: null = auto by schedule.
-    // Schedules default to the built-in festive defaults (Halloween Oct 1–31,
-    // Christmas Dec 1–26) — an empty JSON array means "use the defaults".
-    { key: "site_theme", value: null },
-    { key: "theme_schedules", value: "[]" },
     // Promo / announcement banner (Admin → Settings → 優惠公告）: off by
     // default, no price anywhere — the banner only carries a label + message.
+    // (Theme tie-in `promo_theme` removed 2026-12-06 with the theme system.)
     { key: "promo_enabled", value: "0" },
     { key: "promo_label_zh", value: null },
     { key: "promo_label_en", value: null },
     { key: "promo_message_zh", value: null },
     { key: "promo_message_en", value: null },
-    { key: "promo_theme", value: null },
     // Order / commission system (phase 2): invite links live 7 days by
     // default; the sender address is empty by default (ORDER_EMAIL_FROM
     // env wins when set). No prices anywhere.

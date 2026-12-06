@@ -8,7 +8,7 @@ import { t, type Locale, ORDER_TERM_KEYS } from "@/lib/i18n";
 export default function OrderTerms({ locale }: { locale: Locale }) {
   return (
     <section className="card mt-6" aria-label={t(locale, "orderTermsTitle")}>
-      <h2 className="font-bold">{t(locale, "orderTermsTitle")}</h2>
+      <h2 className="font-display font-bold tracking-tight">{t(locale, "orderTermsTitle")}</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
         <li>{t(locale, "orderTermsPay")}</li>
         <li>{t(locale, "orderTermsRevise")}</li>

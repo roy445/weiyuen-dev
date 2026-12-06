@@ -1,86 +1,126 @@
-// Theme resolution unit checks (src/lib/theme.ts).
-// Run: npx tsc src/lib/theme.ts scripts/theme.test.ts --outDir /tmp/theme-test --module commonjs --target es2020 && node /tmp/theme-test/scripts/theme.test.js
-import { resolveTheme, parseSchedules, todayTaipei, DEFAULT_SCHEDULES, isTheme, THEMES, THEME_META } from "../src/lib/theme";
+// Theme-system REMOVAL checks (redesign v3, step 1, 2026-12-06).
+// Run: npx tsx scripts/theme.test.ts
+//
+// The whole theme system was deleted: src/lib/theme.ts is a stub that
+// exports nothing; there is no data-theme attribute, no theme resolution,
+// no admin theme switcher or auto-schedule, no [data-theme] CSS blocks,
+// no festival decorations, and no site_theme / theme_schedules /
+// promo_theme setting keys. The site renders the single dark premium
+// design (#0E0E11 + orange #FF9F1C) always. This suite asserts the
+// removal holds — the old theme.test.ts assertions (resolveTheme,
+// parseSchedules, THEME_META, festive defaults) are gone because the
+// behaviour they covered no longer exists.
+import { readFileSync, readdirSync } from "fs";
+import { join } from "path";
 
 let passed = 0;
 let failed = 0;
-function check(name: string, actual: unknown, expected: unknown) {
-  if (actual === expected) { passed++; console.log(`PASS ${name}`); }
+function check(name: string, actual: unknown, expected?: unknown) {
+  const ok = expected === undefined ? actual === true : actual === expected;
+  if (ok) { passed++; console.log(`PASS ${name}`); }
   else { failed++; console.log(`FAIL ${name}: got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`); }
 }
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...walk(p));
+    else if (/\.(ts|tsx)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+const srcFiles = walk("src");
+const readAll = (files: string[]) => files.map((f) => readFileSync(f, "utf8"));
 
-// 1. No manual, no schedules → festive defaults.
-check("defaults: Halloween Oct 15", resolveTheme(null, [], "2026-10-15"), "halloween");
-check("defaults: Halloween Oct 1 (inclusive)", resolveTheme(null, [], "2026-10-01"), "halloween");
-check("defaults: Halloween Oct 31 (inclusive)", resolveTheme(null, [], "2026-10-31"), "halloween");
-check("defaults: Christmas Dec 1", resolveTheme(null, [], "2026-12-01"), "christmas");
-check("defaults: Christmas Dec 26 (inclusive)", resolveTheme(null, [], "2026-12-26"), "christmas");
-check("defaults: Christmas Dec 27 → cute", resolveTheme(null, [], "2026-12-27"), "cute");
-check("defaults: Nov 1 → cute", resolveTheme(null, [], "2026-11-01"), "cute");
-check("defaults: Nov 30 → cute (regression: Halloween ends Oct 31)", resolveTheme(null, [], "2026-11-30"), "cute");
-check("defaults: Jan 15 → cute", resolveTheme(null, [], "2027-01-15"), "cute");
-check("defaults: Lunar New Year window", resolveTheme(null, [], "2027-02-01"), "spring-festival");
-check("defaults: Lantern Festival window", resolveTheme(null, [], "2027-03-01"), "lantern");
-check("defaults: Dragon Boat window", resolveTheme(null, [], "2027-06-01"), "dragon-boat");
-check("defaults: Mid-Autumn window", resolveTheme(null, [], "2027-09-15"), "mid-autumn");
-check("defaults: empty manual string = auto", resolveTheme("", [], "2026-12-10"), "christmas");
-check("defaults: explicit DEFAULT_SCHEDULES same as []", resolveTheme(null, DEFAULT_SCHEDULES, "2026-10-20"), "halloween");
+// 1. src/lib/theme.ts is a stub: no exports, no theme ids, no resolution.
+const themeLib = readFileSync("src/lib/theme.ts", "utf8");
+check("theme.ts: no exports", !/^\s*export /m.test(themeLib));
+check("theme.ts: no resolveTheme", !themeLib.includes("resolveTheme"));
+check("theme.ts: no THEME_IDS / THEMES", !themeLib.includes("THEME_IDS") && !themeLib.includes("THEMES"));
+check("theme.ts: no isTheme", !themeLib.includes("isTheme"));
+check("theme.ts: no DEFAULT_SCHEDULES", !themeLib.includes("DEFAULT_SCHEDULES"));
+check("theme.ts: documents the removal", themeLib.includes("REMOVED"));
 
-// 2. Manual override always wins (even over festive dates and schedules).
-check("manual premium beats Christmas", resolveTheme("premium", [], "2026-12-10"), "premium");
-check("manual cute beats Halloween", resolveTheme("cute", [], "2026-10-15"), "cute");
-check("manual christmas in July", resolveTheme("christmas", [], "2026-07-04"), "christmas");
-check("manual invalid value = auto", resolveTheme("banana", [], "2026-12-10"), "christmas");
+// 2. No theme resolution or data-theme anywhere in src.
+const srcText = readAll(srcFiles);
+check("src: no getEffectiveTheme", !srcText.some((t) => t.includes("getEffectiveTheme")));
+check("src: no data-theme attribute", !srcText.some((t) => t.includes("data-theme=")));
+check("src: no resolveTheme / parseSchedules / isValidSchedulesJson", !srcText.some((t) => t.includes("resolveTheme") || t.includes("parseSchedules") || t.includes("isValidSchedulesJson")));
+check("src: no ThemeId import", !srcText.some((t) => t.includes("ThemeId")));
+check("src: no THEME_META", !srcText.some((t) => t.includes("THEME_META")));
 
-// 3. Custom schedules (YYYY-MM-DD ranges).
-const custom = parseSchedules(JSON.stringify([
-  { theme: "christmas", start: "2026-11-20", end: "2026-11-25", enabled: true },
-  { theme: "premium", start: "2026-11-26", end: "2026-11-30", enabled: true },
-]));
-check("custom: in first range", resolveTheme(null, custom, "2026-11-22"), "christmas");
-check("custom: in second range", resolveTheme(null, custom, "2026-11-28"), "premium");
-check("custom: before ranges → cute", resolveTheme(null, custom, "2026-11-19"), "cute");
-check("custom: manual beats schedule", resolveTheme("halloween", custom, "2026-11-22"), "halloween");
+// 3. CSS: no [data-theme] blocks; :root is still the dark premium design.
+const css = readFileSync("src/app/globals.css", "utf8");
+check("css: no [data-theme] blocks", !css.includes("[data-theme="));
+check("css: :root paper is #0E0E11 (14 14 17)", css.includes("--paper: 14 14 17"));
+check("css: :root accent is #FF9F1C (255 159 28)", css.includes("--accent: 255 159 28"));
+check("css: no fest-* classes", !css.includes("fest-"));
 
-// 4. Disabled schedules are skipped; when a custom list exists it replaces
-//    the built-in defaults (so Oct 15 with only a Nov schedule → cute).
-const disabled = parseSchedules(JSON.stringify([
-  { theme: "christmas", start: "2026-12-01", end: "2026-12-26", enabled: false },
-]));
-check("disabled schedule skipped", resolveTheme(null, disabled, "2026-12-10"), "cute");
-check("custom list replaces defaults", resolveTheme(null, custom, "2026-10-15"), "cute");
+// 4. Root layout: no data-theme, still sets lang.
+const rootLayout = readFileSync("src/app/layout.tsx", "utf8");
+check("root layout: no data-theme", !rootLayout.includes("data-theme="));
+check("root layout: still renders <html lang=", rootLayout.includes("<html lang={lang}>"));
 
-// 5. MM-DD recurring schedules + year-wrap ranges.
-const recurring = parseSchedules(JSON.stringify([
-  { theme: "halloween", start: "12-20", end: "01-05", enabled: true },
-]));
-check("recurring: Dec 25 in wrap range", resolveTheme(null, recurring, "2026-12-25"), "halloween");
-check("recurring: Jan 3 in wrap range", resolveTheme(null, recurring, "2027-01-03"), "halloween");
-check("recurring: Jan 10 outside wrap range", resolveTheme(null, recurring, "2027-01-10"), "cute");
+// 5. Locale layout: no FestivalDecorations, PromoBanner without theme.
+const layout = readFileSync("src/app/[locale]/layout.tsx", "utf8");
+check("locale layout: no FestivalDecorations import", !layout.includes("FestivalDecorations"));
+check("locale layout: no <FestivalDecorations", !layout.includes("<FestivalDecorations"));
+check("locale layout: renders PromoBanner", layout.includes("<PromoBanner"));
+check("locale layout: PromoBanner has no theme prop", !layout.includes("theme={theme}"));
 
-// 6. parseSchedules drops invalid entries, caps at 20.
-check("parse: invalid JSON → []", parseSchedules("not json").length, 0);
-check("parse: null → []", parseSchedules(null).length, 0);
-check("parse: bad theme dropped", parseSchedules(JSON.stringify([{ theme: "banana", start: "2026-01-01", end: "2026-01-31", enabled: true }, { theme: "cute", start: "2026-02-01", end: "2026-02-28", enabled: true }])).length, 1);
-check("parse: bad date dropped", parseSchedules(JSON.stringify([{ theme: "cute", start: "13-40", end: "2026-02-28", enabled: true }])).length, 0);
-check("parse: enabled defaults true", parseSchedules(JSON.stringify([{ theme: "cute", start: "2026-02-01", end: "2026-02-28" }]))[0].enabled, true);
+// 6. Settings API: theme keys not accepted, no THEME_IDS validation.
+const route = readFileSync("src/app/api/admin/settings/route.ts", "utf8");
+const allowedLine = route.split("\n").find((l) => l.includes("const ALLOWED_KEYS")) ?? "";
+check("settings API: ALLOWED_KEYS has no site_theme", !allowedLine.includes("site_theme"));
+check("settings API: ALLOWED_KEYS has no theme_schedules", !allowedLine.includes("theme_schedules"));
+check("settings API: ALLOWED_KEYS has no promo_theme", !allowedLine.includes("promo_theme"));
+check("settings API: no THEME_IDS", !route.includes("THEME_IDS"));
+check("settings API: no isValidSchedulesJson", !route.includes("isValidSchedulesJson"));
+check("settings API: still accepts site_status", allowedLine.includes("site_status"));
+check("settings API: still accepts promo_enabled", allowedLine.includes("promo_enabled"));
 
-// 7. todayTaipei returns YYYY-MM-DD.
-check("todayTaipei format", /^\d{4}-\d{2}-\d{2}$/.test(todayTaipei()), true);
+// 7. Admin UI: no theme controls; Settings page still has status + promo.
+const forms = readFileSync("src/components/admin/AdminForms.tsx", "utf8");
+check("admin forms: no ThemeControl", !forms.includes("ThemeControl"));
+check("admin forms: no ThemeScheduleControl", !forms.includes("ThemeScheduleControl"));
+check("admin forms: PromoControl still present", forms.includes("PromoControl"));
+check("admin forms: SiteStatusControl still present", forms.includes("SiteStatusControl"));
+const settingsPage = readFileSync("src/app/admin/settings/page.tsx", "utf8");
+check("settings page: no ThemeControl", !settingsPage.includes("ThemeControl"));
+check("settings page: still renders SiteStatusControl", settingsPage.includes("<SiteStatusControl"));
+check("settings page: still renders PromoControl", settingsPage.includes("<PromoControl"));
 
-// 8. Gold / red / green colour themes (2026-12-05, Wei: 「把網站加入
-//    金紅綠三種色彩主題」). Manual-only: valid themes, resolvable by
-//    manual override, present in THEME_META — but NEVER in
-//    DEFAULT_SCHEDULES (no auto-schedule dates) and never offered as
-//    schedule themes (SCHEDULE_THEMES in AdminForms.tsx stays
-//    cute/christmas/halloween/premium).
-for (const t of ["gold", "red", "green"] as const) {
-  check(`new theme: isTheme(${t})`, isTheme(t), true);
-  check(`new theme: in THEMES`, THEMES.includes(t), true);
-  check(`new theme: manual resolveTheme returns ${t}`, resolveTheme(t, [], "2026-07-04"), t);
-  check(`new theme: THEME_META.${t} zh`, THEME_META[t].zh, t === "gold" ? "金色" : t === "red" ? "紅色" : "綠色");
-  check(`new theme: THEME_META.${t} en`, THEME_META[t].en, t === "gold" ? "Gold" : t === "red" ? "Red" : "Green");
-  check(`new theme: ${t} NOT in DEFAULT_SCHEDULES`, DEFAULT_SCHEDULES.some((s) => s.theme === t), false);
+// 8. Seed: no theme setting rows seeded.
+const seed = readFileSync("scripts/seed.ts", "utf8");
+check("seed: no site_theme row", !seed.includes('{ key: "site_theme"'));
+check("seed: no theme_schedules row", !seed.includes('{ key: "theme_schedules"'));
+check("seed: no promo_theme row", !seed.includes('{ key: "promo_theme"'));
+check("seed: promo_enabled still seeded", seed.includes('{ key: "promo_enabled"'));
+
+// 9. Admin dict: no theme keys in either locale (zh/en parity).
+const dict = readFileSync("src/lib/admin-dict.ts", "utf8");
+check("admin dict: no theme.* keys", !dict.includes('"theme.'));
+check("admin dict: no themeSchedule.* keys", !dict.includes('"themeSchedule.'));
+check("admin dict: no settings.hint.theme", !dict.includes('"settings.hint.theme"'));
+check("admin dict: siteStatus keys still present", dict.includes('"siteStatus.title"'));
+check("admin dict: promo keys still present", dict.includes('"promo.title"'));
+
+// 10. Promo banner: no theme tie-in; public-data: no theme read.
+const promo = readFileSync("src/components/PromoBanner.tsx", "utf8");
+check("promo banner: no theme prop", !promo.includes("ThemeId") && !promo.includes("promo.theme") && !promo.includes("theme,"));
+check("promo banner: still renders when enabled", promo.includes("!promo.enabled"));
+const publicData = readFileSync("src/lib/public-data.ts", "utf8");
+check("public-data: no getEffectiveTheme", !publicData.includes("getEffectiveTheme"));
+check("public-data: getPromo still present", publicData.includes("getPromo"));
+check("public-data: PromoInfo has no theme field", !publicData.includes("theme: string"));
+
+// 11. Seasonal props gone (mascot / blocks render the base look always).
+const mascot = readFileSync("src/components/Mascot.tsx", "utf8");
+check("mascot: no season prop", !mascot.includes("season?:") && !mascot.includes("season =") && !mascot.includes("season={"));
+check("mascot: no SEASON_SUFFIX / ThemeSeason", !mascot.includes("SEASON_SUFFIX") && !mascot.includes("ThemeSeason"));
+for (const f of ["src/components/ServiceBlock.tsx", "src/components/SkillBlock.tsx", "src/components/EmptyNote.tsx", "src/components/PetWidget.tsx"]) {
+  const t = readFileSync(f, "utf8");
+  check(`${f}: no season prop`, !t.includes("season"));
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

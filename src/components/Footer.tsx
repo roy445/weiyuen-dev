@@ -10,7 +10,7 @@ export default function Footer({ locale, githubUrl, email }: { locale: Locale; g
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-site flex-col gap-4 px-4 py-8 text-sm text-muted sm:px-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="flex items-center gap-2 font-display font-semibold text-ink">
+          <p className="flex items-center gap-2 font-hand text-2xl font-bold leading-none text-ink">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent font-display text-base font-bold text-onAccent" aria-hidden>W.</span>
             WEIYUEN.DEV
           </p>

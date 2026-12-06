@@ -36,7 +36,6 @@ import { X, ChevronRight } from "lucide-react";
 import Mascot, { type MascotVariant } from "@/components/Mascot";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import type { Locale } from "@/lib/i18n";
-import type { ThemeId } from "@/lib/theme";
 
 type PetLine = { zh: string; en: string; href?: string; variant: MascotVariant };
 type PetProject = { slug: string; title: string };
@@ -71,7 +70,7 @@ function buildLines(locale: Locale, projects: PetProject[]): PetLine[] {
   return lines;
 }
 
-export default function PetWidget({ locale, projects, season = "cute" }: { locale: Locale; projects: PetProject[]; season?: ThemeId }) {
+export default function PetWidget({ locale, projects }: { locale: Locale; projects: PetProject[] }) {
   const lines = useMemo(() => buildLines(locale, projects), [locale, projects]);
   const [ready, setReady] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -149,7 +148,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           title={name}
           className="flex items-center gap-1 rounded-full border-2 border-line bg-card py-1 pl-1 pr-2.5 shadow-[0_16px_32px_-12px_rgb(230_145_30/0.55)] transition hover:border-accent"
         >
-          <span className="block h-9 w-9 shrink-0"><Mascot variant="wave" season={season} size={36} locale={locale} interactive={false} className="h-9 w-9" /></span>
+          <span className="block h-9 w-9 shrink-0"><Mascot variant="wave" size={36} locale={locale} interactive={false} className="h-9 w-9" /></span>
           <ChevronRight size={16} className="rotate-180 text-accent" />
         </button>
       </div>
@@ -203,7 +202,7 @@ export default function PetWidget({ locale, projects, season = "cute" }: { local
           aria-label={zh ? `${name}：點我換一句話` : `${name}: tap me for another line`}
           className="block transition hover:-translate-y-0.5"
         >
-          <span className="pet-mascot block w-16 sm:w-[84px]"><Mascot variant={variant} season={season} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
+          <span className="pet-mascot block w-16 sm:w-[84px]"><Mascot variant={variant} size={84} locale={locale} interactive={false} className="h-auto w-full" /></span>
         </button>
       </div>
     </div>

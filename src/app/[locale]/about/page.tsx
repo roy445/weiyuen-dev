@@ -35,20 +35,20 @@ export default async function AboutPage({ params }: { params: { locale: string }
               {about.bio ? (
                 <Reveal className="md:col-span-2">
                   <section className="card h-full">
-                    <h2 className="text-lg font-semibold">{locale === "zh-TW" ? "自我介紹" : "Introduction"}</h2>
+                    <h2 className="font-display text-lg font-bold tracking-tight">{locale === "zh-TW" ? "自我介紹" : "Introduction"}</h2>
                     <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">{about.bio}</p>
                   </section>
                 </Reveal>
               ) : null}
               <Reveal delay={90}>
                 <section className="card h-full">
-                  <h2 className="text-lg font-semibold">{t(locale, "schoolLabel")}</h2>
+                  <h2 className="font-display text-lg font-bold tracking-tight">{t(locale, "schoolLabel")}</h2>
                   <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted"><GraduationCap size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />{t(locale, "schoolName")}</p>
-                  <h2 className="mt-5 text-lg font-semibold">{t(locale, "locationLabel")}</h2>
+                  <h2 className="font-display mt-5 text-lg font-bold tracking-tight">{t(locale, "locationLabel")}</h2>
                   <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted"><MapPin size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />{t(locale, "locationName")}</p>
                   {email ? (
                     <>
-                      <h2 className="mt-5 text-lg font-semibold">{t(locale, "email")}</h2>
+                      <h2 className="font-display mt-5 text-lg font-bold tracking-tight">{t(locale, "email")}</h2>
                       <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted"><Mail size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden /><a href={`mailto:${email}`} className="break-all hover:text-accent">{email}</a></p>
                     </>
                   ) : null}
@@ -60,7 +60,7 @@ export default async function AboutPage({ params }: { params: { locale: string }
               {about.philosophy ? (
                 <Reveal delay={120}>
                   <section className="card h-full">
-                    <h2 className="text-lg font-semibold">{locale === "zh-TW" ? "開發理念" : "Philosophy"}</h2>
+                    <h2 className="font-display text-lg font-bold tracking-tight">{locale === "zh-TW" ? "開發理念" : "Philosophy"}</h2>
                     <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">{about.philosophy}</p>
                   </section>
                 </Reveal>
@@ -68,7 +68,7 @@ export default async function AboutPage({ params }: { params: { locale: string }
               {about.vision ? (
                 <Reveal delay={180}>
                   <section className="card h-full">
-                    <h2 className="text-lg font-semibold">{locale === "zh-TW" ? "未來願景" : "Vision"}</h2>
+                    <h2 className="font-display text-lg font-bold tracking-tight">{locale === "zh-TW" ? "未來願景" : "Vision"}</h2>
                     <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">{about.vision}</p>
                   </section>
                 </Reveal>
@@ -78,11 +78,11 @@ export default async function AboutPage({ params }: { params: { locale: string }
                   <dl className="flex gap-10">
                     <div>
                       <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statProjects")}</dt>
-                      <dd className="mt-1 font-display text-3xl font-bold">{projects.length}</dd>
+                      <dd className="mt-1 font-display text-4xl font-extrabold">{projects.length}</dd>
                     </div>
                     <div>
                       <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statSkills")}</dt>
-                      <dd className="mt-1 font-display text-3xl font-bold">{skills.length}</dd>
+                      <dd className="mt-1 font-display text-4xl font-extrabold">{skills.length}</dd>
                     </div>
                   </dl>
                   <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -91,11 +91,12 @@ export default async function AboutPage({ params }: { params: { locale: string }
                 </section>
               </Reveal>
             </div>
-            <p className="mt-10 text-center text-lg font-bold text-accent">Think beyond. Build your ideas.</p>
+            <p className="font-hand mt-10 text-center text-4xl font-bold sm:text-5xl">Think beyond. Build your ideas.</p>
             {skills.length > 0 ? (
               <Reveal className="mt-12">
-                <section>
-                  <DecodeText as="h2" text={t(locale, "skills")} className="font-display text-2xl font-bold sm:text-3xl" />
+                <section className="relative">
+                  <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">Skills</span>
+                  <div className="relative"><DecodeText as="h2" text={t(locale, "skills")} className="font-display text-3xl font-extrabold sm:text-4xl" /></div>
                   <div className="mt-6">
                     <SkillCloud
                       items={skills.map((s) => ({ name: s.name, icon: s.icon }))}

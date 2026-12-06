@@ -22,9 +22,10 @@ export default async function SkillsPage({ params }: { params: { locale: string 
             />
           </Reveal>
         ) : null}
-        <div className="mt-10">
-          <Reveal>
-            <DecodeText as="h2" text={locale === "zh-TW" ? "全部技術" : "All Skills"} className="font-display text-2xl font-bold sm:text-3xl" />
+        <div className="relative mt-10">
+          <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">All Skills</span>
+          <Reveal className="relative">
+            <DecodeText as="h2" text={locale === "zh-TW" ? "全部技術" : "All Skills"} className="font-display text-3xl font-extrabold sm:text-4xl" />
           </Reveal>
           <div className="mt-6"><SkillBlock skills={skills} locale={locale} noSkillsText={t(locale, "noSkills")} /></div>
         </div>

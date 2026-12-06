@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Code2, Layout, Server, Database, BrainCircuit, Palette, Rocket, Wrench, Globe, Smartphone, Terminal, GitBranch, Image as ImageIcon } from "lucide-react";
 import { LEVEL_LABEL, type Locale } from "@/lib/i18n";
 import EmptyNote from "@/components/EmptyNote";
-import type { ThemeId } from "@/lib/theme";
 
 export type SkillItem = {
   id: string | number; name: string; icon?: string | null; level: string;
@@ -21,8 +20,8 @@ const ICONS: Record<string, ReactNode> = {
 // heading, icon tile on an accent-soft square, honest level label in
 // accent, description below. No percentages anywhere — the level label is
 // the only proficiency signal.
-export default function SkillBlock({ skills, locale, noSkillsText, season = "cute" }: { skills: SkillItem[]; locale: Locale; noSkillsText: string; season?: ThemeId }) {
-  if (skills.length === 0) return <EmptyNote locale={locale} season={season}>{noSkillsText}</EmptyNote>;
+export default function SkillBlock({ skills, locale, noSkillsText }: { skills: SkillItem[]; locale: Locale; noSkillsText: string }) {
+  if (skills.length === 0) return <EmptyNote locale={locale}>{noSkillsText}</EmptyNote>;
   const groups = new Map<string, SkillItem[]>();
   for (const s of skills) {
     const arr = groups.get(s.category) ?? [];
@@ -33,7 +32,7 @@ export default function SkillBlock({ skills, locale, noSkillsText, season = "cut
     <div className="space-y-8">
       {[...groups.entries()].map(([cat, items]) => (
         <div key={cat}>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{cat}</h3>
+          <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.22em] text-muted">{cat}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {items.map((s) => (
               <div key={s.id} className="lift rounded-xl border border-line bg-card p-4">

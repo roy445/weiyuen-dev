@@ -25,7 +25,7 @@ export default function ProjectCard({ p, locale }: { p: PublicProject; locale: L
             <Image src={p.coverImageUrl} alt={p.title} fill className="object-cover transition duration-500 ease-out group-hover:scale-[1.02]" sizes="(max-width: 768px) 100vw, 33vw" />
           ) : (
             <div className="flex h-full items-center justify-center px-4">
-              <span className="text-center font-display text-2xl font-semibold text-muted">{p.title}</span>
+              <span className="text-center font-display text-2xl font-bold text-muted">{p.title}</span>
             </div>
           )}
         </div>
@@ -35,7 +35,7 @@ export default function ProjectCard({ p, locale }: { p: PublicProject; locale: L
             <StatusBadge status={p.status} locale={locale} />
             {p.demoUrl && isDemoStatus(p.demoStatus) ? <DemoStatusBadge status={p.demoStatus} locale={locale} /> : null}
           </div>
-          <h3 className="mt-2 break-words font-display text-xl font-semibold leading-snug">{p.title}</h3>
+          <h3 className="mt-2 break-words font-display text-xl font-bold leading-snug tracking-tight">{p.title}</h3>
           {p.summary && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{p.summary}</p>}
           {p.techStack?.length ? (
             <div className="mt-3 flex flex-wrap gap-1.5">{p.techStack.slice(0, 5).map((tag) => (<span key={tag} className="rounded-md bg-surface px-2 py-0.5 text-xs text-muted">{tag}</span>))}</div>

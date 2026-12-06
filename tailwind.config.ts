@@ -1,8 +1,9 @@
 import type { Config } from "tailwindcss";
 
 /* Tailwind 3.4.6 config — redesign v2 (2026-12-06): dark premium base.
-   Colors resolve through the CSS variables in src/app/globals.css, so
-   switching the `data-theme` attribute recolors the whole site. The `v`
+   Colors resolve through the CSS variables in src/app/globals.css (the
+   single dark premium design — the theme system was removed 2026-12-06,
+   so there is no `data-theme` attribute anymore). The `v`
    helper is unchanged; `--on-accent` / `--on-honey` give dark text on the
    bright accent/honey backgrounds (contrast-safe buttons).
 
@@ -36,8 +37,8 @@ const config: Config = {
         tang: { soft: v("tang-soft"), DEFAULT: v("tang") },
       },
       fontFamily: {
-        display: ["Fredoka", "Noto Sans TC", "system-ui", "sans-serif"],
-        sans: ["Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Archivo", "Noto Sans TC", "system-ui", "sans-serif"],
+        sans: ["Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         hand: ["Caveat", "Noto Sans TC", "cursive"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
         mono2: ["JetBrains Mono", "ui-monospace", "monospace"],

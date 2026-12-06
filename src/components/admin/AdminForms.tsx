@@ -98,136 +98,16 @@ export function SiteStatusControl({ locale }: WithLocale) {
   );
 }
 
-function themeOptions(locale: Locale | undefined) {
-  return [
-    { value: "", label: tt(locale, "theme.auto"), desc: tt(locale, "theme.autoDesc") },
-    { value: "cute", label: tt(locale, "theme.cute"), desc: tt(locale, "theme.cuteDesc") },
-    { value: "christmas", label: tt(locale, "theme.christmas"), desc: tt(locale, "theme.christmasDesc") },
-    { value: "halloween", label: tt(locale, "theme.halloween"), desc: tt(locale, "theme.halloweenDesc") },
-    { value: "premium", label: tt(locale, "theme.premium"), desc: tt(locale, "theme.premiumDesc") },
-    { value: "gold", label: tt(locale, "theme.gold"), desc: tt(locale, "theme.goldDesc") },
-    { value: "red", label: tt(locale, "theme.red"), desc: tt(locale, "theme.redDesc") },
-    { value: "green", label: tt(locale, "theme.green"), desc: tt(locale, "theme.greenDesc") },
-  ] as const;
-}
-
-// Manual theme switcher (Admin → Settings → 網站主題）. "" = auto by schedule.
-// A manual choice always wins over schedules and festive defaults on the
-// public site. Changing the theme never locks the admin out: the admin UI
-// is not covered by the public theme gate.
-export function ThemeControl({ locale }: WithLocale) {
-  const [theme, setTheme] = useState("");
-  const [saved, setSaved] = useState("");
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    fetch("/api/admin/settings").then((r) => r.json()).then((d) => {
-      const rows: { key: string; value: string | null }[] = d.settings ?? [];
-      setTheme(rows.find((x) => x.key === "site_theme")?.value ?? "");
-      setLoaded(true);
-    }).catch(() => setLoaded(true));
-  }, []);
-  const options = themeOptions(locale);
-  const current = options.find((o) => o.value === theme);
-  return (
-    <div className="card space-y-3">
-      <h2 className="font-semibold">{tt(locale, "theme.title")}</h2>
-      <p className="text-xs leading-relaxed text-muted">{tt(locale, "settings.hint.theme")}</p>
-      <p className="text-xs leading-relaxed text-muted">{tt(locale, "theme.intro")}</p>
-      <label className="block text-sm font-medium">{tt(locale, "theme.current")}
-        <select value={theme} onChange={(e) => setTheme(e.target.value)} className="mt-1" disabled={!loaded}>
-          {options.map((o) => (<option key={o.value || "auto"} value={o.value}>{o.label}</option>))}
-        </select>
-      </label>
-      {current ? <p className="text-xs text-muted">{current.desc}</p> : null}
-      <div>
-        <button className="btn-primary" onClick={async () => {
-          setSaved("");
-          const r = await postAdminJson("/api/admin/settings", { key: "site_theme", value: theme || null }, { key: "site_theme" });
-          setSaved(r.ok ? tt(locale, "theme.saved") : saveFailedLabel(locale, r));
-        }} disabled={!loaded}>{tt(locale, "theme.save")}</button>
-        {saved && <span className="ml-2 text-xs text-muted">{saved}</span>}
-      </div>
-    </div>
-  );
-}
-
-type ScheduleRow = { theme: string; start: string; end: string; enabled: boolean };
-const SCHEDULE_THEMES = ["cute", "christmas", "halloween", "premium"] as const;
-
-// Auto theme scheduling (Admin → Settings → 主題自動排程）. Each row is a
-// theme + start/end date (YYYY-MM-DD, type="date") + enabled flag, stored
-// as JSON in `theme_schedules`. A manual theme choice always wins over
-// these rows; with no rows (or no matching row) the built-in festive
-// defaults apply (Halloween Oct 1–31, Christmas Dec 1–26, otherwise cute).
-export function ThemeScheduleControl({ locale }: WithLocale) {
-  const [rows, setRows] = useState<ScheduleRow[]>([]);
-  const [saved, setSaved] = useState("");
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    fetch("/api/admin/settings").then((r) => r.json()).then((d) => {
-      const raw: string = d.settings?.find((x: { key: string }) => x.key === "theme_schedules")?.value ?? "";
-      let parsed: ScheduleRow[] = [];
-      try {
-        const arr: unknown = JSON.parse(raw || "[]");
-        if (Array.isArray(arr)) parsed = arr.filter((x): x is ScheduleRow => !!x && typeof x === "object" && (SCHEDULE_THEMES as readonly string[]).includes((x as Record<string, unknown>).theme as string) && typeof (x as Record<string, unknown>).start === "string" && typeof (x as Record<string, unknown>).end === "string").map((x) => ({ theme: x.theme, start: x.start, end: x.end, enabled: x.enabled !== false }));
-      } catch { parsed = []; }
-      setRows(parsed);
-      setLoaded(true);
-    }).catch(() => setLoaded(true));
-  }, []);
-  const setRow = (i: number, patch: Partial<ScheduleRow>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  return (
-    <div className="card space-y-3">
-      <h2 className="font-semibold">{tt(locale, "themeSchedule.title")}</h2>
-      <p className="text-xs leading-relaxed text-muted">{tt(locale, "settings.hint.themeSchedule")}</p>
-      <p className="text-xs leading-relaxed text-muted">{tt(locale, "themeSchedule.intro")}</p>
-      {loaded && rows.length === 0 ? <p className="text-xs text-muted">{tt(locale, "themeSchedule.empty")}</p> : null}
-      {rows.map((r, i) => (
-        <div key={i} className="grid gap-2 border-t border-dashed border-line pt-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
-          <label className="block text-xs font-medium">{tt(locale, "themeSchedule.theme")}
-            <select value={r.theme} onChange={(e) => setRow(i, { theme: e.target.value })} className="mt-1">
-              {SCHEDULE_THEMES.map((v) => (<option key={v} value={v}>{tt(locale, `theme.${v}`)}</option>))}
-            </select>
-          </label>
-          <label className="block text-xs font-medium">{tt(locale, "themeSchedule.start")}
-            <input type="date" value={r.start} onChange={(e) => setRow(i, { start: e.target.value })} className="mt-1" />
-          </label>
-          <label className="block text-xs font-medium">{tt(locale, "themeSchedule.end")}
-            <input type="date" value={r.end} onChange={(e) => setRow(i, { end: e.target.value })} className="mt-1" />
-          </label>
-          <span className="flex items-center gap-3">
-            <label className="flex items-center gap-1 text-xs font-medium"><input type="checkbox" checked={r.enabled} onChange={(e) => setRow(i, { enabled: e.target.checked })} className="!w-auto" />{tt(locale, "themeSchedule.enabled")}</label>
-            <button type="button" className="text-xs text-danger underline" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>{tt(locale, "themeSchedule.delete")}</button>
-          </span>
-        </div>
-      ))}
-      <div className="flex flex-wrap items-center gap-3">
-        <button className="btn-secondary" onClick={() => setRows((rs) => [...rs, { theme: "christmas", start: "", end: "", enabled: true }])} disabled={!loaded}>{tt(locale, "themeSchedule.add")}</button>
-        <button className="btn-primary" onClick={async () => {
-          setSaved("");
-          // Both bounds are required: the server rejects empty start/end
-          // (isValidSchedulesJson) and a row saved with empty dates used
-          // to vanish silently on read (parseSchedules drops it).
-          if (rows.some((r) => !r.start || !r.end)) { setSaved(tt(locale, "themeSchedule.datesRequired")); return; }
-          const r = await postAdminJson("/api/admin/settings", { key: "theme_schedules", value: JSON.stringify(rows) }, { key: "theme_schedules" });
-          setSaved(r.ok ? tt(locale, "themeSchedule.saved") : saveFailedLabel(locale, r));
-        }} disabled={!loaded}>{tt(locale, "themeSchedule.save")}</button>
-        {saved && <span className="text-xs text-muted">{saved}</span>}
-      </div>
-    </div>
-  );
-}
-
 // Promo / announcement banner (Admin → Settings → 優惠公告）. Stores a
-// bilingual message + discount label and an optional theme tie-in. There
-// is deliberately NO price field: prices must never appear in a promo.
+// bilingual message + discount label. There is deliberately NO price
+// field: prices must never appear in a promo. (The old `promo_theme`
+// tie-in was removed 2026-12-06 with the theme system.)
 export function PromoControl({ locale }: WithLocale) {
   const [enabled, setEnabled] = useState(false);
   const [labelZh, setLabelZh] = useState("");
   const [labelEn, setLabelEn] = useState("");
   const [messageZh, setMessageZh] = useState("");
   const [messageEn, setMessageEn] = useState("");
-  const [theme, setTheme] = useState("");
   const [saved, setSaved] = useState("");
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -239,7 +119,6 @@ export function PromoControl({ locale }: WithLocale) {
       setLabelEn(get("promo_label_en"));
       setMessageZh(get("promo_message_zh"));
       setMessageEn(get("promo_message_en"));
-      setTheme(get("promo_theme"));
       setLoaded(true);
     }).catch(() => setLoaded(true));
   }, []);
@@ -251,7 +130,6 @@ export function PromoControl({ locale }: WithLocale) {
       { key: "promo_label_en", value: labelEn || null },
       { key: "promo_message_zh", value: messageZh || null },
       { key: "promo_message_en", value: messageEn || null },
-      { key: "promo_theme", value: theme || null },
     ];
     for (const b of posts) {
       const r = await postAdminJson("/api/admin/settings", b, { key: b.key });
@@ -279,12 +157,6 @@ export function PromoControl({ locale }: WithLocale) {
       </label>
       <label className="block text-sm font-medium">{tt(locale, "promo.messageEn")}
         <textarea value={messageEn} onChange={(e) => setMessageEn(e.target.value)} rows={2} maxLength={300} className="mt-1" placeholder={tt(locale, "promo.messageEnPlaceholder")} disabled={!loaded} />
-      </label>
-      <label className="block text-sm font-medium">{tt(locale, "promo.theme")}
-        <select value={theme} onChange={(e) => setTheme(e.target.value)} className="mt-1" disabled={!loaded}>
-          <option value="">{tt(locale, "promo.themeAll")}</option>
-          {SCHEDULE_THEMES.map((v) => (<option key={v} value={v}>{tt(locale, `theme.${v}`)}</option>))}
-        </select>
       </label>
       <div>
         <button className="btn-primary" onClick={save} disabled={!loaded}>{tt(locale, "promo.save")}</button>

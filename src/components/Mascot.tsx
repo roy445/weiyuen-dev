@@ -28,46 +28,20 @@
 //   "pointing" (recommending something) → hero,
 //   "celebrating" (both arms up — click reactions) → cheer,
 //   "peeking" (the pet widget's minimized state) → hero.
-// `season` picks the seasonal illustration, following the APPROVED fox
-// three-view sheet (2026-12-01); every seasonal variant is its own
-// standalone drawing (integrated outfit, never a sticker overlay):
-//   "christmas" — Santa hat with the ears poking THROUGH it + red scarf +
-//     red coat with 2 gold buttons; sleeping wears a red nightcap instead.
-//   "halloween" — tilted witch hat BETWEEN the tall ears (orange band +
-//     gold buckle) + black cape; sleeping wears a dark-purple nightcap.
-//   "premium" — black vest + white shirt collar + black bow tie + 3 gold
-//     buttons; sleeping wears a black nightcap instead.
-//   "cute" and the festival seasons (spring-festival / lantern /
-//     dragon-boat / mid-autumn) — the base look: small warm orange scarf,
-//     no hat. There are no separate festival PNGs; the festival seasons
-//     reuse the cute illustrations.
-// Sleeping keeps its nightcap in every season: the nightcap REPLACES the
-// seasonal hat, never the outfit (the outfit stays on).
-//
-// Animation (2026-12-01, Wei: 「不要讓他一直動，點擊才會笑」): the fox
-// is STATIC by default — no idle float, blink, wave, typing, breathing,
-// cheer, lean, or drifting z's. The ONLY motion is the click/Enter/Space
-// celebrate: a happy pop (mascot-pop, 0.55s, once) with sparkles
-// (mascot-spark, 0.8s, once). The sleeping "z z" and thinking "?" bubble
-// are static text/bubbles. All motion is disabled under
-// prefers-reduced-motion by the global rule in globals.css.
-//
-// Locale: pass `locale` so the accessible name never shows Chinese on the
-// English site — en renders "A-Hu", zh-TW renders "阿狐 (A-Hu)". When the
-// prop is omitted the safe default is "A-Hu".
+// Seasonal variants (christmas / halloween / premium illustrations with
+// hats and outfits) are no longer selected: the theme system was removed
+// 2026-12-06 (redesign v3), so the base look is always used. The seasonal
+// PNG files still exist in public/mascot/; the nightcap rule below still
+// applies to the sleeping variant.
 
 import { useCallback, useState, type KeyboardEvent } from "react";
 import { Heart, Sparkles } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
-import type { ThemeId } from "@/lib/theme";
 
 export type MascotVariant = "wave" | "coding" | "sleeping" | "happy" | "thinking" | "pointing" | "celebrating" | "peeking";
-export type ThemeSeason = ThemeId;
-
 type MascotProps = {
   variant?: MascotVariant;
-  season?: ThemeSeason;
   size?: number;
   className?: string;
   title?: string;
@@ -89,23 +63,16 @@ const VARIANT_POSE: Record<MascotVariant, MascotPose> = {
   peeking: "hero",
 };
 
-/** Seasonal filename suffix; festival seasons reuse the cute (default) PNGs. */
-const SEASON_SUFFIX: Partial<Record<ThemeSeason, string>> = {
-  christmas: "-christmas",
-  halloween: "-halloween",
-  premium: "-premium",
-};
-
-/** Resolve one variant × season to its PNG in public/mascot/. */
-export function mascotSrc(variant: MascotVariant, season: ThemeSeason): string {
-  const pose = VARIANT_POSE[variant];
-  const suffix = SEASON_SUFFIX[season] ?? "";
-  return `/mascot/aju-${pose}${suffix}.png`;
+/** Resolve one variant to its PNG in public/mascot/. (Seasonal
+ * variants — -christmas / -halloween / -premium — are no longer selected:
+ * the theme system was removed 2026-12-06, so the base look is always
+ * used. The seasonal PNG files still exist in public/mascot/.) */
+export function mascotSrc(variant: MascotVariant): string {
+  return `/mascot/aju-${VARIANT_POSE[variant]}.png`;
 }
 
 export default function Mascot({
   variant = "wave",
-  season = "cute",
   size = 120,
   className,
   title,
@@ -115,7 +82,7 @@ export default function Mascot({
   const [popKey, setPopKey] = useState(0);
   const label = title ?? (locale === "zh-TW" ? `${MASCOT_NAME} (${MASCOT_NAME_EN})` : MASCOT_NAME_EN);
   const sleeping = variant === "sleeping";
-  const src = mascotSrc(variant, season);
+  const src = mascotSrc(variant);
 
   const pop = useCallback(() => {
     if (!interactive) return;

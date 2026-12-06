@@ -56,7 +56,7 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
     const inner = (
       <div className="card flex flex-col items-center gap-2 py-8 text-center" role="status">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ok-soft text-3xl text-ok" aria-hidden>✓</span>
-        <p className="text-lg font-bold">{t(locale, "orderSuccessTitle")}</p>
+        <p className="font-display text-lg font-bold tracking-tight">{t(locale, "orderSuccessTitle")}</p>
         <p className="max-w-md text-sm leading-relaxed text-muted">{t(locale, "orderSuccessText")}</p>
         <p className="mt-2 text-xs text-muted">WEIYUEN.DEV</p>
       </div>
@@ -83,7 +83,7 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
     return (
       <>
         <div className="card mt-6">
-          <h2 className="text-lg font-bold">{t(locale, "orderReviewTitle")}</h2>
+          <h2 className="font-display text-lg font-bold tracking-tight">{t(locale, "orderReviewTitle")}</h2>
           <p className="mt-1 text-sm text-muted">{t(locale, "orderReviewHint")}</p>
           <dl className="mt-4 space-y-3">
             {rows.map(([k, v]) => (

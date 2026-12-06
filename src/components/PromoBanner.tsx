@@ -2,21 +2,20 @@
 // 優惠公告）, bilingual, dismissible by visitors. The message and label are
 // plain text set by Wei; they NEVER contain a price or amount — the admin
 // UI says so and there is no price field anywhere. The banner only shows
-// when it is enabled, has a message, and (if it is tied to a theme) that
-// theme is the one currently active. Dismissal lasts for this page visit
+// when it is enabled and has a message. Dismissal lasts for this page visit
 // only (session state, no tracking).
+// (Theme tie-in removed 2026-12-06 with the theme system: `promo_theme`
+// no longer exists, the banner shows whenever it is enabled.)
 "use client";
 import { useState } from "react";
 import type { PromoInfo } from "@/lib/public-data";
-import type { ThemeId } from "@/lib/theme";
 import type { Locale } from "@/lib/i18n";
 
-export default function PromoBanner({ promo, theme, locale }: { promo: PromoInfo; theme: ThemeId; locale: Locale }) {
+export default function PromoBanner({ promo, locale }: { promo: PromoInfo; locale: Locale }) {
   const [dismissed, setDismissed] = useState(false);
   const message = locale === "zh-TW" ? promo.messageZh : promo.messageEn;
   const label = locale === "zh-TW" ? promo.labelZh : promo.labelEn;
   if (dismissed || !promo.enabled || !message.trim()) return null;
-  if (promo.theme && promo.theme !== theme) return null;
   return (
     <div className="banner-in bg-accent-soft" role="region" aria-label={locale === "zh-TW" ? "優惠公告" : "Announcement"}>
       <div className="mx-auto flex max-w-site items-center justify-center gap-3 px-4 py-2.5 text-sm">

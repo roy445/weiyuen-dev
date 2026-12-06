@@ -9,8 +9,8 @@ import { t } from "@/lib/i18n";
 // note; otherwise the default note for the visitor's language is shown.
 // Badge styles (redesign v2): online = ok green with a pulsing dot,
 // cooling = warn amber with a pulsing dot, waking = accent with a pulsing
-// dot, offline = muted surface with a still dot. All colors are theme
-// tokens (globals.css), so the badges recolor with the dark themes.
+// dot, offline = muted surface with a still dot. All colors are design
+// tokens (globals.css) of the single dark premium design.
 export type DemoStatusValue = "online" | "cooling" | "waking" | "offline";
 export function isDemoStatus(v: string | null | undefined): v is DemoStatusValue {
   return v === "online" || v === "cooling" || v === "waking" || v === "offline";

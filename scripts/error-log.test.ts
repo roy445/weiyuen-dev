@@ -1,5 +1,6 @@
-// Error-log catalog / formatting + schedule-validation unit checks
-// (src/lib/error-log-format.ts, src/lib/theme.ts isValidSchedulesJson).
+// Error-log catalog / formatting unit checks (src/lib/error-log-format.ts).
+// (The schedule-validation checks that lived here were removed 2026-12-06
+// with the whole theme system — isValidSchedulesJson no longer exists.)
 // Run: npx tsx scripts/error-log.test.ts
 import {
   ERROR_CODE_CATALOG,
@@ -8,7 +9,6 @@ import {
   formatTaipei,
   parseErrorDetail,
 } from "../src/lib/error-log-format";
-import { isValidSchedulesJson } from "../src/lib/theme";
 
 let passed = 0;
 let failed = 0;
@@ -47,13 +47,13 @@ check("formatTaipei null = empty", formatTaipei(null), "");
 const full = formatErrorLogLine({
   code: "E_ORIGIN_403",
   message: "來源不符，已阻擋儲存",
-  detail: JSON.stringify({ route: "/api/admin/settings", key: "site_theme", status: 403, origin: "present" }),
+  detail: JSON.stringify({ route: "/api/admin/settings", key: "site_status", status: 403, origin: "present" }),
   createdAt: new Date("2026-12-01T14:19:45.000Z"),
 });
 check(
   "copy line: full detail",
   full,
-  "[2026-12-01 22:19:45] E_ORIGIN_403 — 來源不符，已阻擋儲存（/api/admin/settings，key=site_theme，HTTP 403）",
+  "[2026-12-01 22:19:45] E_ORIGIN_403 — 來源不符，已阻擋儲存（/api/admin/settings，key=site_status，HTTP 403）",
 );
 check(
   "copy line: no detail = no parens",
@@ -70,22 +70,6 @@ check(
 check("parseErrorDetail parses JSON", JSON.stringify(parseErrorDetail(JSON.stringify({ route: "/x", status: 500 }))), JSON.stringify({ route: "/x", status: 500 }));
 check("parseErrorDetail null = {}", JSON.stringify(parseErrorDetail(null)), "{}");
 check("parseErrorDetail garbage = {}", JSON.stringify(parseErrorDetail("{nope")), "{}");
-
-// 6. Strict schedule validation: empty bounds must fail (the old server
-//    check only required strings, so an empty-date row passed validation
-//    but parseSchedules dropped it on read and the row silently vanished).
-const ok1 = JSON.stringify([{ theme: "christmas", start: "2026-12-01", end: "2026-12-26", enabled: true }]);
-check("schedules: valid full-date range", isValidSchedulesJson(ok1), true);
-check("schedules: valid recurring MM-DD range", isValidSchedulesJson(JSON.stringify([{ theme: "halloween", start: "10-01", end: "10-31", enabled: true }])), true);
-check("schedules: empty array is valid", isValidSchedulesJson("[]"), true);
-check("schedules: empty start rejected", isValidSchedulesJson(JSON.stringify([{ theme: "christmas", start: "", end: "2026-12-26", enabled: true }])), false);
-check("schedules: empty end rejected", isValidSchedulesJson(JSON.stringify([{ theme: "christmas", start: "2026-12-01", end: "", enabled: true }])), false);
-check("schedules: unknown theme rejected", isValidSchedulesJson(JSON.stringify([{ theme: "banana", start: "2026-12-01", end: "2026-12-26", enabled: true }])), false);
-check("schedules: month 13 rejected", isValidSchedulesJson(JSON.stringify([{ theme: "christmas", start: "2026-13-01", end: "2026-12-26", enabled: true }])), false);
-check("schedules: garbage date rejected", isValidSchedulesJson(JSON.stringify([{ theme: "christmas", start: "soon", end: "later", enabled: true }])), false);
-check("schedules: not JSON rejected", isValidSchedulesJson("not json"), false);
-check("schedules: not an array rejected", isValidSchedulesJson(JSON.stringify({ theme: "christmas" })), false);
-check("schedules: 21 rows rejected", isValidSchedulesJson(JSON.stringify(Array.from({ length: 21 }, () => ({ theme: "cute", start: "2026-01-01", end: "2026-01-02", enabled: true })))), false);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

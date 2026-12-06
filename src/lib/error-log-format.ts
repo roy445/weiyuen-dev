@@ -70,7 +70,7 @@ export function parseErrorDetail(raw: string | null): ErrorLogDetail {
 
 /**
  * One copyable line per log row, e.g.
- * [2026-12-01 22:19:45] E_ORIGIN_403 — 來源不符，已阻擋儲存（/api/admin/settings，key=site_theme，HTTP 403）
+ * [2026-12-01 22:19:45] E_ORIGIN_403 — 來源不符，已阻擋儲存（/api/admin/settings，key=site_status，HTTP 403）
  * The detail parenthetical only includes the parts that exist.
  */
 export function formatErrorLogLine(row: { code: string; message: string; detail: string | null; createdAt: Date | string | null }): string {
