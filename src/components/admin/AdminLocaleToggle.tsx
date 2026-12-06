@@ -18,7 +18,7 @@ export default function AdminLocaleToggle({ locale }: { locale: Locale }) {
           type="button"
           onClick={() => setLocale(l)}
           aria-pressed={locale === l}
-          className={locale === l ? "bg-accent px-2.5 py-1 text-white" : "px-2.5 py-1 text-muted hover:text-ink"}
+          className={locale === l ? "bg-accent px-2.5 py-1 text-onAccent" : "px-2.5 py-1 text-muted hover:text-ink"}
         >
           {l === "en" ? "EN" : "ZH"}
         </button>

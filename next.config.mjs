@@ -33,7 +33,12 @@ const nextConfig = {
           // CSP: Next.js needs 'unsafe-inline' for its own inline scripts/styles.
           // No visitor input is ever rendered as HTML (see SECURITY.md P-05),
           // so inline HTML injection has no execution path even if stored.
-          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
+          // Google Fonts (redesign v2 display type: Fredoka / Noto Sans TC /
+          // Nunito / JetBrains Mono / Caveat) needs its stylesheet + font
+          // hosts allow-listed — without them the fonts are blocked and the
+          // site falls back to system fonts (found by the 2026-12-06
+          // real-browser verification: CSP console errors on every page).
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
         ],
       },
     ];

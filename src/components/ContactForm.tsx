@@ -2,7 +2,6 @@
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
-import Mascot from "@/components/Mascot";
 const TYPES = ["website", "ai", "uiux", "bugfix", "feature", "collaboration", "other"] as const;
 const TYPE_LABEL: Record<string, { zh: string; en: string }> = {
   website: { zh: "Website Development", en: "Website Development" },
@@ -28,7 +27,7 @@ export default function ContactForm({ locale, contactEmail }: { locale: Locale; 
       setStatus("ok");
     } catch { setStatus("error"); setError(t(locale, "failed")); }
   }
-  if (status === "ok") return <div className="card flex flex-col items-center gap-2 py-8 text-center text-sm" role="status"><Mascot variant="happy" size={96} locale={locale} /><p className="font-medium">{t(locale, "success")}</p></div>;
+  if (status === "ok") return <div className="card flex flex-col items-center gap-2 py-8 text-center text-sm" role="status"><span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok-soft text-2xl text-ok" aria-hidden>✓</span><p className="font-medium">{t(locale, "success")}</p></div>;
   return (
     <form onSubmit={onSubmit} className="card mt-8 space-y-4">
       {contactEmail ? <p className="text-sm text-muted">{locale === "zh-TW" ? `送出後，我會以 ${contactEmail} 回覆你。` : `I'll reply from ${contactEmail}.`}</p> : null}

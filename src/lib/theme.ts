@@ -1,9 +1,12 @@
 // Site themes (WEIYUEN.DEV) — pure logic, no DB, no "use client".
 //
-// Themes: cute (default yellow-orange brand), christmas, halloween,
-// premium (professional, square buttons/cards — NOT the old black theme),
+// Themes: cute (default dark premium with warm orange accent — the
+// "cute" id is kept for compatibility; its label is now Dark Orange),
+// christmas, halloween, premium (professional, square buttons/cards),
 // gold / red / green (manual-only colour themes, 2026-12-05 — never in
-// DEFAULT_SCHEDULES and never offered as schedule themes).
+// DEFAULT_SCHEDULES and never offered as schedule themes). Redesign v2
+// (2026-12-06): every theme is a dark base with a different accent
+// variation (see globals.css); the resolution logic below is unchanged.
 // Resolution order (manual override always wins):
 //   1. manual override from site_settings `site_theme` (null/empty = auto)
 //   2. first enabled schedule in `theme_schedules` whose range contains today
@@ -23,7 +26,7 @@ export function isTheme(v: unknown): v is ThemeId {
 }
 
 export const THEME_META: Record<ThemeId, { zh: string; en: string }> = {
-  cute: { zh: "可愛黃橘", en: "Cute Yellow-Orange" },
+  cute: { zh: "深色橘", en: "Dark Orange" },
   "spring-festival": { zh: "春節", en: "Lunar New Year" },
   lantern: { zh: "元宵節", en: "Lantern Festival" },
   "dragon-boat": { zh: "端午節", en: "Dragon Boat Festival" },

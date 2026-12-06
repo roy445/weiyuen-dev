@@ -21,7 +21,7 @@ export default function PromoBanner({ promo, theme, locale }: { promo: PromoInfo
     <div className="banner-in bg-accent-soft" role="region" aria-label={locale === "zh-TW" ? "優惠公告" : "Announcement"}>
       <div className="mx-auto flex max-w-site items-center justify-center gap-3 px-4 py-2.5 text-sm">
         {label.trim() ? (
-          <span className="shrink-0 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-white">
+          <span className="shrink-0 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-onAccent">
             {label}
           </span>
         ) : null}
@@ -30,7 +30,7 @@ export default function PromoBanner({ promo, theme, locale }: { promo: PromoInfo
           type="button"
           onClick={() => setDismissed(true)}
           aria-label={locale === "zh-TW" ? "關閉公告" : "Dismiss announcement"}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-bold leading-none text-accent transition hover:bg-white/50"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-bold leading-none text-accent transition hover:bg-card"
         >
           ×
         </button>

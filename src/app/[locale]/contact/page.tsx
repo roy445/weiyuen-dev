@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 import ContactForm from "@/components/ContactForm";
+import PageHead from "@/components/PageHead";
 import { getSetting } from "@/lib/public-data";
 export const dynamic = "force-dynamic";
 export default async function ContactPage({ params }: { params: { locale: string } }) {
@@ -9,10 +10,11 @@ export default async function ContactPage({ params }: { params: { locale: string
   // Public contact email comes from site_settings (seeded default, editable in /admin/settings).
   const contactEmail = await getSetting("contact_email");
   return (
-    <div className="mx-auto max-w-site px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-bold">{t(locale, "contactTitle")}</h1>
-      <p className="mt-2 max-w-2xl text-muted">{t(locale, "contactIntro")}</p>
-      <ContactForm locale={locale} contactEmail={contactEmail} />
+    <div>
+      <PageHead kicker="Contact" title={t(locale, "contactTitle")} watermark="Contact" intro={t(locale, "contactIntro")} />
+      <div className="mx-auto max-w-site px-4 pb-16 pt-2 sm:px-6">
+        <ContactForm locale={locale} contactEmail={contactEmail} />
+      </div>
     </div>
   );
 }

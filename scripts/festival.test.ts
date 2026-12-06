@@ -24,17 +24,17 @@ function check(name: string, actual: unknown, expected?: unknown) {
 }
 
 // 1. CSS: festival keyframes + reduced-motion kill-switch exist, Christmas
-//    palette is deepened red-green (evergreen paper, cranberry honey,
-//    evergreen accent) and stays light (no dark paper token).
+//    palette is deepened red-green on a DARK base (redesign v2, 2026-12-06:
+//    dark evergreen paper, evergreen accent, cranberry honey).
 const css = readFileSync("src/app/globals.css", "utf8");
 for (const key of ["fest-snow-fall", "fest-snow-sway", "fest-twinkle", "fest-bat-fly", "fest-bat-flap"]) {
   check(`css: @keyframes ${key}`, css.includes(`@keyframes ${key}`));
 }
 check("css: reduced-motion hides .fest-decorations", css.includes(".fest-decorations { display: none !important; }"));
 const christmasBlock = css.split('[data-theme="christmas"]')[1]?.split("[data-theme=")[0] ?? "";
-check("css: christmas paper is evergreen-tinted", christmasBlock.includes("--paper: 242 250 242"));
-check("css: christmas accent is evergreen green", christmasBlock.includes("--accent: 22 110 66"));
-check("css: christmas honey is cranberry red", christmasBlock.includes("--honey: 178 44 36"));
+check("css: christmas paper is dark evergreen", christmasBlock.includes("--paper: 12 20 15"));
+check("css: christmas accent is evergreen green", christmasBlock.includes("--accent: 52 211 153"));
+check("css: christmas honey is cranberry red", christmasBlock.includes("--honey: 196 44 48"));
 
 // 2. Layout wiring: decorations render from the locale layout; the
 //    announcement banner still renders (the code layer used to sit next

@@ -14,12 +14,12 @@
 //
 // All user-supplied text is HTML-escaped before it enters an HTML body
 // (see escapeHtml in validation.ts); the plain-text body is raw text.
-// Templates are bilingual (zh-TW / en), yellow-orange cute branding with
-// 阿狐, and contain NO price or amount anywhere, by design.
+// Templates are bilingual (zh-TW / en), dark-premium branding (orange
+// header, no mascot since the 2026-12-06 redesign), and contain NO price
+// or amount anywhere, by design.
 
 import nodemailer from "nodemailer";
 import { escapeHtml } from "./validation";
-import { MASCOT_NAME, MASCOT_NAME_EN } from "./mascot";
 import { t, ORDER_TERM_KEYS, type Locale } from "./i18n";
 
 export type EmailResult = { ok: boolean; reason?: string };
@@ -70,14 +70,13 @@ export async function sendOrderEmail(opts: {
   }
 }
 
-// --- Branded template shell (yellow-orange cute, 阿狐 header) ---
+// --- Branded template shell (dark premium, orange header, no mascot) ---
 function shell(locale: Locale, title: string, bodyHtml: string): string {
-  const mascot = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
   return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Nunito','Noto Sans TC',system-ui,sans-serif;color:#473218;">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
 <div style="background:#FF9F1C;border-radius:24px 24px 0 0;padding:20px 24px;text-align:center;">
-<div style="font-size:28px;font-weight:800;color:#FFF8EC;">WEIYUEN.DEV</div>
-<div style="margin-top:4px;font-size:14px;color:#FFF8EC;">${mascot} · ${locale === "zh-TW" ? "把想法做成真正的產品" : "Building Ideas Into Real Products."}</div>
+<div style="font-size:28px;font-weight:800;color:#1A1206;">WEIYUEN.DEV</div>
+<div style="margin-top:4px;font-size:14px;color:#1A1206;">Wei · ${locale === "zh-TW" ? "把想法做成真正的產品" : "Building Ideas Into Real Products."}</div>
 </div>
 <div style="background:#ffffff;border:2px solid #FFD08A;border-top:none;border-radius:0 0 24px 24px;padding:24px;">
 <h1 style="margin:0 0 12px;font-size:20px;font-family:'Fredoka','Noto Sans TC',sans-serif;">${escapeHtml(title)}</h1>
@@ -92,7 +91,7 @@ function para(text: string): string {
 }
 
 function button(locale: Locale, url: string, label: string): string {
-  return `<p style="margin:20px 0;text-align:center;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#FF9F1C;color:#FFF8EC;font-weight:800;font-size:15px;text-decoration:none;padding:12px 28px;border-radius:999px;">${escapeHtml(label)}</a></p>
+  return `<p style="margin:20px 0;text-align:center;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#FF9F1C;color:#1A1206;font-weight:800;font-size:15px;text-decoration:none;padding:12px 28px;border-radius:999px;">${escapeHtml(label)}</a></p>
 <p style="margin:0 0 12px;line-height:1.6;font-size:13px;color:#8A7A68;">${locale === "zh-TW" ? "如果按鈕無法點擊，請複製以下連結到瀏覽器開啟：" : "If the button does not work, copy this link into your browser:"}<br><span style="word-break:break-all;">${escapeHtml(url)}</span></p>`;
 }
 

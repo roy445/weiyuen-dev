@@ -2,9 +2,8 @@ import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { projects, contactMessages, analyticsEvents, adminActivityLogs } from "@/lib/db/schema";
 import { eq, desc, gte, sql, count } from "drizzle-orm";
+import { LayoutDashboard, Inbox } from "lucide-react";
 import { AnimatedNumber } from "@/components/motion";
-import Mascot from "@/components/Mascot";
-import { MASCOT_NAME } from "@/lib/mascot";
 import { getAdminLocale, adminT, adminActivityLabel } from "@/lib/admin-i18n";
 export const dynamic = "force-dynamic";
 function Stat({ label, value }: { label: string; value: number | string }) {
@@ -13,7 +12,6 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 export default async function AdminDashboard() {
   const locale = getAdminLocale();
   const t = (key: string) => adminT(locale, key);
-  const mascotName = MASCOT_NAME;
   let stats = { total: 0, published: 0, drafts: 0, messages: 0, unread: 0, today: 0, week: 0, month: 0 };
   let recentMessages: { id: string; publicId: string; name: string; type: string; createdAt: Date | null }[] = [];
   let topProjects: { slug: string; views: number }[] = [];
@@ -34,10 +32,10 @@ export default async function AdminDashboard() {
   return (
     <div>
       <div className="card flex items-center gap-4 bg-sunny-soft">
-        <Mascot variant="coding" size={84} className="shrink-0" locale={locale} />
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent text-onAccent" aria-hidden><LayoutDashboard size={28} /></span>
         <div>
           <h1 className="text-2xl font-bold">{t("nav.dashboard")}</h1>
-          <p className="mt-1 text-sm text-muted">{t("dash.intro").replace("{NAME}", mascotName)}</p>
+          <p className="mt-1 text-sm text-muted">{t("dash.intro")}</p>
         </div>
       </div>
       <section className="card mt-6" aria-label={t("dash.quickTitle")}>
@@ -54,7 +52,7 @@ export default async function AdminDashboard() {
       </div>
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="card"><h2 className="font-semibold">{t("dash.recentRequests")}</h2>
-          {recentMessages.length === 0 ? <div className="mt-3 flex items-center gap-3 text-sm text-muted"><Mascot variant="happy" size={56} className="shrink-0" locale={locale} /><p>{t("dash.noMessages").replace("{NAME}", mascotName)}</p></div> : <ul className="mt-3 space-y-2 text-sm">{recentMessages.map((m) => (<li key={m.id}><Link href="/admin/messages" className="hover:underline"><span className="font-medium">{m.name}</span> · {m.type} · {m.publicId}</Link></li>))}</ul>}
+          {recentMessages.length === 0 ? <div className="mt-3 flex items-center gap-3 text-sm text-muted"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent" aria-hidden><Inbox size={20} /></span><p>{t("dash.noMessages")}</p></div> : <ul className="mt-3 space-y-2 text-sm">{recentMessages.map((m) => (<li key={m.id}><Link href="/admin/messages" className="hover:underline"><span className="font-medium">{m.name}</span> · {m.type} · {m.publicId}</Link></li>))}</ul>}
           <Link href="/admin/messages" className="mt-4 inline-block text-sm text-accent hover:underline">{t("dash.viewInbox")}</Link>
         </section>
         <section className="card"><h2 className="font-semibold">{t("dash.topProjects")}</h2>

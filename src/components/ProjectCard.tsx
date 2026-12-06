@@ -11,14 +11,14 @@ export type PublicProject = {
   categorySlug: string | null; title: string; summary: string | null;
   demoUrl?: string | null; demoStatus?: string; demoStatusMessageZh?: string | null; demoStatusMessageEn?: string | null;
 };
-// Whole-card link (DEMO preview style): rounded-xl, 1px border, soft lift
-// + light sweep on hover, font-display cover placeholder, a status pill and
+// Whole-card link (redesign v2): rounded-2xl, 1px border, soft lift +
+// light sweep on hover, font-display cover placeholder, a status pill and
 // a demo-status pill for every state, rounded-md tags, and an accent
 // "view project →" row at the bottom.
 export default function ProjectCard({ p, locale }: { p: PublicProject; locale: Locale }) {
   const cat = p.categorySlug ? CATEGORY_LABEL[p.categorySlug] : null;
   return (
-    <article className="lift shine group overflow-hidden rounded-xl border border-line bg-card hover:border-accent">
+    <article className="lift shine group overflow-hidden rounded-2xl border border-line bg-card hover:border-accent">
       <Link href={`/${locale}/projects/${p.slug}`} className="block" aria-label={`${t(locale, "viewProject")}: ${p.title}`}>
         <div className="relative aspect-[16/9] overflow-hidden bg-surface">
           {p.coverImageUrl ? (

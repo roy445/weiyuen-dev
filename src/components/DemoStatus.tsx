@@ -7,9 +7,10 @@ import { t } from "@/lib/i18n";
 // Statuses: online 正常 / cooling 冷卻中 / waking 喚醒中 / offline 暫時離線.
 // A custom message set by the admin in either language wins over the default
 // note; otherwise the default note for the visitor's language is shown.
-// Badge styles mirror the DEMO preview: online = ok green with a pulsing
-// dot, cooling = warn amber with a pulsing dot, waking = accent with a
-// pulsing dot, offline = muted surface with a still dot.
+// Badge styles (redesign v2): online = ok green with a pulsing dot,
+// cooling = warn amber with a pulsing dot, waking = accent with a pulsing
+// dot, offline = muted surface with a still dot. All colors are theme
+// tokens (globals.css), so the badges recolor with the dark themes.
 export type DemoStatusValue = "online" | "cooling" | "waking" | "offline";
 export function isDemoStatus(v: string | null | undefined): v is DemoStatusValue {
   return v === "online" || v === "cooling" || v === "waking" || v === "offline";

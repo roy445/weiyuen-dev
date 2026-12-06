@@ -3,14 +3,12 @@ import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 import FestivalDecorations from "@/components/FestivalDecorations";
 import Footer from "@/components/Footer";
-import Mascot from "@/components/Mascot";
-import PetWidget from "@/components/PetWidget";
 import BackToTop from "@/components/BackToTop";
 import PromoBanner from "@/components/PromoBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
-import { PageFade } from "@/components/motion";
+import { PageFade, ScrollProgress } from "@/components/motion";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { getSetting, getSiteStatus, getVisibleProjects, getEffectiveTheme, getPromo } from "@/lib/public-data";
+import { getSetting, getSiteStatus, getEffectiveTheme, getPromo } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +31,8 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale: Locale = params.locale;
-  const [githubUrl, email, site, visibleProjects, themeInfo, promo] = await Promise.all([
-    getSetting("github_url"), getSetting("contact_email"), getSiteStatus(), getVisibleProjects(locale), getEffectiveTheme(), getPromo(),
+  const [githubUrl, email, site, themeInfo, promo] = await Promise.all([
+    getSetting("github_url"), getSetting("contact_email"), getSiteStatus(), getEffectiveTheme(), getPromo(),
   ]);
   const { theme } = themeInfo;
   const customMessage = locale === "zh-TW" ? site.messageZh : site.messageEn;
@@ -45,7 +43,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     return (
       <div className="mx-auto flex min-h-screen max-w-site flex-col items-center justify-center px-4 text-center sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">WEIYUEN.DEV</p>
-        <Mascot variant="sleeping" season={theme} size={128} className="mt-6" locale={locale} />
+        <span className="mt-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-accent font-display text-3xl font-bold text-onAccent" aria-hidden>W.</span>
         <div className="mt-4 flex items-center gap-3">
           <span className={`h-2.5 w-2.5 rounded-full ${site.status === "maintenance" ? "bg-warn" : "bg-accent"}`} />
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
@@ -60,6 +58,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <>
       <AnalyticsTracker />
+      <ScrollProgress />
       {site.status === "warming" ? (
         <div className="border-b border-line bg-warn-soft px-4 py-2 text-center text-xs font-medium text-warn sm:text-sm" role="status">
           <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-warn align-middle" />
@@ -68,19 +67,14 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       ) : null}
       <PromoBanner promo={promo} theme={theme} locale={locale} />
       <Nav locale={locale} />
-      {/* Festival decorations (Christmas trees + snow + string lights /
-          Halloween moon + bats + pumpkins): visual only, driven by the
-          resolved theme. Rendered after Nav so the top light garland
-          (z-41) sits above the sticky nav (z-40) and below the pet (z-50). */}
+      {/* Festival decorations (snow + string lights / Halloween moon + bats
+          + pumpkins): visual only, driven by the resolved theme. Rendered
+          after Nav so the top light garland (z-41) sits above the floating
+          capsule nav (z-40). */}
       <FestivalDecorations theme={theme} />
       <main className="min-h-[70vh]"><PageFade>{children}</PageFade></main>
-      <Footer locale={locale} githubUrl={githubUrl} email={email} season={theme} />
+      <Footer locale={locale} githubUrl={githubUrl} email={email} />
       <BackToTop locale={locale} />
-      {/* 阿狐 bottom-right pet: introduces Wei and recommends real site
-          sections / visible projects. Only real, published projects are
-          passed in — drafts (e.g. FLUXKIT) are never recommended. The pet
-          dresses up with the current theme (Santa hat / witch hat / bow tie). */}
-      <PetWidget locale={locale} season={theme} projects={visibleProjects.map((p) => ({ slug: p.slug, title: p.title }))} />
     </>
   );
 }

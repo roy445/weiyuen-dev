@@ -1,10 +1,17 @@
 import type { Config } from "tailwindcss";
 
-// Colors resolve through CSS variables (see src/app/globals.css: :root and
-// [data-theme="..."]) so the admin theme switcher recolors the whole site
-// without touching any component. Variables hold "R G B" triplets so
-// Tailwind opacity modifiers (bg-paper/95, hover:border-accent/40) keep
-// working via rgb(var(--x) / <alpha-value>).
+/* Tailwind 3.4.6 config — redesign v2 (2026-12-06): dark premium base.
+   Colors resolve through the CSS variables in src/app/globals.css, so
+   switching the `data-theme` attribute recolors the whole site. The `v`
+   helper is unchanged; `--on-accent` / `--on-honey` give dark text on the
+   bright accent/honey backgrounds (contrast-safe buttons).
+
+   Class-name note (verified 2026-12-06 with a Tailwind test build):
+   camelCase keys generate camelCase classes ONLY (accentSoft ->
+   bg-accentSoft, never bg-accent-soft). The nested { DEFAULT, soft, hover }
+   form generates the kebab classes the components actually use
+   (bg-accent-soft, bg-accent-hover). Both forms are defined so every
+   existing class keeps working. */
 const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 const config: Config = {
@@ -12,56 +19,38 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Cute illustration style (Wei's 2026-11-29 override of the earlier black theme):
-        // warm cream background, warm brown-gray text, yellow-orange primary.
-        // Yellow-orange only: no purple gradients, no heavy glassmorphism, no glow, no dark theme.
-        ink: v("ink"), // warm dark brown primary text
-        muted: v("muted"), // warm gray-brown secondary text
-        accent: v("accent"), // deep orange (links / small text)
-        accentHover: v("accent-hover"),
-        accentSoft: v("accent-soft"), // soft accent tint (badges / highlights)
+        paper: v("paper"), surface: v("surface"), card: v("card"),
+        ink: v("ink"), muted: v("muted"),
+        accent: { DEFAULT: v("accent"), hover: v("accent-hover"), soft: v("accent-soft") },
+        accentHover: v("accent-hover"), accentSoft: v("accent-soft"),
+        onAccent: v("on-accent"),
+        honey: { DEFAULT: v("honey"), hover: v("honey-hover") },
+        honeyHover: v("honey-hover"), onHoney: v("on-honey"),
+        line: v("line"),
         warn: { soft: v("warn-soft"), DEFAULT: v("warn") },
         danger: { soft: v("danger-soft"), DEFAULT: v("danger") },
         ok: { soft: v("ok-soft"), DEFAULT: v("ok") },
-        honey: v("honey"), // primary yellow-orange (buttons)
-        honeyHover: v("honey-hover"),
-        line: v("line"), // warm tan border
-        paper: v("paper"), // warm cream page background
-        surface: v("surface"), // slightly deeper cream section background
-        card: v("card"), // near-white warm card
-        sunny: { soft: v("sunny-soft"), DEFAULT: v("sunny") }, // pastel yellow
-        butter: { soft: v("butter-soft"), DEFAULT: v("butter") }, // pastel amber
-        mint: { soft: v("mint-soft"), DEFAULT: v("mint") }, // tiny secondary only
-        tang: { soft: v("tang-soft"), DEFAULT: v("tang") }, // soft orange tint
+        sunny: { soft: v("sunny-soft"), DEFAULT: v("sunny") },
+        butter: { soft: v("butter-soft"), DEFAULT: v("butter") },
+        mint: { soft: v("mint-soft"), DEFAULT: v("mint") },
+        tang: { soft: v("tang-soft"), DEFAULT: v("tang") },
       },
       fontFamily: {
-        // Cute + professional: rounded display headings (Fredoka for Latin,
-        // Noto Sans TC for CJK), friendly rounded body (Nunito), code
-        // (JetBrains Mono) — all with system fallbacks if Google Fonts
-        // is unreachable.
-        sans: ["Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         display: ["Fredoka", "Noto Sans TC", "system-ui", "sans-serif"],
+        sans: ["Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        hand: ["Caveat", "Noto Sans TC", "cursive"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
         mono2: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       maxWidth: { site: "72rem" },
       borderRadius: {
-        // DEMO cute scale: plump rounded corners (premium overrides these
-        // via --radius-btn / --radius-card / --radius-input in globals.css).
-        md: "0.75rem",
-        lg: "1rem",
-        xl: "1.375rem",
-        "2xl": "1.75rem",
-        "3xl": "2.25rem",
-        "4xl": "2rem",
-        // Hand-drawn / sticker-style irregular corners (illustration frames).
-        doodle: "255px 15px 225px 15px / 15px 225px 15px 255px",
-        doodle2: "15px 225px 15px 255px / 225px 15px 255px 15px",
+        btn: "var(--radius-btn)",
+        card: "var(--radius-card)",
+        input: "var(--radius-input)",
       },
       boxShadow: {
-        soft: "0 8px 30px rgba(61, 44, 30, 0.08)",
-        pop: "0 12px 36px rgba(249, 115, 22, 0.20)",
-        sticker: "5px 5px 0 rgba(61, 44, 30, 0.10)",
-        stickerHard: "6px 6px 0 #FFE08A",
+        soft: "0 8px 30px rgba(0, 0, 0, 0.45)",
+        warm: "0 20px 38px -18px rgb(255 159 28 / 0.35)",
       },
     },
   },

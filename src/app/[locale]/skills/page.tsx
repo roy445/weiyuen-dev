@@ -1,19 +1,34 @@
 import { notFound } from "next/navigation";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { getSkills, getEffectiveTheme } from "@/lib/public-data";
+import { getSkills } from "@/lib/public-data";
 import SkillBlock from "@/components/SkillBlock";
+import PageHead from "@/components/PageHead";
+import { Reveal, SkillCloud, DecodeText } from "@/components/motion";
 export const dynamic = "force-dynamic";
 export default async function SkillsPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
-  const [skills, themeInfo] = await Promise.all([getSkills(locale), getEffectiveTheme()]);
-  const { theme } = themeInfo;
+  const skills = await getSkills(locale);
   return (
-    <div className="mx-auto max-w-site px-4 py-14 sm:px-6">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "skills")}</p>
-      <h1 className="font-display mt-3 text-4xl font-bold sm:text-5xl">{t(locale, "skills")}</h1>
-      <p className="mt-3 max-w-2xl leading-relaxed text-muted">{t(locale, "skillsIntro")}</p>
-      <div className="mt-8"><SkillBlock skills={skills} locale={locale} noSkillsText={t(locale, "noSkills")} season={theme} /></div>
+    <div>
+      <PageHead kicker="Skills" title={t(locale, "skills")} watermark="Skills" intro={t(locale, "skillsIntro")} />
+      <div className="mx-auto max-w-site px-4 pb-16 pt-10 sm:px-6">
+        {skills.length > 0 ? (
+          <Reveal>
+            <SkillCloud
+              items={skills.map((s) => ({ name: s.name, icon: s.icon }))}
+              pauseLabel={t(locale, "cloudPause")}
+              resumeLabel={t(locale, "cloudResume")}
+            />
+          </Reveal>
+        ) : null}
+        <div className="mt-10">
+          <Reveal>
+            <DecodeText as="h2" text={locale === "zh-TW" ? "全部技術" : "All Skills"} className="font-display text-2xl font-bold sm:text-3xl" />
+          </Reveal>
+          <div className="mt-6"><SkillBlock skills={skills} locale={locale} noSkillsText={t(locale, "noSkills")} /></div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,25 +1,28 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Sparkles, ChevronDown } from "lucide-react";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { getVisibleProjects, getSkills, getServices, getAbout, getEffectiveTheme } from "@/lib/public-data";
+import { getVisibleProjects, getSkills, getServices, getAbout } from "@/lib/public-data";
 import { CATEGORY_LABEL } from "@/lib/utils";
 import ProjectCard from "@/components/ProjectCard";
-import Mascot from "@/components/Mascot";
 import ReferralSection from "@/components/ReferralSection";
 import SkillBlock from "@/components/SkillBlock";
 import ServiceBlock from "@/components/ServiceBlock";
 import EmptyNote from "@/components/EmptyNote";
-import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
-import { Reveal, Squish, Stagger, StaggerItem } from "@/components/motion";
+import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax } from "@/components/motion";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-function SectionHead({ title, action }: { title: string; action?: React.ReactNode }) {
+// Section head (redesign v2): faint English watermark behind the title,
+// decode heading, optional "view all" action.
+function SectionHead({ title, watermark, action }: { title: string; watermark: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <h2 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h2>
-      {action}
+    <div className="relative mb-6">
+      <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-5xl font-bold uppercase leading-none sm:text-6xl">{watermark}</span>
+      <div className="relative flex items-end justify-between gap-4">
+        <DecodeText as="h2" text={title} className="font-display text-2xl font-bold sm:text-3xl" />
+        {action}
+      </div>
     </div>
   );
 }
@@ -27,33 +30,37 @@ function SectionHead({ title, action }: { title: string; action?: React.ReactNod
 export default async function HomePage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
-  const [projects, skills, services, about, themeInfo] = await Promise.all([
-    getVisibleProjects(locale), getSkills(locale), getServices(locale), getAbout(locale), getEffectiveTheme(),
+  const [projects, skills, services, about] = await Promise.all([
+    getVisibleProjects(locale), getSkills(locale), getServices(locale), getAbout(locale),
   ]);
-  const { theme } = themeInfo;
   const featured = projects.filter((p) => p.featured);
   const heroText = about.hero_text || t(locale, "heroIntro");
-  const mascotName = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
   const latest = projects.filter((p) => p.showOnHome).slice(0, 6);
+  // Honest numbers only — counted from the real database, never invented.
+  const demosOnline = projects.filter((p) => p.demoStatus === "online").length;
   return (
     <div>
-      {/* Hero (DEMO preview style): polka-dot grid + drifting glow blobs,
-          role-line kicker, WEIYUEN.DEV as the H1, font-display tagline,
-          sparkle pill + availability pill, full-width 阿狐 figure with a
-          rotated caption chip. No doodle frame, no floating ✦ spans. */}
-      <section className="relative mx-auto max-w-site overflow-hidden px-4 pb-5 pt-4 sm:px-6 sm:pt-10">
+      {/* Hero (redesign v2): full-viewport, dark. Giant outlined WEIYUEN.DEV
+          watermark drifting on parallax behind the content, polka-dot grid
+          + drifting glow blobs, role-line kicker, H1, tagline, hero text,
+          status pill (only when every visible demo is online), availability
+          pill, CTAs, honest stats, scroll hint. No mascot. */}
+      <section className="relative mx-auto flex min-h-[calc(100svh-5rem)] max-w-site flex-col justify-center overflow-hidden px-4 pb-16 pt-10 sm:px-6">
         <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="hero-glow pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full" />
         <div aria-hidden="true" className="hero-glow-amber pointer-events-none absolute -right-16 top-16 h-72 w-72 rounded-full" />
-        <Stagger className="relative grid items-center gap-6 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        <HeroParallax className="pointer-events-none absolute inset-x-0 top-2 sm:top-6" amount={70}>
+          <span aria-hidden className="hero-outline block whitespace-nowrap text-center font-display text-[16.5vw] font-bold leading-none tracking-tight">WEIYUEN.DEV</span>
+        </HeroParallax>
+        <Stagger className="relative">
           <div>
             <StaggerItem><p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "roleLine")}</p></StaggerItem>
-            <StaggerItem><h1 className="font-display mt-3 text-5xl font-bold leading-[1.02] sm:text-7xl">WEIYUEN.DEV</h1></StaggerItem>
+            <StaggerItem><h1 className="font-display mt-3 text-5xl font-black leading-[1.02] sm:text-7xl">WEIYUEN<span className="text-accent">.DEV</span></h1></StaggerItem>
             <StaggerItem><p className="font-display mt-4 max-w-2xl text-2xl font-medium leading-snug sm:text-3xl">{t(locale, "tagline")}</p></StaggerItem>
             <StaggerItem><p className="mt-3 max-w-2xl leading-relaxed text-muted">{heroText}</p></StaggerItem>
             <StaggerItem>
               <p className="mt-6 inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft px-4 py-2 text-sm font-medium text-accent">
-                <Sparkles size={15} className="bob shrink-0" aria-hidden="true" />
+                <Sparkles size={15} className="shrink-0" aria-hidden="true" />
                 <span className="min-w-0">{t(locale, "heroSparkle")}</span>
               </p>
             </StaggerItem>
@@ -65,52 +72,54 @@ export default async function HomePage({ params }: { params: { locale: string } 
                 </p>
               </StaggerItem>
             ) : null}
-            <StaggerItem><Squish className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/${locale}/projects`} className="btn-primary">{t(locale, "explore")} <ArrowRight size={16} /></Link>
-              <Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link>
-            </Squish></StaggerItem>
+            {projects.length > 0 && demosOnline === projects.length ? (
+              <StaggerItem>
+                <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-sm">
+                  <span className="pulse-dot-accent h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span className="min-w-0">{t(locale, "allDemosOnline")}</span>
+                </p>
+              </StaggerItem>
+            ) : null}
+            <StaggerItem>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Magnetic><Link href={`/${locale}/projects`} className="btn-primary">{t(locale, "explore")} <ArrowRight size={16} /></Link></Magnetic>
+                <Magnetic><Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link></Magnetic>
+              </div>
+            </StaggerItem>
+            <StaggerItem>
+              <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statProjects")}</dt>
+                  <dd className="mt-1 font-display text-3xl font-bold">{projects.length}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statSkills")}</dt>
+                  <dd className="mt-1 font-display text-3xl font-bold">{skills.length}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statDemosOnline")}</dt>
+                  <dd className="mt-1 font-display text-3xl font-bold">{demosOnline}</dd>
+                </div>
+              </dl>
+            </StaggerItem>
           </div>
-          <StaggerItem className="relative mx-auto w-full max-w-sm lg:max-w-none">
-            <figure className="pop-in relative">
-              <span className="mx-auto block w-fit">
-                <Mascot variant="wave" season={theme} size={320} locale={locale} />
-              </span>
-              <figcaption className="absolute -bottom-3 left-6 -rotate-3 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-white shadow-[0_10px_20px_-8px_rgb(180_110_20/0.6)]">
-                {mascotName} · {t(locale, "mascotKicker")}
-              </figcaption>
-            </figure>
-          </StaggerItem>
         </Stagger>
+        <p className="relative mt-12 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted">
+          <ChevronDown size={14} className="animate-bounce" aria-hidden="true" />{t(locale, "scrollHint")}
+        </p>
       </section>
 
       <div className="mx-auto max-w-site px-4 sm:px-6">
-        {/* Meet 阿狐 */}
-        <Reveal className="mt-12 sm:mt-16">
-          <section aria-label={mascotName}>
-            <SectionHead title={t(locale, "mascotMeet")} />
-            <p className="-mt-3 mb-6 max-w-2xl leading-relaxed text-muted">{t(locale, "mascotIntro")}</p>
-            <div className="grid gap-6 sm:grid-cols-2">
-              <figure className="rounded-2xl border border-line bg-card p-4">
-                <span className="mx-auto block w-fit"><Mascot variant="coding" season={theme} size={300} locale={locale} /></span>
-                <figcaption className="mt-3 text-center text-sm font-semibold text-accent">{mascotName} · {t(locale, "mascotCodingCaption")}</figcaption>
-              </figure>
-              <figure className="rounded-2xl border border-line bg-card p-4">
-                <span className="mx-auto block w-fit"><Mascot variant="sleeping" season={theme} size={300} locale={locale} /></span>
-                <figcaption className="mt-3 text-center text-sm font-semibold text-accent">{mascotName} · {t(locale, "mascotSleepCaption")}</figcaption>
-              </figure>
-            </div>
-          </section>
-        </Reveal>
-
         {/* Featured projects */}
         <Reveal className="mt-12 sm:mt-16">
           <section>
             <SectionHead
               title={t(locale, "featured")}
+              watermark="Featured"
               action={<Link href={`/${locale}/projects`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
             {featured.length === 0 && projects.length === 0 ? (
-              <EmptyNote locale={locale} season={theme}>{t(locale, "noProjects")}</EmptyNote>
+              <EmptyNote locale={locale}>{t(locale, "noProjects")}</EmptyNote>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {(featured.length ? featured : projects).slice(0, 6).map((p) => (<ProjectCard key={p.slug} p={p} locale={locale} />))}
@@ -119,17 +128,17 @@ export default async function HomePage({ params }: { params: { locale: string } 
           </section>
         </Reveal>
 
-        {/* Latest (projects flagged showOnHome in admin — same as the DEMO
-            preview; hidden when there is nothing flagged). */}
+        {/* Latest (projects flagged showOnHome in admin — hidden when there
+            is nothing flagged). */}
         {latest.length > 0 ? (
           <Reveal className="mt-12 sm:mt-16">
             <section>
-              <SectionHead title={t(locale, "latest")} />
-              <div className="divide-y divide-line rounded-xl border border-line bg-card">
+              <SectionHead title={t(locale, "latest")} watermark="Latest" />
+              <div className="divide-y divide-line rounded-2xl border border-line bg-card">
                 {latest.map((p) => {
                   const cat = p.categorySlug ? CATEGORY_LABEL[p.categorySlug] : null;
                   return (
-                    <Link key={p.slug} href={`/${locale}/projects/${p.slug}`} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-surface">
+                    <Link key={p.slug} href={`/${locale}/projects/${p.slug}`} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-surface">
                       <span>
                         <span className="font-medium">{p.title}</span>
                         <span className="block text-sm text-muted">{cat ? (locale === "zh-TW" ? cat.zh : cat.en) : ""}</span>
@@ -148,9 +157,10 @@ export default async function HomePage({ params }: { params: { locale: string } 
           <section>
             <SectionHead
               title={t(locale, "skills")}
+              watermark="Skills"
               action={<Link href={`/${locale}/skills`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
-            <SkillBlock skills={skills.slice(0, 6)} locale={locale} noSkillsText={t(locale, "noSkills")} season={theme} />
+            <SkillBlock skills={skills.slice(0, 6)} locale={locale} noSkillsText={t(locale, "noSkills")} />
           </section>
         </Reveal>
 
@@ -159,18 +169,19 @@ export default async function HomePage({ params }: { params: { locale: string } 
           <section>
             <SectionHead
               title={t(locale, "services")}
+              watermark="Services"
               action={<Link href={`/${locale}/services`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
-            <ServiceBlock services={services.slice(0, 4)} locale={locale} noServicesText={t(locale, "noServices")} season={theme} />
+            <ServiceBlock services={services.slice(0, 4)} locale={locale} noServicesText={t(locale, "noServices")} />
           </section>
         </Reveal>
 
-        {/* Collaborate accent band (replaces the old sunny-soft contact card). */}
+        {/* Collaborate band (dark orange, dark text on the bright accent). */}
         <Reveal className="mt-12 sm:mt-16">
-          <section className="shine rounded-2xl bg-accent px-6 py-10 text-white sm:px-10">
-            <h2 className="font-display text-2xl font-semibold sm:text-3xl">{t(locale, "collaborateTitle")}</h2>
-            <p className="mt-3 max-w-xl opacity-90">{t(locale, "collaborateBody")}</p>
-            <Link href={`/${locale}/contact`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-white px-6 py-3 font-medium text-accent transition hover:opacity-90 active:scale-[0.97]">
+          <section className="shine rounded-2xl bg-accent px-6 py-10 text-onAccent sm:px-10">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">{t(locale, "collaborateTitle")}</h2>
+            <p className="mt-3 max-w-xl opacity-80">{t(locale, "collaborateBody")}</p>
+            <Link href={`/${locale}/contact`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-paper px-6 py-3 font-medium text-ink transition hover:opacity-90 active:scale-[0.97]">
               {t(locale, "contactMe")}
             </Link>
           </section>
@@ -179,7 +190,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
         {/* Collaboration referral: introduce Wei with verified facts only and
             invite visitors to recommend him. */}
         <Reveal className="mt-12 pb-16 sm:mt-16">
-          <ReferralSection locale={locale} season={theme} />
+          <ReferralSection locale={locale} />
         </Reveal>
       </div>
     </div>

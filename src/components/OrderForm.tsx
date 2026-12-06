@@ -3,8 +3,6 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
-import Mascot from "@/components/Mascot";
-import { MASCOT_NAME, MASCOT_NAME_EN } from "@/lib/mascot";
 import OrderTerms from "@/components/OrderTerms";
 
 type FormState = {
@@ -40,7 +38,6 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const mascotName = locale === "zh-TW" ? MASCOT_NAME : MASCOT_NAME_EN;
 
   async function submit() {
     setStatus("sending"); setError("");
@@ -58,10 +55,10 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
   if (step === "success") {
     const inner = (
       <div className="card flex flex-col items-center gap-2 py-8 text-center" role="status">
-        <Mascot variant="celebrating" size={120} locale={locale} />
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ok-soft text-3xl text-ok" aria-hidden>✓</span>
         <p className="text-lg font-bold">{t(locale, "orderSuccessTitle")}</p>
         <p className="max-w-md text-sm leading-relaxed text-muted">{t(locale, "orderSuccessText")}</p>
-        <p className="mt-2 text-xs text-muted">{mascotName}</p>
+        <p className="mt-2 text-xs text-muted">WEIYUEN.DEV</p>
       </div>
     );
     if (reduce) return inner;

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { getOrderByToken, getEffectiveTheme } from "@/lib/public-data";
+import { getOrderByToken } from "@/lib/public-data";
 import { isOrderExpired } from "@/lib/orders";
-import { MASCOT_NAME_EN } from "@/lib/mascot";
-import Mascot from "@/components/Mascot";
 import OrderForm from "@/components/OrderForm";
 import OrderTerms from "@/components/OrderTerms";
 
@@ -34,7 +33,7 @@ const TYPE_KEY: Record<string, string> = {
 function Notice({ locale, title, text }: { locale: Locale; title: string; text: string }) {
   return (
     <div className="card mt-6 flex flex-col items-center gap-2 py-8 text-center">
-      <Mascot variant="sleeping" size={96} locale={locale} />
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-warn-soft text-warn" aria-hidden><AlertCircle size={28} /></span>
       <p className="text-lg font-bold">{title}</p>
       <p className="max-w-md text-sm leading-relaxed text-muted">{text}</p>
       <Link href={`/${locale}/contact`} className="btn-primary mt-2">{t(locale, "contactMe")}</Link>
@@ -47,7 +46,6 @@ export default async function OrderPage({ params }: { params: { locale: string; 
   const locale: Locale = params.locale;
   const token = decodeURIComponent(params.token ?? "");
   const order = await getOrderByToken(token);
-  const { theme } = await getEffectiveTheme();
 
   // Invalid token → the same generic not-found as every other failure:
   // nothing about any order is ever revealed here (no enumeration).
@@ -72,12 +70,9 @@ export default async function OrderPage({ params }: { params: { locale: string; 
   if (order.status === "invited") {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <div className="flex items-start gap-3">
-          <Mascot variant="wave" season={theme} size={72} className="shrink-0" locale={locale} />
-          <div>
-            <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{t(locale, "orderIntro")}</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{t(locale, "orderIntro")}</p>
         </div>
         <OrderForm locale={locale} token={token} />
         <OrderTerms locale={locale} />
@@ -101,7 +96,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <div className="flex items-start gap-3">
-        <Mascot variant="happy" season={theme} size={72} className="shrink-0" locale={locale} />
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok" aria-hidden><CheckCircle2 size={26} /></span>
         <div>
           <h1 className="text-2xl font-bold">{t(locale, "orderTitle")}</h1>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t(locale, "orderLocked")}</p>
@@ -126,7 +121,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
         </dl>
       </div>
       <OrderTerms locale={locale} />
-      <p className="mt-6 text-center text-xs text-muted">{MASCOT_NAME_EN} · WEIYUEN.DEV</p>
+      <p className="mt-6 text-center text-xs text-muted">WEIYUEN.DEV</p>
     </div>
   );
 }

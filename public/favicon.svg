@@ -1,37 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="阿狐 (A-Hu)">
-  <!-- Favicon 阿狐 — fox face (2026-12-01, approved fox three-view sheet):
-       tall pointy ears with cream inner ears, small friendly oval eyes,
-       small brown nose, cream cheeks, warm blush, warm dark-brown outline. -->
-  <rect width="64" height="64" rx="14" fill="#FFF8EC"/>
-  <defs>
-    <clipPath id="ahu-face"><circle cx="32" cy="34" r="24"/></clipPath>
-  </defs>
-  <g stroke-linejoin="round">
-    <path d="M17 18 L23 2 Q24 0 26 2 L33 14 Q24 12 17 18 Z" fill="#FF9F1C" stroke="#7C3410" stroke-width="2"/>
-    <path d="M21 14 L24 6 L28 12 Q24 11 21 14 Z" fill="#FFE8C2"/>
-    <path d="M47 18 L41 2 Q40 0 38 2 L31 14 Q40 12 47 18 Z" fill="#FF9F1C" stroke="#7C3410" stroke-width="2"/>
-    <path d="M43 14 L40 6 L36 12 Q40 11 43 14 Z" fill="#FFE8C2"/>
-  </g>
-  <g stroke-linecap="round" fill="none">
-    <path d="M25 52 L 25 59" stroke="#7C3410" stroke-width="8"/>
-    <path d="M25 52 L 25 59" stroke="#FF9F1C" stroke-width="5.5"/>
-    <path d="M39 52 L 39 59" stroke="#7C3410" stroke-width="8"/>
-    <path d="M39 52 L 39 59" stroke="#FF9F1C" stroke-width="5.5"/>
-  </g>
-  <circle cx="32" cy="34" r="24" fill="#FF9F1C" stroke="#7C3410" stroke-width="2.5"/>
-  <g clip-path="url(#ahu-face)">
-    <path d="M12 44 Q 32 56 52 44 L 52 58 L 12 58 Z" fill="#E8730C" opacity="0.4"/>
-    <ellipse cx="32" cy="48" rx="8" ry="5" fill="#FFE8C2"/>
-  </g>
-  <ellipse cx="22" cy="19" rx="5" ry="2.5" transform="rotate(-28 22 19)" fill="#FFFFFF" opacity="0.55"/>
-  <ellipse cx="19" cy="39" rx="5.5" ry="3.5" fill="#FFE8C2"/>
-  <ellipse cx="45" cy="39" rx="5.5" ry="3.5" fill="#FFE8C2"/>
-  <ellipse cx="24" cy="33" rx="2.6" ry="3.6" fill="#1B120C"/>
-  <ellipse cx="40" cy="33" rx="2.6" ry="3.6" fill="#1B120C"/>
-  <circle cx="23" cy="31.5" r="0.9" fill="#FFFFFF" opacity="0.95"/>
-  <circle cx="39" cy="31.5" r="0.9" fill="#FFFFFF" opacity="0.95"/>
-  <path d="M29.5 38 L34.5 38 Q34 41 32 41 Q30 41 29.5 38 Z" fill="#3D2C1E"/>
-  <path d="M27 43 Q 32 47 37 43" stroke="#3D2C1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-  <ellipse cx="19" cy="40" rx="4" ry="2.5" fill="#FF9A5C"/>
-  <ellipse cx="45" cy="40" rx="4" ry="2.5" fill="#FF9A5C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WEIYUEN.DEV">
+  <!-- Minimal typographic mark (redesign v2, 2026-12-06; fox retired):
+       near-black rounded square, warm orange "W." wordmark, thin orange
+       underline bar. -->
+  <rect width="64" height="64" rx="14" fill="#0E0E11"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#FF9F1C" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="#FF9F1C">W.</text>
 </svg>
