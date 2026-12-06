@@ -168,15 +168,20 @@ async function main() {
     // by Wei. demo_status is "online": Vercel is always-on, no warm-up note.
     // Do NOT claim version v1.2.0 (live env version unconfirmed) and do NOT
     // present Nova Pro self-purchase as available (README: currently closed).
-    // Cover: Wei's own StudyNova screenshot (STUDYNOVA LEARNING screen),
-    // copied unmodified to public/projects/studynova-cover.jpg. The JPEG
-    // cannot go through the UTF-8 snapshot push (2026-12-05: CLI rejects
-    // non-UTF-8), so coverImageUrl stays empty until the image lands via a
-    // binary-capable push — then set coverImageUrl "/projects/studynova-cover.jpg".
+    // Cover (2026-12-05, Wei's own screenshot): Wei sent the exact file
+    // himself (media_library/image-284aa77d.png, 1356x607 — wider than
+    // 1200:630, so uniform resize to 1200x537 + padding in the sampled
+    // page-bg color (3,18,34) to 1200x630; no crop, no stretch, content
+    // untouched). Wei uploaded it himself via GitHub web on 2026-12-06
+    // (commit c3ff0654 "Add files via upload") to public/studynova-cover.jpg
+    // (blob c605db9e…, byte-identical to the local file) — NOT
+    // public/projects/studynova-cover.jpg, so coverImageUrl is
+    // "/studynova-cover.jpg". Do NOT ask him to move it.
     {
       slug: "studynova-ai", category: "ai", status: "published",
       demoUrl: "https://study-nova-psi.vercel.app", demoStatus: "online",
       githubUrl: "https://github.com/roy445/StudyNova",
+      coverImageUrl: "/studynova-cover.jpg",
       techStack: STUDYNOVA_TECH, tags: STUDYNOVA_TECH,
       zh: {
         title: "StudyNova AI",

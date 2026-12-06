@@ -54,5 +54,8 @@ export function middleware(req: NextRequest) {
 }
 // "mascot" keeps /mascot/*.png (public/mascot, the mascot PNGs) out of the
 // locale redirect below — otherwise every mascot image would 302 to
-// /<locale>/mascot/... and 404.
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot|uploads).*)"] };
+// /<locale>/mascot/... and 404. "studynova-cover.jpg" is the same case:
+// the StudyNova cover Wei uploaded to public/studynova-cover.jpg
+// (2026-12-06) must serve at its plain path, otherwise the cover
+// (next/image + og:image) 404s.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot|uploads|studynova-cover.jpg).*)"] };
