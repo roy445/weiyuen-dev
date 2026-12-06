@@ -105,12 +105,12 @@ async function main() {
     { key: "github_url", value: null },
     { key: "default_locale", value: "zh-TW" },
     { key: "display_name", value: "Wei" },
-    { key: "hero_text", value: null, valueZh: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。", valueEn: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects." },
+    { key: "hero_text", value: null, valueZh: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。\n\n我相信好的產品要能真正被使用：從一個想法開始，經過設計、開發與反覆改進，變成能解決問題的東西。StudyNova AI 與 FLUXKIT 就是這樣誕生的——兩個我獨立開發、已經上線的產品。", valueEn: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects.\n\nI believe a good product has to be truly used: starting from one idea, through design, development, and steady improvement, it becomes something that solves a real problem. StudyNova AI and FLUXKIT were born this way, two products I built independently and shipped live." },
     // Wei's positioning (2026-11-29): Full-Stack & AI Developer.
     { key: "title", value: "Full-Stack & AI Developer", valueZh: "全端網站開發・人工智慧整合", valueEn: "Full-Stack & AI Developer" },
-    { key: "bio", value: null, valueZh: "Hi, I'm Wei.\n\n一位熱愛 AI、程式設計與科技創作的開發者。我喜歡把腦中的想法化為實際的產品，從網站、工具到 AI 應用，持續探索技術能做到的更多可能。\n\n對我而言，開發不只是寫程式，更是一種創造的方式。我享受從零開始打造專案、解決問題、改善體驗，以及讓自己的想法真正被實現的過程。\n\n這個網站，記錄著我的創作、探索與成長。", valueEn: "Hi, I'm Wei.\n\nI'm a developer who loves AI, programming, and creating with technology. I enjoy turning the ideas in my head into real products — from websites and tools to AI applications — and I keep exploring what technology can do.\n\nFor me, development is more than writing code; it's a way to create. I enjoy building projects from scratch, solving problems, improving the experience, and watching my ideas truly come to life.\n\nThis website is a record of my creations, explorations, and growth." },
-    { key: "philosophy", value: null, valueZh: "我相信，創意不應該停留在想像。\n\n每個專案都源自一個想法，而我希望透過科技與程式，將這些想法轉化為真正有價值的產品。我重視功能、體驗、設計與細節，也不斷嘗試新的技術，突破既有的限制。\n\n我不追求只是完成作品，而是希望每一次開發，都能讓產品更好，也讓自己更進步。", valueEn: "I believe creativity should never stay in the imagination.\n\nEvery project starts with an idea, and I want to use technology and programming to turn those ideas into products of real value. I care about function, experience, design, and detail, and I keep trying new technologies to push past existing limits.\n\nI don't aim to merely finish a work — I hope every build makes the product better, and makes me better too." },
-    { key: "vision", value: null, valueZh: "我希望透過科技，創造更多可能。\n\n持續探索 AI、軟體開發與創新應用，打造真正能被使用、能解決問題，甚至能改變一些事情的產品。\n\n從一個想法開始，透過不斷學習與創作，走向更大的世界。", valueEn: "I hope to create more possibilities through technology.\n\nI'll keep exploring AI, software development, and innovative applications, building products that are truly used, that solve real problems, and that might even change something.\n\nStarting from one idea, learning and creating all the way, toward a bigger world." },
+    { key: "bio", value: null, valueZh: "Hi, I'm Wei.\n\n一位熱愛 AI、程式設計與科技創作的開發者。我喜歡把腦中的想法化為實際的產品，從網站、工具到 AI 應用，持續探索技術能做到的更多可能。\n\n對我而言，開發不只是寫程式，更是一種創造的方式。我享受從零開始打造專案、解決問題、改善體驗，以及讓自己的想法真正被實現的過程。\n\n這個網站，記錄著我的創作、探索與成長。\n\n我是學生，也是一名獨立開發者。StudyNova AI 是我為台灣國中、高中學生打造的 AI 學習平台，FLUXKIT 是把 66 個檔案與媒體工具收進同一個瀏覽器工作區的產品——兩個都是從一個想法開始，由我一個人從規劃、設計、開發到上線完整做出來的真實產品。", valueEn: "Hi, I'm Wei.\n\nI'm a developer who loves AI, programming, and creating with technology. I enjoy turning the ideas in my head into real products — from websites and tools to AI applications — and I keep exploring what technology can do.\n\nFor me, development is more than writing code; it's a way to create. I enjoy building projects from scratch, solving problems, improving the experience, and watching my ideas truly come to life.\n\nThis website is a record of my creations, explorations, and growth.\n\nI'm a student and an independent developer. StudyNova AI is an AI learning platform I built for junior and senior high school students in Taiwan, and FLUXKIT is a workspace that brings 66 file and media tools into one browser tab. Both started from a single idea, and I built each one end to end on my own — planning, design, development, and launch — as real products people can actually use." },
+    { key: "philosophy", value: null, valueZh: "我相信，創意不應該停留在想像。\n\n每個專案都源自一個想法，而我希望透過科技與程式，將這些想法轉化為真正有價值的產品。我重視功能、體驗、設計與細節，也不斷嘗試新的技術，突破既有的限制。\n\n我不追求只是完成作品，而是希望每一次開發，都能讓產品更好，也讓自己更進步。\n\n我做的每個產品，都是先從一個自己想解決的問題開始。先做出能用的版本，再一次一次改進：功能要實在、介面要清楚、細節要到位。遇到不會的技術就去學，學到的東西馬上用在產品上。", valueEn: "I believe creativity should never stay in the imagination.\n\nEvery project starts with an idea, and I want to use technology and programming to turn those ideas into products of real value. I care about function, experience, design, and detail, and I keep trying new technologies to push past existing limits.\n\nI don't aim to merely finish a work — I hope every build makes the product better, and makes me better too.\n\nEvery product I build starts with a problem I want to solve. I ship a version that works first, then improve it again and again: features that are solid, interfaces that are clear, details that are done right. When I meet a technology I don't know yet, I learn it, and what I learn goes straight into the product." },
+    { key: "vision", value: null, valueZh: "我希望透過科技，創造更多可能。\n\n持續探索 AI、軟體開發與創新應用，打造真正能被使用、能解決問題，甚至能改變一些事情的產品。\n\n從一個想法開始，透過不斷學習與創作，走向更大的世界。\n\n接下來，我想繼續把手上的產品做得更好，也持續嘗試新的想法。AI 還有很多可以做的事，我希望自己的作品能一直是真實存在、真正有人用的產品，並且在做的過程中不斷進步。", valueEn: "I hope to create more possibilities through technology.\n\nI'll keep exploring AI, software development, and innovative applications, building products that are truly used, that solve real problems, and that might even change something.\n\nStarting from one idea, learning and creating all the way, toward a bigger world.\n\nNext, I want to keep making my products better, and keep trying new ideas. There is still so much AI can do, and I want my work to stay real, products that exist and that people actually use, while I keep growing through building them." },
     { key: "seo_title", value: "En.DEV — Student Independent Developer" },
     { key: "seo_description", value: "Building Ideas Into Real Products. Student independent developer portfolio." },
     // Manual site status (Admin → Settings can change it; default online).
@@ -143,7 +143,13 @@ async function main() {
   // philosophy seed defaults are replaced by the new copy ONLY where the
   // stored value still equals the old default. Admin-edited values are
   // never touched. `vision` is a new key, inserted only-if-absent above.
-  const ABOUT_COPY_REVISIONS: { key: "bio" | "philosophy"; oldZh: string; oldEn: string }[] = [
+  // v5 (2026-12-06): the same guard upgrades rows that still hold the
+  // 2026-11-30 copy (incl. `vision` and the `hero_text` intro) to the
+  // expanded copy. Rows Wei edited in admin never match the old value,
+  // so they are never touched. Skills can NOT be migrated this way —
+  // the skill loop skips existing rows entirely — so expanded skill
+  // descriptions reach a live DB only through the v5 live SQL file.
+  const ABOUT_COPY_REVISIONS: { key: "bio" | "philosophy" | "vision" | "hero_text"; oldZh: string; oldEn: string }[] = [
     {
       key: "bio",
       oldZh: "專注於全端網站開發、AI 系統整合與數位產品設計，具備從產品構想、介面設計、前後端架構、資料庫規劃到雲端部署的專案開發經驗。",
@@ -154,8 +160,37 @@ async function main() {
       oldZh: "三個主要方向：\n1. Full-Stack Development：從前端介面到後端、資料庫及部署。\n2. AI Engineering & Integration：多模型 API 串接、本地 AI、AI 功能整合。\n3. Product Development：獨立規劃產品、設計 UI/UX、建立完整網站服務。",
       oldEn: "Three main directions:\n1. Full-Stack Development: from frontend interface to backend, database, and deployment.\n2. AI Engineering & Integration: multi-model API integration, local AI, and AI feature integration.\n3. Product Development: independently planning products, designing UI/UX, and building complete web services.",
     },
+    {
+      // v5: upgrade the 2026-11-30 bio to the expanded copy (adds the
+      // student independent developer + StudyNova AI / FLUXKIT paragraph).
+      key: "bio",
+      oldZh: "Hi, I'm Wei.\n\n一位熱愛 AI、程式設計與科技創作的開發者。我喜歡把腦中的想法化為實際的產品，從網站、工具到 AI 應用，持續探索技術能做到的更多可能。\n\n對我而言，開發不只是寫程式，更是一種創造的方式。我享受從零開始打造專案、解決問題、改善體驗，以及讓自己的想法真正被實現的過程。\n\n這個網站，記錄著我的創作、探索與成長。",
+      oldEn: "Hi, I'm Wei.\n\nI'm a developer who loves AI, programming, and creating with technology. I enjoy turning the ideas in my head into real products — from websites and tools to AI applications — and I keep exploring what technology can do.\n\nFor me, development is more than writing code; it's a way to create. I enjoy building projects from scratch, solving problems, improving the experience, and watching my ideas truly come to life.\n\nThis website is a record of my creations, explorations, and growth.",
+    },
+    {
+      // v5: upgrade the 2026-11-30 philosophy to the expanded copy (adds
+      // the ship-first-then-improve paragraph).
+      key: "philosophy",
+      oldZh: "我相信，創意不應該停留在想像。\n\n每個專案都源自一個想法，而我希望透過科技與程式，將這些想法轉化為真正有價值的產品。我重視功能、體驗、設計與細節，也不斷嘗試新的技術，突破既有的限制。\n\n我不追求只是完成作品，而是希望每一次開發，都能讓產品更好，也讓自己更進步。",
+      oldEn: "I believe creativity should never stay in the imagination.\n\nEvery project starts with an idea, and I want to use technology and programming to turn those ideas into products of real value. I care about function, experience, design, and detail, and I keep trying new technologies to push past existing limits.\n\nI don't aim to merely finish a work — I hope every build makes the product better, and makes me better too.",
+    },
+    {
+      // v5: upgrade the 2026-11-30 vision to the expanded copy.
+      key: "vision",
+      oldZh: "我希望透過科技，創造更多可能。\n\n持續探索 AI、軟體開發與創新應用，打造真正能被使用、能解決問題，甚至能改變一些事情的產品。\n\n從一個想法開始，透過不斷學習與創作，走向更大的世界。",
+      oldEn: "I hope to create more possibilities through technology.\n\nI'll keep exploring AI, software development, and innovative applications, building products that are truly used, that solve real problems, and that might even change something.\n\nStarting from one idea, learning and creating all the way, toward a bigger world.",
+    },
+    {
+      // v5: upgrade the 2026-11-30 hero intro to the expanded copy.
+      // hero_text is NOT in PROTECTED_KEYS, but the settings upsert only
+      // updates `value` on conflict — never valueZh/valueEn — so without
+      // this revision a re-seed would never change the stored intro.
+      key: "hero_text",
+      oldZh: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。",
+      oldEn: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects.",
+    },
   ];
-  const aboutNew = new Map(settings.filter((s) => s.key === "bio" || s.key === "philosophy").map((s) => [s.key, s]));
+  const aboutNew = new Map(settings.filter((s) => s.key === "bio" || s.key === "philosophy" || s.key === "vision" || s.key === "hero_text").map((s) => [s.key, s]));
   for (const r of ABOUT_COPY_REVISIONS) {
     const [row] = await db.select().from(siteSettings).where(eq(siteSettings.key, r.key)).limit(1);
     if (!row) continue;
@@ -303,63 +338,63 @@ async function main() {
   type SkillSeed = { name: string; enName?: string; cat: string; level: "using" | "learning" | "used_in_project" | "planned"; zh: string; en: string };
   const skillSeeds: SkillSeed[] = [
     // Frontend — 實際專案經驗
-    { name: "HTML", cat: "frontend", level: "using", zh: "用來建立網頁結構的標記語言。", en: "Markup language for structuring web pages." },
-    { name: "CSS", cat: "frontend", level: "using", zh: "設計網頁外觀、排版與動畫的樣式語言。", en: "Styling language for layout, appearance, and animation." },
-    { name: "JavaScript", cat: "frontend", level: "using", zh: "為網頁加入互動與邏輯的程式語言。", en: "Programming language for interactive web logic." },
-    { name: "TypeScript", cat: "frontend", level: "using", zh: "為 JavaScript 加上型別的語言，用在前後端專案。", en: "Typed superset of JavaScript, used across frontend and backend projects." },
-    { name: "React", cat: "frontend", level: "using", zh: "用元件建立互動介面的前端函式庫。", en: "Component-based library for interactive interfaces." },
-    { name: "Next.js", cat: "frontend", level: "using", zh: "全端 React 框架，用來建立網站與後台。", en: "Full-stack React framework for sites and admin panels." },
-    { name: "Tailwind CSS", cat: "frontend", level: "using", zh: "用工具類別快速設計介面的 CSS 框架。", en: "Utility-first CSS framework for fast UI styling." },
-    { name: "Responsive Design", cat: "frontend", level: "using", zh: "讓網站在手機、平板與桌機都好用。", en: "Making sites work well on phones, tablets, and desktops." },
-    { name: "PWA", cat: "frontend", level: "learning", zh: "正在學習可安裝、離線使用的漸進式網頁應用。", en: "Learning progressive web apps: installable, offline-capable sites." },
+    { name: "HTML", cat: "frontend", level: "using", zh: "建立網頁結構的標記語言，定義標題、段落、連結與表單等內容的骨架。我的每個網站都是從 HTML 開始，再一層一層加上樣式與互動。", en: "The markup language that structures a web page, defining headings, paragraphs, links, forms, and the skeleton of the content. Every site I build starts with HTML, then layers on styling and interaction." },
+    { name: "CSS", cat: "frontend", level: "using", zh: "控制網頁外觀、排版與動畫的樣式語言，決定顏色、間距與版面配置。我用 CSS 做出深色高級風格的介面，也處理手機與桌機不同的版面。", en: "The styling language that controls a page's look, layout, and animation, from colors and spacing to the overall arrangement. I use CSS to build dark premium interfaces and to adapt layouts between phones and desktops." },
+    { name: "JavaScript", cat: "frontend", level: "using", zh: "為網頁加入互動與邏輯的程式語言，處理點擊、表單、資料請求與動畫。我的網站與工具裡的互動功能，幾乎都靠它來實現。", en: "The programming language that adds interaction and logic to web pages, handling clicks, forms, data requests, and animation. Almost every interactive feature in my sites and tools is built with it." },
+    { name: "TypeScript", cat: "frontend", level: "using", zh: "在 JavaScript 之上加上型別的語言，能在寫程式時就抓到錯誤。StudyNova AI 與 FLUXKIT 的前後端都是用 TypeScript 寫的。", en: "A language that adds types on top of JavaScript, catching mistakes while you write code instead of after it runs. The frontend and backend of both StudyNova AI and FLUXKIT are written in TypeScript." },
+    { name: "React", cat: "frontend", level: "using", zh: "用元件建立互動介面的前端函式庫，把介面拆成可重複使用的小塊。我用它來做 StudyNova AI 與 FLUXKIT 的操作介面。", en: "A frontend library for building interactive interfaces from reusable components, breaking a UI into small pieces that can be combined. I use it for the interfaces of StudyNova AI and FLUXKIT." },
+    { name: "Next.js", cat: "frontend", level: "using", zh: "以 React 為基礎的全端框架，提供路由、伺服器端渲染與 API 路由。我的作品網站、StudyNova AI 與 FLUXKIT 都是用 Next.js 建立的。", en: "A full-stack framework built on React, providing routing, server-side rendering, and API routes. My portfolio site, StudyNova AI, and FLUXKIT are all built with Next.js." },
+    { name: "Tailwind CSS", cat: "frontend", level: "using", zh: "用工具類別快速設計介面的 CSS 框架，不用寫一堆自訂樣式就能排版。我用它來做三個產品的介面，包含深色主題與響應式版面。", en: "A CSS framework that styles interfaces with utility classes, so layouts come together without writing piles of custom styles. I use it across all three of my products, including the dark theme and responsive layouts." },
+    { name: "Responsive Design", cat: "frontend", level: "using", zh: "讓網站在手機、平板與桌機上都好用的設計方法，版面會依螢幕大小自動調整。我的作品在 390px 的手機與桌機上都要能正常瀏覽，沒有橫向捲動。", en: "The practice of making a site work well on phones, tablets, and desktops, with layouts that adapt to the screen size. My sites are checked to read cleanly on a 390px phone screen as well as on desktop, with no horizontal scrolling." },
+    { name: "PWA", cat: "frontend", level: "learning", zh: "漸進式網頁應用：可以安裝到手機主畫面、在離線時也能部分使用的網站技術。我還在學習，目標是讓未來的產品用起來更像原生應用。", en: "Progressive web apps: web technology that can be installed on a phone home screen and partly work offline. I am still learning it, aiming to make future products feel more like native apps." },
     // UI/UX
-    { name: "UI/UX Design", cat: "uiux", level: "using", zh: "規劃介面流程與視覺，讓產品好懂好用。", en: "Designing interface flows and visuals so products are clear and easy to use." },
+    { name: "UI/UX Design", cat: "uiux", level: "using", zh: "規劃介面流程與視覺，讓產品好懂、好用。從首頁到後台，我先想好使用者要怎麼操作，再決定畫面長什麼樣子。", en: "Planning interface flows and visuals so a product is clear and easy to use. From the homepage to the admin panel, I work out how a visitor will use it first, then decide how the screen should look." },
     // Backend — 操作與規劃經驗
-    { name: "Node.js", cat: "backend", level: "used_in_project", zh: "後端執行環境，用來寫 API 與伺服器邏輯。", en: "Backend runtime for APIs and server logic." },
-    { name: "REST API", cat: "backend", level: "used_in_project", zh: "設計前後端溝通的 API 介面。", en: "Designing API interfaces between frontend and backend." },
-    { name: "會員驗證與權限管理", enName: "Membership Auth & Permissions", cat: "backend", level: "used_in_project", zh: "登入、Session 與管理員權限的實作。", en: "Login, sessions, and admin permission handling." },
-    { name: "後端 API 設計", enName: "Backend API Design", cat: "backend", level: "used_in_project", zh: "規劃 API 路由、驗證與錯誤處理。", en: "Planning API routes, validation, and error handling." },
-    { name: "檔案上傳與處理", enName: "File Upload & Processing", cat: "backend", level: "used_in_project", zh: "圖片與檔案的上傳、驗證與儲存。", en: "Uploading, validating, and storing images and files." },
-    { name: "排程與背景任務", enName: "Scheduling & Background Jobs", cat: "backend", level: "learning", zh: "正在學習排程與背景工作的處理方式。", en: "Learning scheduled and background job patterns." },
+    { name: "Node.js", cat: "backend", level: "used_in_project", zh: "執行 JavaScript 的後端環境，用來寫 API 與伺服器邏輯。我的專案後端都跑在 Node.js 上，處理登入、資料與檔案。", en: "The backend runtime for JavaScript, used to write APIs and server logic. The backends of my projects run on Node.js, handling login, data, and files." },
+    { name: "REST API", cat: "backend", level: "used_in_project", zh: "前後端溝通的介面設計方式，用固定的網址與方法交換資料。我用 REST API 連接前端介面與後端資料庫。", en: "The standard way to design interfaces between frontend and backend, exchanging data through fixed URLs and methods. I use REST APIs to connect my interfaces with the backend database." },
+    { name: "會員驗證與權限管理", enName: "Membership Auth & Permissions", cat: "backend", level: "used_in_project", zh: "處理登入、Session 與管理員權限的實作，確認只有對的人能看到對的內容。StudyNova AI 與 FLUXKIT 的會員與後台都靠這套機制。", en: "Login, sessions, and admin permissions, making sure only the right people can see the right content. The membership and admin areas of StudyNova AI and FLUXKIT rely on this." },
+    { name: "後端 API 設計", enName: "Backend API Design", cat: "backend", level: "used_in_project", zh: "規劃 API 路由、輸入驗證與錯誤處理，讓前後端合作順暢。我在每個專案裡都先想好 API 要怎麼設計，再開始寫前端。", en: "Planning API routes, input validation, and error handling so frontend and backend work smoothly together. In every project I design the API first, then build the frontend on top of it." },
+    { name: "檔案上傳與處理", enName: "File Upload & Processing", cat: "backend", level: "used_in_project", zh: "圖片與檔案的上傳、驗證與儲存，包含檢查格式、大小與安全性。FLUXKIT 與 StudyNova AI 的教材上傳、圖片處理都用到它。", en: "Uploading, validating, and storing images and files, including checks on format, size, and safety. Material uploads in StudyNova AI and image handling in FLUXKIT both use it." },
+    { name: "排程與背景任務", enName: "Scheduling & Background Jobs", cat: "backend", level: "learning", zh: "在背景執行的排程工作，例如定時清理、寄信或處理上傳的檔案。我還在學習，目標是讓需要時間的工作不再卡住使用者。", en: "Scheduled work that runs in the background, such as timed cleanup, sending mail, or processing uploaded files. I am still learning it, aiming to keep slow jobs from blocking the user." },
     // Database
-    { name: "PostgreSQL", cat: "database", level: "using", zh: "主要的關聯式資料庫，用在作品與後台。", en: "Main relational database for projects and the admin panel." },
-    { name: "Neon", cat: "database", level: "using", zh: "雲端 PostgreSQL 服務，用來部署資料庫。", en: "Cloud PostgreSQL service used to host databases." },
-    { name: "SQLite", cat: "database", level: "using", zh: "輕量檔案型資料庫，用在小型專案與開發測試。", en: "Lightweight file-based database for small projects and dev testing." },
-    { name: "Drizzle ORM", cat: "database", level: "using", zh: "用 TypeScript 操作資料庫的 ORM。", en: "TypeScript ORM for database access." },
-    { name: "資料庫 Schema 設計", enName: "Database Schema Design", cat: "database", level: "using", zh: "規劃資料表、關聯與索引。", en: "Designing tables, relations, and indexes." },
-    { name: "SQL", cat: "database", level: "using", zh: "查詢與操作關聯式資料庫的語言。", en: "Language for querying relational databases." },
-    { name: "Prisma ORM", cat: "database", level: "planned", zh: "接觸與規劃階段，尚未作為主要 ORM 使用。", en: "Explored and planned; not used as the main ORM yet." },
-    { name: "Redis", cat: "database", level: "planned", zh: "規劃與研究階段，尚未在正式專案使用。", en: "Planned and researched; not yet used in a production project." },
+    { name: "PostgreSQL", cat: "database", level: "using", zh: "主要的關聯式資料庫，用表格與關聯存放使用者的資料。StudyNova AI、FLUXKIT 與這個作品網站的資料都存在 PostgreSQL 裡。", en: "My main relational database, storing user data in tables and relations. The data for StudyNova AI, FLUXKIT, and this portfolio site all live in PostgreSQL." },
+    { name: "Neon", cat: "database", level: "using", zh: "雲端 PostgreSQL 服務，把資料庫託管在雲端、不用自己架伺服器。StudyNova AI 的資料庫就是部署在 Neon 上。", en: "A cloud PostgreSQL service that hosts the database so no server of my own is needed. The StudyNova AI database is hosted on Neon." },
+    { name: "SQLite", cat: "database", level: "using", zh: "輕量檔案型資料庫，不需要伺服器，適合小型專案與開發測試。我用它來在本機快速測試，不用每次都連雲端資料庫。", en: "A lightweight file-based database that needs no server, suited to small projects and development testing. I use it to test quickly on my own machine without connecting to the cloud database every time." },
+    { name: "Drizzle ORM", cat: "database", level: "using", zh: "用 TypeScript 操作資料庫的工具，以程式碼定義資料表與查詢。我的三個產品都是用 Drizzle 存取 PostgreSQL。", en: "A tool for working with databases in TypeScript, defining tables and queries in code. All three of my products use Drizzle to access PostgreSQL." },
+    { name: "資料庫 Schema 設計", enName: "Database Schema Design", cat: "database", level: "using", zh: "規劃資料表、欄位、關聯與索引，決定資料要怎麼存放才好查、好維護。StudyNova AI 有 80 多張資料表，都是這樣一張一張規劃出來的。", en: "Designing tables, fields, relations, and indexes, deciding how data should be stored so it stays easy to query and maintain. StudyNova AI has more than 80 tables, each planned this way." },
+    { name: "SQL", cat: "database", level: "using", zh: "查詢與操作關聯式資料庫的語言，用來讀取、新增、修改與刪除資料。我寫查詢與資料庫遷移時都會用到 SQL。", en: "The language for querying relational databases, used to read, add, update, and delete data. I use SQL when writing queries and database migrations." },
+    { name: "Prisma ORM", cat: "database", level: "planned", zh: "另一套用 TypeScript 操作資料庫的工具，以 Schema 定義資料表、自動產生查詢用的型別。目前在接觸與規劃階段，尚未作為主要 ORM 使用。", en: "Another TypeScript tool for working with databases, defining tables in a schema and generating typed queries. I am still in the exploring and planning stage with it and have not used it as my main ORM." },
+    { name: "Redis", cat: "database", level: "planned", zh: "以記憶體為主的資料儲存服務，常被用來做快取與任務佇列。StudyNova AI 的設計裡有把它規劃進來，目前在研究階段，尚未在正式專案使用。", en: "An in-memory data store often used for caching and task queues. It is part of the StudyNova AI design, and I am still researching it, so I have not used it in a production project yet." },
     // AI & API
-    { name: "OpenAI API", cat: "ai", level: "using", zh: "串接 OpenAI 模型，提供 AI 功能。", en: "Integrating OpenAI models for AI features." },
-    { name: "Gemini API", cat: "ai", level: "using", zh: "串接 Google Gemini 模型。", en: "Integrating Google Gemini models." },
-    { name: "OpenRouter", cat: "ai", level: "using", zh: "透過 OpenRouter 使用多個 AI 模型。", en: "Accessing multiple AI models through OpenRouter." },
-    { name: "Prompt Engineering", cat: "ai", level: "using", zh: "設計提示詞，讓 AI 回應更準確有用。", en: "Designing prompts so AI responses are accurate and useful." },
-    { name: "AI 文件分析與 OCR", enName: "AI Document Analysis & OCR", cat: "ai", level: "using", zh: "用 AI 與 OCR 讀取文件與圖片中的文字。", en: "Reading text from documents and images with AI and OCR." },
-    { name: "AI Integration", cat: "ai", level: "using", zh: "把 AI 功能整合進網站與產品。", en: "Integrating AI features into websites and products." },
-    { name: "NVIDIA API", cat: "ai", level: "learning", zh: "正在學習使用 NVIDIA 的 AI API。", en: "Learning to use NVIDIA's AI APIs." },
-    { name: "Cloudflare Workers AI", cat: "ai", level: "learning", zh: "正在學習 Cloudflare 上的 AI 推論服務。", en: "Learning AI inference on Cloudflare Workers." },
-    { name: "Ollama（本地 AI）", enName: "Ollama (Local AI)", cat: "ai", level: "learning", zh: "正在學習在本機跑 AI 模型。", en: "Learning to run AI models locally." },
-    { name: "AI Model Routing", cat: "ai", level: "learning", zh: "正在學習依需求切換不同 AI 模型。", en: "Learning to route requests across AI models." },
-    { name: "AI 自動故障切換", enName: "AI Auto Failover", cat: "ai", level: "learning", zh: "正在學習 AI 服務失敗時自動切換備援。", en: "Learning automatic fallback when an AI service fails." },
+    { name: "OpenAI API", cat: "ai", level: "using", zh: "串接 OpenAI 模型的服務，讓網站能使用 AI 功能。我在 StudyNova AI 裡用它來做 AI 出題、重點整理與成績分析。", en: "Connecting OpenAI models so a website can offer AI features. I use it in StudyNova AI for AI-generated quizzes, key-point summaries, and grade analysis." },
+    { name: "Gemini API", cat: "ai", level: "using", zh: "串接 Google Gemini 模型的服務，作為 AI 功能的另一個模型來源。我的產品用多模型備援的方式串接 AI，Gemini 是其中的一個選擇。", en: "Connecting Google Gemini models as another source for AI features. My products connect AI with a multi-model fallback, and Gemini is one of the options." },
+    { name: "OpenRouter", cat: "ai", level: "using", zh: "一個能用同一個介面使用多個 AI 模型的服務。我用它來在不同模型之間切換，不用為每個模型各寫一套串接方式。", en: "A service that gives access to many AI models through one interface. I use it to switch between models without writing a separate integration for each one." },
+    { name: "Prompt Engineering", cat: "ai", level: "using", zh: "設計給 AI 的提示詞，讓回應更準確、更有用。AI 出題、OCR 轉換與成績分析的效果，很大程度取決於提示詞寫得好不好。", en: "Designing the prompts given to AI so responses are accurate and useful. The quality of AI quizzes, OCR conversions, and grade analysis depends a lot on how well the prompts are written." },
+    { name: "AI 文件分析與 OCR", enName: "AI Document Analysis & OCR", cat: "ai", level: "using", zh: "用 AI 與 OCR 讀取文件與圖片中的文字，再進一步整理成重點、單字或題目。StudyNova AI 的教材上傳與 FLUXKIT 的 PDF 工具都用到它。", en: "Reading text from documents and images with AI and OCR, then organizing it into key points, vocabulary, or questions. Material uploads in StudyNova AI and the PDF tools in FLUXKIT both use it." },
+    { name: "AI Integration", cat: "ai", level: "using", zh: "把 AI 功能整合進網站與產品，讓 AI 成為產品的一部分，而不是一個獨立的聊天視窗。StudyNova AI 與 FLUXKIT 的 AI 功能都是這樣做出來的。", en: "Weaving AI features into websites and products so AI is part of the product, not a separate chat window. The AI features in StudyNova AI and FLUXKIT are built this way." },
+    { name: "NVIDIA API", cat: "ai", level: "learning", zh: "NVIDIA 提供的 AI API，可用來跑影像與語言模型。我還在學習怎麼使用它，FLUXKIT 的圖片 AI 模式就是走伺服器端 AI 串接的路線。", en: "AI APIs from NVIDIA for running image and language models. I am still learning to use them, and the image AI modes in FLUXKIT follow this server-side AI approach." },
+    { name: "Cloudflare Workers AI", cat: "ai", level: "learning", zh: "在 Cloudflare 邊緣網路上跑 AI 推論的服務，不需要自己架伺服器。我還在學習它的用法，看看哪些 AI 功能適合放在邊緣執行。", en: "A service for running AI inference on the Cloudflare edge network, with no server of my own to run. I am still learning how to use it and which AI features fit well on the edge." },
+    { name: "Ollama（本地 AI）", enName: "Ollama (Local AI)", cat: "ai", level: "learning", zh: "在本機電腦上跑 AI 模型的工具，不需要把資料送到雲端。我還在學習，目標是讓一些 AI 功能能在自己的電腦上完成。", en: "A tool for running AI models on your own computer, without sending data to the cloud. I am still learning it, aiming to run some AI features locally." },
+    { name: "AI Model Routing", cat: "ai", level: "learning", zh: "依需求把請求送到不同 AI 模型的做法，例如依任務選最合適的模型。我還在學習怎麼設計切換規則，讓 AI 功能又穩又省。", en: "Sending requests to different AI models depending on the task, picking the best fit for each job. I am still learning how to design the routing rules so AI features stay reliable and efficient." },
+    { name: "AI 自動故障切換", enName: "AI Auto Failover", cat: "ai", level: "learning", zh: "當一個 AI 服務失敗時，自動改用備援模型繼續提供服務的機制。我還在學習怎麼設計切換與重試，讓 AI 功能在服務出問題時也不中斷。", en: "Automatically switching to a backup model when one AI service fails, so the feature keeps working. I am still learning how to design the fallback and retries so AI features stay up when a service has trouble." },
     // Deployment
-    { name: "Git", cat: "deployment", level: "using", zh: "版本控制，管理程式碼變更。", en: "Version control for managing code changes." },
-    { name: "GitHub", cat: "deployment", level: "using", zh: "存放專案、管理 repo 與部署來源。", en: "Hosting repos and serving as the deployment source." },
-    { name: "Vercel", cat: "deployment", level: "using", zh: "部署 Next.js 網站的雲端平台。", en: "Cloud platform for deploying Next.js sites." },
-    { name: "Cloudflare", cat: "deployment", level: "used_in_project", zh: "用於網域、CDN 與邊緣服務。", en: "Used for domains, CDN, and edge services." },
-    { name: "GitHub Pages", cat: "deployment", level: "used_in_project", zh: "用來發布靜態網站。", en: "Used to publish static websites." },
-    { name: "S3 相容物件儲存", enName: "S3-Compatible Object Storage", cat: "deployment", level: "used_in_project", zh: "用來存放上傳的圖片與檔案。", en: "Used to store uploaded images and files." },
+    { name: "Git", cat: "deployment", level: "using", zh: "版本控制工具，記錄程式碼的每一次變更，改壞了也能回到之前的版本。我的每個專案都用 Git 管理，程式碼變更都有紀錄可查。", en: "Version control for tracking every change to the code, so a broken change can be rolled back. Every project of mine is managed with Git, so each change is recorded." },
+    { name: "GitHub", cat: "deployment", level: "using", zh: "存放程式碼、管理專案的平台，也是部署的來源。我的公開專案放在 GitHub 上，作品網站就是從 GitHub 部署的。", en: "A platform for hosting code and managing projects, and the source for deployments. My public projects live on GitHub, and this portfolio site deploys from there." },
+    { name: "Vercel", cat: "deployment", level: "using", zh: "部署 Next.js 網站的雲端平台，推送程式碼後自動完成建置與上線。StudyNova AI 就是部署在 Vercel 上，隨時可以開啟使用。", en: "A cloud platform for deploying Next.js sites, building and publishing automatically after code is pushed. StudyNova AI is deployed on Vercel and ready to open any time." },
+    { name: "Cloudflare", cat: "deployment", level: "used_in_project", zh: "提供網域、CDN 與邊緣服務的平台，讓網站載入更快、更穩定。我在專案裡用它來處理網域與內容傳遞。", en: "A platform for domains, CDN, and edge services, making sites load faster and stay stable. I use it in my projects for domains and content delivery." },
+    { name: "GitHub Pages", cat: "deployment", level: "used_in_project", zh: "用 GitHub 免費發布靜態網站的服務，不需要另外架伺服器。我用它來發布早期的靜態網站與練習作品。", en: "A free service from GitHub for publishing static websites, with no separate server needed. I use it to publish early static sites and practice work." },
+    { name: "S3 相容物件儲存", enName: "S3-Compatible Object Storage", cat: "deployment", level: "used_in_project", zh: "用來存放上傳的圖片與檔案的雲端儲存服務，以網址的方式存取。StudyNova AI 與 FLUXKIT 上傳的檔案都存在這類儲存裡。", en: "Cloud storage for uploaded images and files, accessed by URL. Files uploaded in StudyNova AI and FLUXKIT are stored in this kind of storage." },
     // Tools
-    { name: "VS Code", cat: "tools", level: "using", zh: "日常寫程式的編輯器。", en: "Daily code editor." },
-    { name: "環境變數管理", enName: "Environment Variable Management", cat: "tools", level: "using", zh: "管理金鑰與設定，不把機密寫進程式碼。", en: "Managing keys and config without hardcoding secrets." },
-    { name: "Windows / PowerShell", cat: "tools", level: "used_in_project", zh: "在 Windows 上用 PowerShell 執行開發與部署指令。", en: "Running dev and deploy commands in PowerShell on Windows." },
-    { name: "Web Push", cat: "tools", level: "learning", zh: "正在學習網頁推播通知。", en: "Learning web push notifications." },
-    { name: "PDF 處理", enName: "PDF Processing", cat: "tools", level: "using", zh: "處理 PDF 的重排、壓縮、轉圖與標註。", en: "Reordering, compressing, converting, and annotating PDFs." },
-    { name: "OCR 文字辨識", enName: "OCR Text Recognition", cat: "tools", level: "using", zh: "從圖片與 PDF 辨識文字（繁中／英文）。", en: "Recognizing text from images and PDFs (zh-TW/en)." },
-    { name: "Canvas", cat: "tools", level: "using", zh: "用 Canvas 在瀏覽器處理圖片。", en: "Processing images in the browser with Canvas." },
-    { name: "圖片與影片處理工作流程", enName: "Image & Video Processing Workflows", cat: "tools", level: "using", zh: "串起圖片與影片的轉檔與處理流程。", en: "Wiring up image and video conversion workflows." },
-    { name: "檔案格式轉換", enName: "File Format Conversion", cat: "tools", level: "using", zh: "在文件、圖片與壓縮檔格式之間轉換。", en: "Converting between document, image, and archive formats." },
-    { name: "Sharp 圖片處理", enName: "Sharp Image Processing", cat: "tools", level: "learning", zh: "正在學習用 Sharp 處理圖片。", en: "Learning image processing with Sharp." },
+    { name: "VS Code", cat: "tools", level: "using", zh: "日常寫程式的編輯器，搭配擴充功能與內建終端機。我的三個產品、從第一行程式到部署，都是在 VS Code 裡完成的。", en: "My daily code editor, with extensions and a built-in terminal. All three of my products, from the first line of code to deployment, were written in VS Code." },
+    { name: "環境變數管理", enName: "Environment Variable Management", cat: "tools", level: "using", zh: "管理 API 金鑰與設定的做法，把機密放在環境變數裡、不寫進程式碼。我的專案都用這種方式保管金鑰，避免外洩。", en: "Managing API keys and settings through environment variables, keeping secrets out of the code. All my projects store keys this way to avoid leaking them." },
+    { name: "Windows / PowerShell", cat: "tools", level: "used_in_project", zh: "在 Windows 上用 PowerShell 執行開發與部署指令的工作環境。我平常就在 Windows 上開發，部署指令也是在這裡執行的。", en: "Running development and deployment commands in PowerShell on Windows. I develop on Windows day to day, and my deploy commands run there too." },
+    { name: "Web Push", cat: "tools", level: "learning", zh: "網頁推播通知的技術，可以在使用者離開網站後傳送提醒。我還在學習，目標是讓未來的產品能主動提醒使用者。", en: "Web push notification technology, sending reminders even after the user leaves the site. I am still learning it, aiming to let future products reach out to users proactively." },
+    { name: "PDF 處理", enName: "PDF Processing", cat: "tools", level: "using", zh: "處理 PDF 的重排、壓縮、轉成圖片與標註，FLUXKIT 裡的一組工具就是做這些。PDF 是 FLUXKIT 最常用的檔案類型之一。", en: "Reordering, compressing, converting to images, and annotating PDFs, one group of tools in FLUXKIT does exactly this. PDF is one of the most common file types FLUXKIT handles." },
+    { name: "OCR 文字辨識", enName: "OCR Text Recognition", cat: "tools", level: "using", zh: "從圖片與 PDF 辨識出文字的技術，支援繁體中文與英文。StudyNova AI 的教材 OCR 與 FLUXKIT 的 PDF OCR 都靠它把圖片變成可以搜尋、編輯的文字。", en: "Recognizing text from images and PDFs, in Traditional Chinese and English. Material OCR in StudyNova AI and PDF OCR in FLUXKIT both use it to turn pictures into searchable, editable text." },
+    { name: "Canvas", cat: "tools", level: "using", zh: "在瀏覽器裡直接處理圖片的技術，可以裁切、縮放、加濾鏡與繪圖。FLUXKIT 的圖片工具大多是在 Canvas 上完成的，不用把檔案上傳到伺服器。", en: "Technology for processing images directly in the browser: cropping, resizing, filters, and drawing. Most of the image tools in FLUXKIT are built on Canvas, so files never need to be uploaded to a server." },
+    { name: "圖片與影片處理工作流程", enName: "Image & Video Processing Workflows", cat: "tools", level: "using", zh: "把圖片與影片的轉檔、壓縮、裁切等步驟串成一條順暢流程的做法。FLUXKIT 的影音工具就是這樣設計的，讓使用者一步一步完成處理。", en: "Chaining image and video steps, converting, compressing, and trimming, into one smooth workflow. The media tools in FLUXKIT are designed this way, guiding the user through each step." },
+    { name: "檔案格式轉換", enName: "File Format Conversion", cat: "tools", level: "using", zh: "在文件、圖片與壓縮檔等格式之間互相轉換，例如把 DOCX 轉成 PDF。FLUXKIT 裡的轉檔工具就是做這件事，讓使用者不用另外找網站轉檔。", en: "Converting between document, image, and archive formats, such as turning a DOCX into a PDF. The conversion tools in FLUXKIT do exactly this, so users do not need another site just to convert a file." },
+    { name: "Sharp 圖片處理", enName: "Sharp Image Processing", cat: "tools", level: "learning", zh: "以速度見長的伺服器端圖片處理函式庫，可以調整大小、裁切與轉換格式。我還在學習，目標是用它來處理需要伺服器端完成的圖片工作。", en: "A fast server-side image processing library for resizing, cropping, and converting formats. I am still learning it, aiming to use it for image work that needs to happen on the server." },
   ];
   // skills has no unique constraint on name: check by name first so a
   // re-run never duplicates a skill (and never overwrites an admin edit).

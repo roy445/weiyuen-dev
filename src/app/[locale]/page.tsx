@@ -9,7 +9,7 @@ import SkillBlock from "@/components/SkillBlock";
 import SkillKeyboard from "@/components/SkillKeyboard";
 import ServiceBlock from "@/components/ServiceBlock";
 import EmptyNote from "@/components/EmptyNote";
-import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax } from "@/components/motion";
+import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax, StatCounter, SkillMarquee } from "@/components/motion";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +40,9 @@ export default async function HomePage({ params }: { params: { locale: string } 
   const latest = projects.filter((p) => p.showOnHome).slice(0, 6);
   // Honest numbers only — counted from the real database, never invented.
   const demosOnline = projects.filter((p) => p.demoStatus === "online").length;
+  // Marquee names: canonical skill names (English name when one exists),
+  // deduplicated, blanks dropped — the same real data as the keyboard.
+  const marqueeNames = [...new Set(skills.map((s) => s.nameEn ?? s.name).filter((n) => n && n.trim().length > 0))];
   return (
     <div>
       {/* Hero (redesign v2): full-viewport, dark. Giant outlined En.DEV
@@ -57,7 +60,11 @@ export default async function HomePage({ params }: { params: { locale: string } 
         <Stagger className="relative">
           <div>
             <StaggerItem><p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "roleLine")}</p></StaggerItem>
-            <StaggerItem><h1 className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl">En<span className="text-accent">.DEV</span></h1></StaggerItem>
+            {/* Hero H1 (redesign v5): decode entrance — random glyphs
+                resolve into "En.DEV" left to right, ".DEV" in accent.
+                Full text is in the DOM from first paint (SEO + no-JS);
+                reduced motion shows the final text immediately. */}
+            <DecodeText as="h1" text="En.DEV" accent=".DEV" className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl" />
             {/* Hero quote (redesign v3): the tagline in the handwritten
                 face — Caveat, WHITE, large. The tagline is the same
                 English string in both locales, so the script face
@@ -96,15 +103,15 @@ export default async function HomePage({ params }: { params: { locale: string } 
               <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statProjects")}</dt>
-                  <dd className="mt-1 font-display text-4xl font-extrabold">{projects.length}</dd>
+                  <dd className="mt-1 font-display text-4xl font-extrabold"><StatCounter value={projects.length} /></dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statSkills")}</dt>
-                  <dd className="mt-1 font-display text-4xl font-extrabold">{skills.length}</dd>
+                  <dd className="mt-1 font-display text-4xl font-extrabold"><StatCounter value={skills.length} /></dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-muted">{t(locale, "statDemosOnline")}</dt>
-                  <dd className="mt-1 font-display text-4xl font-extrabold">{demosOnline}</dd>
+                  <dd className="mt-1 font-display text-4xl font-extrabold"><StatCounter value={demosOnline} /></dd>
                 </div>
               </dl>
             </StaggerItem>
@@ -120,6 +127,11 @@ export default async function HomePage({ params }: { params: { locale: string } 
           <SkillKeyboard skills={skills} locale={locale} />
         </div>
       </section>
+
+      {/* Tech-word marquee (redesign v5): a slow strip of Wei's real
+          skill names, full-bleed between the hero and the projects.
+          Pauses on hover; hidden under reduced motion. */}
+      <SkillMarquee names={marqueeNames} />
 
       <div className="mx-auto max-w-site px-4 sm:px-6">
         {/* Featured projects */}

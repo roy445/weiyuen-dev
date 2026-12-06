@@ -141,6 +141,11 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
   const narrow = useClientMediaQuery("(max-width: 640px)");
   const wrapRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | number | null>(null);
+  // Click/tap ripple: { id, n } — n re-triggers the ring when the same
+  // key is pressed twice in a row. The ring is a pure CSS animation on
+  // a span inside the keycap; onAnimationEnd clears it. No timers.
+  const rippleN = useRef(0);
+  const [ripple, setRipple] = useState<{ id: string | number; n: number } | null>(null);
 
   // Scroll-driven tilt, read-only: as the keyboard travels through the
   // viewport it eases from a steeper tilt to almost flat. One sprung
@@ -186,9 +191,12 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
                     aria-label={canonical(s)}
                     onMouseEnter={() => setSelectedId(s.id)}
                     onFocus={() => setSelectedId(s.id)}
-                    onClick={() => setSelectedId(s.id)}
+                    onClick={() => { setSelectedId(s.id); rippleN.current += 1; setRipple({ id: s.id, n: rippleN.current }); }}
                   >
                     {label}
+                    {ripple !== null && String(ripple.id) === String(s.id) ? (
+                      <span key={ripple.n} aria-hidden className={styles.ripple} onAnimationEnd={() => setRipple(null)} />
+                    ) : null}
                   </button>
                 );
               })}
@@ -200,16 +208,24 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
   );
 
   // The readout stays flat and legible — only the keycap board tilts.
+  // The content wrapper is keyed by the selected skill (or "hint") so a
+  // new selection fades in gently (opacity-only, 0.3s). The panel itself
+  // is flexible-height by design — min-height only, no max-height, no
+  // clipping — so the multi-sentence explanations another worker is
+  // writing for all 51 skills simply make the panel taller; nothing
+  // overlaps the board on desktop or mobile.
   const readout = (
     <div className={styles.readout} aria-live="polite">
       {selected === null ? (
-        <p className={styles.readoutHint}>
-          {locale === "en"
-            ? "Hover over a key — or tap one — to see what it is, how I use it, and what it does."
-            : "把滑鼠移到按鍵上，或點一下按鍵，就可以看到這項技能是什麼、我怎麼使用它。"}
-        </p>
+        <div key="hint" className={styles.readoutBody}>
+          <p className={styles.readoutHint}>
+            {locale === "en"
+              ? "Hover over a key — or tap one — to see what it is, how I use it, and what it does."
+              : "把滑鼠移到按鍵上，或點一下按鍵，就可以看到這項技能是什麼、我怎麼使用它。"}
+          </p>
+        </div>
       ) : (
-        <>
+        <div key={String(selected.id)} className={styles.readoutBody}>
           <p className={styles.readoutName}>{selected.name}</p>
           {locale === "zh-TW" && selected.nameEn && selected.nameEn !== selected.name ? (
             <p className={styles.readoutEnName}>{selected.nameEn}</p>
@@ -219,7 +235,7 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
             <span className={styles.catChip}>{selected.category}</span>
           </div>
           {selected.description ? <p className={styles.readoutDesc}>{selected.description}</p> : null}
-        </>
+        </div>
       )}
     </div>
   );

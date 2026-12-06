@@ -32,6 +32,9 @@ check("no WEIYUEN anywhere in src/", srcHits.length === 0);
 
 const layout = readFileSync(join(ROOT, "src/app/layout.tsx"), "utf8");
 check("metadata title is En.DEV", layout.includes('title: "En.DEV — Student Independent Developer"'));
+// Favicon cache-bust (redesign v5, 2026-12-06): browsers cache the old fox
+// favicon aggressively, so the icon href carries ?v=2 to force a refetch.
+check("favicon icon href is versioned (?v=2)", layout.includes('icon: "/favicon.svg?v=2"'));
 const i18n = readFileSync(join(ROOT, "src/lib/i18n.ts"), "utf8");
 check("i18n seoTitle zh is En.DEV", i18n.includes('"En.DEV — 學生獨立開發者"'));
 check("i18n seoTitle en is En.DEV", i18n.includes('"En.DEV — Student Independent Developer"'));
@@ -47,6 +50,19 @@ const nav = readFileSync(join(ROOT, "src/components/Nav.tsx"), "utf8");
 check("nav wordmark is En.DEV", nav.includes(">En.DEV<") && !nav.includes("WEIYUEN"));
 const email = readFileSync(join(ROOT, "src/lib/email.ts"), "utf8");
 check("order emails use En.DEV", email.includes("En.DEV") && !email.includes("WEIYUEN.DEV"));
+// Monogram (redesign v5 fix, 2026-12-06): the old "W." (WEIYUEN) mark
+// survived the v4 rename in the maintenance page, the referral section
+// and every empty state. The mark is "E." now, matching the favicon,
+// nav, footer and CircularBadge centre.
+const monogramFiles = [
+  "src/app/[locale]/layout.tsx",
+  "src/components/ReferralSection.tsx",
+  "src/components/EmptyNote.tsx",
+];
+for (const f of monogramFiles) {
+  const src = readFileSync(join(ROOT, f), "utf8");
+  check(`${f} uses the E. mark, no W. mark`, src.includes(">E.</span>") && !src.includes(">W.</span>"));
+}
 
 console.log(`brand: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

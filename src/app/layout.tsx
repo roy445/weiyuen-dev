@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
-export const metadata: Metadata = { title: "En.DEV — Student Independent Developer", description: "Building Ideas Into Real Products.", icons: { icon: "/favicon.svg" } };
+export const metadata: Metadata = { title: "En.DEV — Student Independent Developer", description: "Building Ideas Into Real Products.", icons: { icon: "/favicon.svg?v=2" } };
 export const viewport: Viewport = { themeColor: "#0E0E11", colorScheme: "dark" };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The <html lang> must match the rendered locale: /en pages are lang="en".

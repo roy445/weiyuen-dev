@@ -122,8 +122,10 @@ export function AnimatedNumber({ value }: { value: number }) {
 // Decode / scramble heading: random glyphs resolve into the real text,
 // left to right, once in view. SSR and the pre-JS paint show the FINAL
 // text (never an empty heading); reduced motion shows the final text.
+// `accent` renders a trailing substring (e.g. ".DEV" in "En.DEV") in
+// the accent colour — it scrambles along with the rest, then resolves.
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$";
-export function DecodeText({ text, className, as: Tag = "span" }: { text: string; className?: string; as?: "span" | "h1" | "h2" | "h3" | "p" }) {
+export function DecodeText({ text, className, as: Tag = "span", accent }: { text: string; className?: string; as?: "span" | "h1" | "h2" | "h3" | "p"; accent?: string }) {
   const reduce = useClientReducedMotion();
   const { ref, inView } = useInViewOnce<HTMLSpanElement>(0.4);
   const [shown, setShown] = useState(text);
@@ -143,6 +145,15 @@ export function DecodeText({ text, className, as: Tag = "span" }: { text: string
     }, 42);
     return () => window.clearInterval(id);
   }, [inView, text, reduce]);
+  const accentAt = accent ? text.indexOf(accent) : -1;
+  if (accentAt >= 0) {
+    return (
+      <Tag ref={ref as never} className={className}>
+        {shown.slice(0, accentAt)}
+        <span className="text-accent">{shown.slice(accentAt)}</span>
+      </Tag>
+    );
+  }
   return <Tag ref={ref as never} className={className}>{shown}</Tag>;
 }
 
@@ -400,6 +411,61 @@ export function SkillCloud({ items, pauseLabel, resumeLabel }: { items: CloudIte
           {paused ? resumeLabel : pauseLabel}
         </button>
       </div>
+    </div>
+  );
+}
+
+// --- Redesign v5 primitives (2026-12-06). Same v2 rules: content is
+// visible by default, no scroll hijacking, reduced motion renders
+// plainly. The hero-spotlight item from the v5 brief is NOT a separate
+// primitive here — the follow-up made it page-wide, so it lives in
+// AmbientBackground.tsx (one fixed layer, mounted in the locale layout
+// next to the starfield) instead of a second glow competing in the hero.
+
+// StatCounter: an honest number (counted from the real database on the
+// server) that counts up 0 → value once, when it scrolls into view.
+// SSR and the pre-JS paint show the FINAL value (never a "0" for a
+// no-JS visitor); reduced motion shows the final value immediately.
+// Unlike AnimatedNumber above (dashboard-only, starts at "0"), this one
+// is safe for public pages.
+export function StatCounter({ value }: { value: number }) {
+  const reduce = useClientReducedMotion();
+  const { ref, inView } = useInViewOnce<HTMLSpanElement>(0.5);
+  const [text, setText] = useState(value.toLocaleString("en-US"));
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const controls = animate(0, value, {
+      duration: 0.9,
+      ease: EASE,
+      onUpdate: (v) => setText(Math.round(v).toLocaleString("en-US")),
+    });
+    return () => controls.stop();
+  }, [inView, value, reduce]);
+  return <span ref={ref}>{text}</span>;
+}
+
+// SkillMarquee: a slow strip of Wei's real skill names (from the same
+// data as the keyboard — never invented, never hardcoded). The list is
+// rendered twice and translated -50% for a seamless loop; ~90s per
+// loop is deliberately slow. Pauses on hover / focus-within. Hidden
+// entirely under prefers-reduced-motion (CSS kill-switch — no flash,
+// no JS needed). The visible track is aria-hidden; a screen-reader-only
+// copy lists each name once (the skills are already listed in the
+// Skills section and the keyboard, so the marquee adds no new info).
+export function SkillMarquee({ names }: { names: string[] }) {
+  if (names.length === 0) return null;
+  const doubled = [...names, ...names];
+  return (
+    <div className={styles.marquee}>
+      <div className={styles.marqueeTrack} aria-hidden="true">
+        {doubled.map((n, i) => (
+          <span key={i} className={styles.marqueeItem}>
+            {n}
+            <span aria-hidden="true" className={styles.marqueeDot}>•</span>
+          </span>
+        ))}
+      </div>
+      <span className="sr-only">{names.join(", ")}</span>
     </div>
   );
 }

@@ -6,7 +6,7 @@ type Dict = Record<string, string>;
 export const dict: Record<Locale, Dict> = {
   "zh-TW": {
     tagline: "Building Ideas Into Real Products.",
-    heroIntro: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。",
+    heroIntro: "你好，我是一名熱愛網站開發、人工智慧及產品設計的學生開發者。我喜歡將自己的想法轉化成真正能使用的產品，持續探索新技術，並透過實際專案累積經驗。\n\n我相信好的產品要能真正被使用：從一個想法開始，經過設計、開發與反覆改進，變成能解決問題的東西。StudyNova AI 與 FLUXKIT 就是這樣誕生的——兩個我獨立開發、已經上線的產品。",
     explore: "查看作品", contactMe: "聯絡我",
     home: "首頁", about: "關於我", projects: "作品集", skills: "技術能力", services: "合作服務", contact: "聯絡我", privacy: "隱私權政策",
     referralTitle: "想找人做網站或 AI 整合嗎？",
@@ -78,7 +78,7 @@ export const dict: Record<Locale, Dict> = {
   },
   en: {
     tagline: "Building Ideas Into Real Products.",
-    heroIntro: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects.",
+    heroIntro: "Hi, I'm a student developer who loves web development, AI, and product design. I turn my ideas into real, usable products, keep exploring new technologies, and grow through hands-on projects.\n\nI believe a good product has to be truly used: starting from one idea, through design, development, and steady improvement, it becomes something that solves a real problem. StudyNova AI and FLUXKIT were born this way, two products I built independently and shipped live.",
     explore: "Explore My Projects", contactMe: "Contact Me",
     home: "Home", about: "About", projects: "Projects", skills: "Skills", services: "Services", contact: "Contact", privacy: "Privacy Policy",
     referralTitle: "Need a website or AI integration?",

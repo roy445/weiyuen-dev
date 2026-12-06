@@ -57,9 +57,9 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
    desktop. Hover lifts gently (CSS `translate` so it never fights the
    active:scale transform). */
 .btn-primary { @apply inline-flex min-h-11 items-center gap-2 bg-accent px-5 py-3 text-sm font-semibold transition duration-200 hover:bg-accentHover active:scale-[0.97] lg:min-h-10 lg:py-2.5; border-radius: var(--radius-btn); color: rgb(var(--on-accent)); box-shadow: 0 12px 24px -10px rgb(255 159 28 / 0.45); }
-.btn-primary:hover { translate: 0 -1px; }
+.btn-primary:hover { translate: 0 -1px; box-shadow: 0 16px 32px -10px rgb(255 159 28 / 0.6), 0 0 0 1px rgb(255 176 32 / 0.35); }
 .btn-secondary { @apply inline-flex min-h-11 items-center gap-2 border-2 border-line bg-card px-5 py-3 text-sm font-medium text-ink shadow-soft transition duration-200 hover:border-accent hover:text-accent active:scale-[0.97] lg:min-h-10 lg:py-2.5; border-radius: var(--radius-btn); }
-.btn-secondary:hover { translate: 0 -1px; }
+.btn-secondary:hover { translate: 0 -1px; box-shadow: 0 0 0 1px rgb(var(--accent) / 0.35), 0 14px 28px -14px rgb(255 159 28 / 0.4); }
 /* Card: 1px border + soft dark shadow. */
 .card { @apply border border-line bg-card p-5; border-radius: var(--radius-card); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
 /* Hover lift for cards that opt in (.lift): rise + soft warm shadow. */
@@ -115,7 +115,7 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 .magnetic { display: inline-block; transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1); will-change: transform; }
 /* Card spotlight: a warm glow that follows the cursor across the card. */
 .spot-card { position: relative; }
-.spot-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgb(255 159 28 / 0.11), transparent 65%); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; z-index: 1; }
+.spot-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(255 159 28 / 0.14), transparent 65%); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; z-index: 1; }
 .spot-card:hover::before { opacity: 1; }
 /* Skill icon cloud nodes: absolutely centred, JS positions them on a
    rotating sphere (transform/opacity/z-index set per frame). */

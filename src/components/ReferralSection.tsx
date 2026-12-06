@@ -15,7 +15,7 @@ export default async function ReferralSection({ locale }: { locale: Locale }) {
   return (
     <section aria-label={t(locale, "referralTitle")} className="card lift relative mt-16 flex flex-col items-start gap-6 overflow-hidden p-6 sm:p-8">
       <span aria-hidden className="watermark pointer-events-none absolute -top-3 left-4 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">Recommend</span>
-      <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-accent font-display text-lg font-bold text-onAccent" aria-hidden>W.</span>
+      <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-accent font-display text-lg font-bold text-onAccent" aria-hidden>E.</span>
       <div className="relative min-w-0">
         <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "referralTitle")}</h2>
         <p className="mt-3 leading-relaxed text-muted">{t(locale, "referralIntro")}</p>

@@ -35,6 +35,22 @@ check("seed: 51 zh descriptions, all non-empty", zhDescs.length === 51 && zhDesc
 check("seed: 51 en descriptions, all non-empty", enDescs.length === 51 && enDescs.every((d) => d.trim().length > 0));
 check("seed: no duplicate skill names", new Set(names).size, 51);
 
+// 1b. v5 expanded descriptions (2026-12-06): every key readout must
+// explain what the skill is — 2+ sentences zh + en, substantive length,
+// en plain ASCII (so the /en readout can never leak CJK), and no
+// replacement characters anywhere in the block.
+const sentencesZh = (d: string) => (d.match(/[。！？]/g) || []).length;
+const sentencesEn = (d: string) => (d.match(/\.\s|\.$/g) || []).length;
+check("seed: every zh description is 2+ sentences", zhDescs.every((d) => sentencesZh(d) >= 2));
+check("seed: every zh description is substantive (>=40 chars)", zhDescs.every((d) => d.length >= 40));
+check("seed: every en description is 2+ sentences", enDescs.every((d) => sentencesEn(d) >= 2));
+check("seed: every en description is substantive (>=60 chars)", enDescs.every((d) => d.length >= 60));
+check("seed: en descriptions contain no CJK", enDescs.every((d) => !/[\u4e00-\u9fff]/.test(d)));
+check("seed: en descriptions are plain ASCII", enDescs.every((d) => !/[^\x00-\x7F]/.test(d)));
+check("seed: no replacement characters in skill block", !seedBlock.includes("\uFFFD"));
+check("seed: AI Auto Failover zh rewritten clean (no mojibake)", seedBlock.includes('zh: "當一個 AI 服務失敗時，自動改用備援模型繼續提供服務的機制。'));
+check("seed: planned/learning skills claim no invented experience", !/已在正式專案|已在生產環境|production experience/i.test(seedBlock));
+
 // Canonical key per skill: enName when present, else the name itself.
 const canonicalByName = new Map<string, string>();
 {
@@ -85,6 +101,11 @@ check("css: mobile media query present", css.includes("@media (max-width: 640px)
 check("css: mobile rows wrap", css.includes("flex-wrap: wrap"));
 check("css: mobile keys wrap into a grid", /\.key\s*\{[^}]*flex:\s*1 1 30%/.test(css) || css.includes("flex: 1 1 30%"));
 check("css: board has a max-width (no overflow)", css.includes("max-width: 920px"));
+// v5 fixes (2026-12-06, found by real-browser verification): the 88px
+// row-label column clipped "DEPLOYMENT" to "EPLOYMENT", and the
+// "OpenRouter" cap wrapped mid-word in its key.
+check("css: row label column fits DEPLOYMENT (104px)", /\.rowLabel\s*\{[^}]*flex:\s*0 0 104px/.test(css));
+check("css: long key labels never wrap mid-word", /\.keyLong\s*\{[^}]*white-space:\s*nowrap/.test(css));
 
 // 7. Readout uses the real data + honest level labels only.
 check("keyboard: readout uses LEVEL_LABEL (no invented levels)", kb.includes("LEVEL_LABEL[locale][selected.level]"));
