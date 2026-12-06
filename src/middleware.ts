@@ -81,4 +81,8 @@ export function middleware(req: NextRequest) {
 // (2026-12-06 publish prep) must serve at its plain path for the same
 // reason — added before the file exists so the deploy that carries the
 // seed wiring already serves it.
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot|uploads|studynova-cover.jpg|fluxkit-cover.jpg).*)"] };
+// PWA files (redesign v9 Part 2) are plain public files and must serve
+// at their root paths: /manifest.webmanifest, /sw.js, /offline.html and
+// the PWA icons. Without these exclusions the locale redirect below
+// would 302 them to /<locale>/... and the install would break.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|manifest.webmanifest|sw\\.js|offline\\.html|icon-192\\.png|icon-512\\.png|icon-maskable-512\\.png|apple-touch-icon\\.png|mascot|uploads|studynova-cover.jpg|fluxkit-cover.jpg).*)"] };

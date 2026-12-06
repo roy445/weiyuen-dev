@@ -3,6 +3,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useSt
 import { motion, useMotionValue, useTransform, useScroll, useSpring, animate } from "framer-motion";
 import { usePathname } from "next/navigation";
 import styles from "./motion.module.css";
+import { useIsMobile } from "./anim/mobile/useIsMobile";
 import { Code2, Layout, Server, Database, BrainCircuit, Palette, Rocket, Wrench, Globe, Smartphone, Terminal, GitBranch, Image as ImageIcon } from "lucide-react";
 
 // Redesign v2 motion primitives (2026-12-06).
@@ -55,8 +56,21 @@ function useInViewOnce<T extends HTMLElement>(threshold = 0.15) {
 
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const reduce = useClientReducedMotion();
+  const isMobile = useIsMobile();
   const { ref, inView } = useInViewOnce<HTMLDivElement>();
   if (reduce) return <div className={className}>{children}</div>;
+  // Redesign v9, Part 1: on mobile the entrance is stronger (36px +
+  // blur, see .mRevealIn in motion.module.css) so it reads at 390px,
+  // where the desktop 28px fade arrives almost unnoticed. Same
+  // guarantee — the base state is fully visible, the entrance only
+  // plays once in view. Desktop keeps the v8 path exactly.
+  if (isMobile) {
+    return (
+      <div ref={ref} className={`${className ?? ""} ${styles.mReveal} ${inView ? styles.mRevealIn : ""}`} style={{ "--d": `${delay}ms` } as React.CSSProperties}>
+        {children}
+      </div>
+    );
+  }
   return (
     <div ref={ref} className={`${className ?? ""} ${inView ? "reveal in" : "reveal"}`} style={{ "--d": `${delay}ms` } as React.CSSProperties}>
       {children}

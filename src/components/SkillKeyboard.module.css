@@ -155,6 +155,45 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+/* Redesign v9, Part 1: touch pointers get a LOUDER press. On a phone
+   there is no hover lift and no mouse to preview a key, so the tap
+   itself must read — deeper sink, a 2px amber ring and an amber glow.
+   Later rule wins over the :active rule above on coarse pointers only;
+   mouse users keep the v8 press exactly. */
+@media (pointer: coarse) {
+  .key:active {
+    transform: translateY(4px) scale(0.94);
+    box-shadow:
+      0 0 0 rgb(8 8 10),
+      0 2px 6px rgba(0, 0, 0, 0.45),
+      0 0 0 2px rgb(var(--accent) / 0.6),
+      0 0 18px rgb(var(--accent) / 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Redesign v9, Part 1: readout flash on mobile. The readout body
+   remounts on every selection (key={selected.id}), so this one-shot
+   amber ring replays once per tap — the change is unmissable even
+   though the panel sits below the board on a phone. Desktop never
+   renders the class. */
+.readoutFlash {
+  animation: readout-flash 0.7s ease-out;
+}
+
+@keyframes readout-flash {
+  from {
+    box-shadow:
+      0 0 0 0 rgb(var(--accent) / 0.55),
+      0 12px 28px -16px rgba(0, 0, 0, 0.6);
+  }
+  to {
+    box-shadow:
+      0 0 0 14px rgb(var(--accent) / 0),
+      0 12px 28px -16px rgba(0, 0, 0, 0.6);
+  }
+}
+
 /* Click/tap ripple: an accent ring that blooms out from the keycap
    edge and fades in 0.5s, then removes itself (onAnimationEnd). */
 .ripple {
@@ -318,6 +357,10 @@
 
   .ripple,
   .readoutBody {
+    animation: none;
+  }
+
+  .readoutFlash {
     animation: none;
   }
 }

@@ -1,3 +1,11 @@
+// Redesign v9, Part 1 (mobile): tapping the cover on a phone opens a
+// bottom-sheet quick view (same title / summary / highlights / links,
+// no new content) instead of navigating straight to the detail page —
+// a sheet is easier to dismiss than a page, and the demo + full-page
+// links stay one tap away inside it. Desktop keeps the plain cover
+// (not a button) and direct navigation exactly as before.
+"use client";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
@@ -7,6 +15,9 @@ import { CATEGORY_LABEL } from "@/lib/utils";
 import { DemoStatusBadge, DemoStatusNote, isDemoStatus } from "@/components/DemoStatus";
 import { GalleryReveal } from "@/components/anim/GalleryReveal";
 import { ClickSpark } from "@/components/anim/react-bits/ClickSpark";
+import { useIsMobile } from "@/components/anim/mobile/useIsMobile";
+import { useHaptics } from "@/components/anim/mobile/useHaptics";
+import { MobileSheet } from "@/components/anim/mobile/MobileSheet";
 
 // Featured project deep-dives (redesign v6): the real published projects,
 // one full row each, cover alternating left/right. Every word comes from
@@ -42,19 +53,34 @@ function DeepDive({ p, locale, flip }: { p: PublicProjectRow; locale: Locale; fl
   const cat = p.categorySlug ? CATEGORY_LABEL[p.categorySlug] : null;
   const highlights = p.features ? splitFeatures(p.features).slice(0, 4) : [];
   const demoStatus = isDemoStatus(p.demoStatus) ? p.demoStatus : "online";
+  const isMobile = useIsMobile();
+  const { trigger: haptic } = useHaptics();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const cover = p.coverImageUrl ? (
+    <Image src={p.coverImageUrl} alt={p.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+  ) : (
+    <div className="flex h-full items-center justify-center px-4">
+      <span className="text-center font-display text-2xl font-bold text-muted">{p.title}</span>
+    </div>
+  );
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-card">
       <div className="grid lg:grid-cols-2">
         {/* Cover reveal (redesign v8): GalleryReveal clip wipe on the real
-            cover — no zoom, so it never fights the detail page's hover zoom. */}
+            cover — no zoom, so it never fights the detail page's hover zoom.
+            On mobile the cover is a button that opens the quick-view sheet;
+            on desktop it is a plain div, as before. */}
         <GalleryReveal variant="cover" className={`relative aspect-[16/10] overflow-hidden bg-surface lg:aspect-auto lg:min-h-[320px] ${flip ? "lg:order-2" : ""}`}>
-          {p.coverImageUrl ? (
-            <Image src={p.coverImageUrl} alt={p.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
-          ) : (
-            <div className="flex h-full items-center justify-center px-4">
-              <span className="text-center font-display text-2xl font-bold text-muted">{p.title}</span>
-            </div>
-          )}
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={() => { haptic("medium"); setSheetOpen(true); }}
+              aria-label={`${t(locale, "viewProject")}: ${p.title}`}
+              className="block h-full w-full cursor-pointer text-left"
+            >
+              {cover}
+            </button>
+          ) : cover}
         </GalleryReveal>
         <div className="flex flex-col p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
@@ -110,6 +136,42 @@ function DeepDive({ p, locale, flip }: { p: PublicProjectRow; locale: Locale; fl
           ) : null}
         </div>
       </div>
+      {/* Mobile quick-view sheet (redesign v9, Part 1): the same real
+          content as above — title, subtitle, summary, highlights, demo
+          + full-page links — in a sheet the visitor can swipe away.
+          Rendered unconditionally so AnimatePresence can play the exit;
+          the sheet renders nothing while closed. */}
+      <MobileSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={p.title}
+        closeLabel={locale === "en" ? "Close" : "關閉"}
+      >
+        <div className="space-y-4 pb-2">
+          {p.subtitle ? <p className="text-sm font-medium text-accent">{p.subtitle}</p> : null}
+          {p.summary ? <p className="leading-relaxed text-muted">{p.summary}</p> : null}
+          {highlights.length > 0 ? (
+            <ul className="space-y-2">
+              {highlights.map((h, i) => (
+                <li key={i} className="flex gap-2.5 text-sm leading-relaxed">
+                  <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                  <span className="line-clamp-3">{h}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4">
+            {p.demoUrl && demoStatus !== "offline" ? (
+              <a href={p.demoUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                <ExternalLink size={15} aria-hidden /> {t(locale, "demoVisit")}
+              </a>
+            ) : null}
+            <Link href={`/${locale}/projects/${p.slug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent">
+              {t(locale, "viewProject")} <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </MobileSheet>
     </article>
   );
 }

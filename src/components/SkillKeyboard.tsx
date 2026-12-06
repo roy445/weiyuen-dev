@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { LEVEL_LABEL, type Locale } from "@/lib/i18n";
+import { useIsMobile } from "./anim/mobile/useIsMobile";
+import { useHaptics } from "./anim/mobile/useHaptics";
 import styles from "./SkillKeyboard.module.css";
 
 // 3D skill keyboard (redesign v4, reference #1: Naresh-Khatri/3d-portfolio).
@@ -133,6 +135,16 @@ function useClientReducedMotion() {
 
 export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkill[]; locale: Locale }) {
   const reduce = useClientReducedMotion();
+  // Redesign v9, Part 1: mobile tap behaviour. Tap-to-reveal already
+  // worked (onClick sets the selection) — what was missing was that
+  // the RESULT was invisible: on a phone the readout sits below the
+  // board, off-screen, and the tap itself had no tactile answer. So on
+  // mobile a tap now fires a light haptic (visual press first, haptic
+  // second) and the readout scrolls into view; the readout also flashes
+  // amber once per selection so the change is unmissable.
+  const isMobile = useIsMobile();
+  const { trigger: haptic } = useHaptics();
+  const readoutRef = useRef<HTMLDivElement>(null);
   // Narrow viewports (<=640px): the board goes flat. The perspective-
   // projected tilted board measures ~409-457px wide against a 390px
   // viewport (contained by overflow-x: clip, but wider than the screen);
@@ -141,6 +153,15 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
   const narrow = useClientMediaQuery("(max-width: 640px)");
   const wrapRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | number | null>(null);
+
+  // Mobile: bring the readout into view when a new key is tapped.
+  // block "nearest" scrolls only if the readout is off-screen, so
+  // rapid taps across keys do not yank the page around; reduced motion
+  // never scrolls (the readout is already fully visible, just static).
+  useEffect(() => {
+    if (selectedId === null || !isMobile || reduce) return;
+    readoutRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selectedId, isMobile, reduce]);
   // Click/tap ripple: { id, n } — n re-triggers the ring when the same
   // key is pressed twice in a row. The ring is a pure CSS animation on
   // a span inside the keycap; onAnimationEnd clears it. No timers.
@@ -191,7 +212,7 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
                     aria-label={canonical(s)}
                     onMouseEnter={() => setSelectedId(s.id)}
                     onFocus={() => setSelectedId(s.id)}
-                    onClick={() => { setSelectedId(s.id); rippleN.current += 1; setRipple({ id: s.id, n: rippleN.current }); }}
+                    onClick={() => { setSelectedId(s.id); if (isMobile) haptic("light"); rippleN.current += 1; setRipple({ id: s.id, n: rippleN.current }); }}
                   >
                     {label}
                     {ripple !== null && String(ripple.id) === String(s.id) ? (
@@ -215,7 +236,7 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
   // writing for all 51 skills simply make the panel taller; nothing
   // overlaps the board on desktop or mobile.
   const readout = (
-    <div className={styles.readout} aria-live="polite">
+    <div ref={readoutRef} className={styles.readout} aria-live="polite">
       {selected === null ? (
         <div key="hint" className={styles.readoutBody}>
           <p className={styles.readoutHint}>
@@ -225,7 +246,7 @@ export default function SkillKeyboard({ skills, locale }: { skills: KeyboardSkil
           </p>
         </div>
       ) : (
-        <div key={String(selected.id)} className={styles.readoutBody}>
+        <div key={String(selected.id)} className={`${styles.readoutBody} ${isMobile ? styles.readoutFlash : ""}`}>
           <p className={styles.readoutName}>{selected.name}</p>
           {locale === "zh-TW" && selected.nameEn && selected.nameEn !== selected.name ? (
             <p className={styles.readoutEnName}>{selected.nameEn}</p>

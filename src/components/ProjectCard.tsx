@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { CATEGORY_LABEL } from "@/lib/utils";
 import { DemoStatusBadge, StatusBadge, isDemoStatus } from "@/components/DemoStatus";
 import { Spotlight, TiltCard } from "@/components/motion";
+import { TapPress } from "@/components/anim/mobile/TapPress";
 import styles from "./ProjectCard.module.css";
 
 export type PublicProject = {
@@ -26,8 +27,13 @@ export type PublicProject = {
 // appear here; this component hardcodes no project.
 export default function ProjectCard({ p, locale }: { p: PublicProject; locale: Locale }) {
   const cat = p.categorySlug ? CATEGORY_LABEL[p.categorySlug] : null;
+  // Redesign v9, Part 1: on mobile the card presses (spring scale +
+  // light haptic) — TiltCard/Spotlight are mouse-only, so a phone got
+  // no feedback at all from a tap. On desktop TapPress renders a bare
+  // fragment, so the card is byte-identical to v8.
   return (
-    <TiltCard max={4} className="h-full">
+    <TapPress className="h-full" scale={0.98}>
+      <TiltCard max={4} className="h-full">
       <Spotlight className="h-full">
         <article className={`${styles.card} ${styles.magicCard} lift shine group h-full overflow-hidden rounded-2xl border border-line bg-card`}>
           <Link href={`/${locale}/projects/${p.slug}`} className="block h-full" aria-label={`${t(locale, "viewProject")}: ${p.title}`}>
@@ -58,6 +64,7 @@ export default function ProjectCard({ p, locale }: { p: PublicProject; locale: L
           </Link>
         </article>
       </Spotlight>
-    </TiltCard>
+      </TiltCard>
+    </TapPress>
   );
 }

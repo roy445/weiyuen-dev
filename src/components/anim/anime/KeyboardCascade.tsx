@@ -17,11 +17,12 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { animate, stagger } from "animejs";
 import { useClientReducedMotion } from "../useClientReducedMotion";
+import { useIsMobile } from "../mobile/useIsMobile";
 
 export function KeyboardCascade({
   children,
   className,
-  staggerMs = 18,
+  staggerMs: staggerMsProp = 18,
   from = "center",
 }: {
   children: ReactNode;
@@ -32,7 +33,16 @@ export function KeyboardCascade({
   from?: "center" | "first" | "last";
 }) {
   const reduce = useClientReducedMotion();
+  const isMobile = useIsMobile();
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  // Redesign v9, Part 1: on mobile the cascade travels further (28px,
+  // from 16px), starts smaller (0.90, from 0.94) and staggers wider
+  // (26ms, from 18ms) — the desktop ripple is too quiet on a flat
+  // 390px board. Desktop keeps the v8 values exactly.
+  const staggerMs = isMobile ? 26 : staggerMsProp;
+  const travelY = isMobile ? 28 : 16;
+  const fromScale = isMobile ? 0.9 : 0.94;
 
   useEffect(() => {
     if (reduce) return;
@@ -47,8 +57,8 @@ export function KeyboardCascade({
         if (keys.length === 0) return;
         anim = animate(keys, {
           opacity: [0, 1],
-          translateY: [16, 0],
-          scale: [0.94, 1],
+          translateY: [travelY, 0],
+          scale: [fromScale, 1],
           duration: 450,
           delay: stagger(staggerMs, { from }),
           ease: "outExpo",
@@ -61,7 +71,7 @@ export function KeyboardCascade({
       io.disconnect();
       if (anim) anim.revert();
     };
-  }, [reduce, staggerMs, from]);
+  }, [reduce, staggerMs, from, travelY, fromScale]);
 
   return (
     <div ref={wrapRef} className={className}>

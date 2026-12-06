@@ -125,9 +125,38 @@
   }
 }
 
+/* --- Redesign v9 mobile reveal (Part 1) ---------------------------------
+   Stronger entrance on small screens — larger travel (36px vs the
+   desktop 28px) + blur, so the reveal actually reads at 390px, where
+   sections stack and the desktop fade arrives almost unnoticed. Same
+   guarantee as .reveal: the base state is FULLY VISIBLE; .mRevealIn
+   only PLAYS the entrance once JS adds it after the element enters the
+   viewport. Desktop keeps .reveal/.reveal.in untouched. */
+.mReveal {
+  will-change: transform, opacity, filter;
+}
+
+.mRevealIn {
+  animation: rise-in-mobile 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+
+@keyframes rise-in-mobile {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wordIn,
-  .badgeSpin {
+  .badgeSpin,
+  .mRevealIn {
     animation: none;
   }
 

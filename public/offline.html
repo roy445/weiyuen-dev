@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0A0C">
+<title>En.DEV — 離線 / Offline</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0A0A0C; color: #F2EFE9; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  main { max-width: 420px; }
+  .mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 72px; height: 72px; border-radius: 16px;
+    background: #0A0A0C; border: 1px solid rgba(217, 164, 65, 0.35);
+    color: #D9A441; font-size: 30px; font-weight: 800; margin-bottom: 24px;
+  }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  p { font-size: 15px; line-height: 1.7; color: rgba(242, 239, 233, 0.75); margin: 0 0 8px; }
+  button {
+    margin-top: 20px; min-height: 44px; padding: 0 28px;
+    background: #F2EFE9; color: #0A0A0C; border: none; border-radius: 999px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #D9A441; }
+  .en { font-size: 13px; color: rgba(242, 239, 233, 0.5); }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">E.</div>
+  <h1>你目前處於離線狀態</h1>
+  <p>無法連線到 En.DEV。請檢查網路連線後再試一次。</p>
+  <p class="en">You are offline. Please check your connection and try again.</p>
+  <button type="button" onclick="location.reload()">重新載入 / Reload</button>
+</main>
+</body>
+</html>

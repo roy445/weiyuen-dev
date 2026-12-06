@@ -79,6 +79,19 @@
   to { opacity: 1; filter: blur(0); transform: translateY(0); }
 }
 
+/* Redesign v9, Part 1: the mobile entrance — heavier blur (8px) over
+ * the larger mobile travel (see --fy, at least 24px). Same specificity
+ * win as the other overrides in this file: .fadeWrapMobile.fadeWrapIn
+ * (0,2,0) beats .fadeWrapIn (0,1,0), so desktop keeps anim-fade-up. */
+.fadeWrapMobile.fadeWrapIn {
+  animation-name: anim-fade-up-mobile;
+}
+
+@keyframes anim-fade-up-mobile {
+  from { opacity: 0; filter: blur(8px); transform: translateY(var(--fy, 24px)); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
 /* --- StarBorder (React Bits): animated gradient border.
  * The border is a conic gradient rotating via --sb-angle. @property
  * registration makes the angle interpolable; where @property is not

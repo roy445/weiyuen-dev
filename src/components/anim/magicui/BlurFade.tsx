@@ -11,6 +11,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useClientReducedMotion } from "../useClientReducedMotion";
 import { useInViewOnce } from "../useInViewOnce";
+import { useIsMobile } from "../mobile/useIsMobile";
 import styles from "../anim.module.css";
 
 export function BlurFade({
@@ -30,15 +31,21 @@ export function BlurFade({
   duration?: number;
 }) {
   const reduce = useClientReducedMotion();
+  const isMobile = useIsMobile();
   const { ref, inView } = useInViewOnce<HTMLDivElement>(0.1);
 
   if (reduce) return <div className={className}>{children}</div>;
 
+  // Redesign v9, Part 1: on mobile the rise is bigger (at least 24px,
+  // vs the desktop 8px default) and the blur heavier, so the entrance
+  // reads at 390px. Desktop keeps the v8 values exactly.
+  const mobileY = Math.max(yOffset, 24);
+  const mobileDuration = Math.max(duration, 650);
   return (
     <div
       ref={ref}
-      className={`${styles.fadeWrap} ${inView ? styles.fadeWrapIn : ""} ${className ?? ""}`}
-      style={{ "--ad": `${delay}ms`, "--adur": `${duration}ms`, "--fy": `${yOffset}px` } as CSSProperties}
+      className={`${styles.fadeWrap} ${inView ? styles.fadeWrapIn : ""} ${isMobile ? styles.fadeWrapMobile : ""} ${className ?? ""}`}
+      style={{ "--ad": `${delay}ms`, "--adur": `${isMobile ? mobileDuration : duration}ms`, "--fy": `${isMobile ? mobileY : yOffset}px` } as CSSProperties}
     >
       {children}
     </div>

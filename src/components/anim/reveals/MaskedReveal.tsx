@@ -17,6 +17,7 @@
 import { motion } from "framer-motion";
 import { useClientReducedMotion } from "../useClientReducedMotion";
 import { useInViewOnce } from "../useInViewOnce";
+import { useIsMobile } from "../mobile/useIsMobile";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -39,8 +40,14 @@ export function MaskedReveal({
   staggerMs?: number;
 }) {
   const reduce = useClientReducedMotion();
+  const isMobile = useIsMobile();
   const { ref, inView } = useInViewOnce<HTMLHeadingElement>(0.3);
   if (reduce) return <Tag className={className}>{text}</Tag>;
+  // Redesign v9, Part 1: on mobile the words rise slower and further
+  // apart (100ms stagger, 0.8s duration — the desktop 70ms/0.7s reads
+  // as one block on a narrow screen). Desktop keeps the v8 values.
+  const mobileStaggerMs = isMobile ? 100 : staggerMs;
+  const mobileDuration = isMobile ? 0.8 : 0.7;
   const words = text.split(" ");
   const accentAt = accent ? text.indexOf(accent) : -1;
   // Character offset where the accent substring starts, so a word that
@@ -62,7 +69,7 @@ export function MaskedReveal({
                 hidden: { y: "110%", opacity: 0 },
                 visible: { y: "0%", opacity: 1 },
               }}
-              transition={{ duration: 0.7, ease: EASE, delay: (delay + i * staggerMs) / 1000 }}
+              transition={{ duration: mobileDuration, ease: EASE, delay: (delay + i * mobileStaggerMs) / 1000 }}
             >
               {w}
               {i < words.length - 1 ? " " : ""}

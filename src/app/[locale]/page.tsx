@@ -17,6 +17,7 @@ import SkillsOverview from "@/components/home/SkillsOverview";
 import { Reveal, Stagger, StaggerItem, DecodeText, HeroParallax, StatCounter, SkillMarquee, ShimmerButton } from "@/components/motion";
 import { Magnet } from "@/components/anim/react-bits/Magnet";
 import { ClickSpark } from "@/components/anim/react-bits/ClickSpark";
+import { TapPress } from "@/components/anim/mobile/TapPress";
 import { MaskedReveal } from "@/components/anim/reveals/MaskedReveal";
 import { DrawLine } from "@/components/anim/gsap/DrawLine";
 import { KeyboardCascade } from "@/components/anim/anime/KeyboardCascade";
@@ -123,9 +124,13 @@ export default async function HomePage({ params }: { params: { locale: string } 
                 {/* Hero CTAs (redesign v8): react-bits Magnet replaces the
                     old Magnetic (one-for-one upgrade), ClickSpark adds a
                     click burst inside it — hover pull and click burst are
-                    different triggers, not competing effects. */}
-                <Magnet><ClickSpark><ShimmerButton href={`/${locale}/projects`}>{t(locale, "explore")} <ArrowRight size={16} /></ShimmerButton></ClickSpark></Magnet>
-                <Magnet><ClickSpark><Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link></ClickSpark></Magnet>
+                    different triggers, not competing effects.
+                    Redesign v9, Part 1: TapPress outside Magnet — on a
+                    phone Magnet does nothing (mouse-only), so the press
+                    scale + light haptic is the tap feedback. On desktop
+                    TapPress is a bare fragment, so the CTAs are exactly v8. */}
+                <TapPress><Magnet><ClickSpark><ShimmerButton href={`/${locale}/projects`}>{t(locale, "explore")} <ArrowRight size={16} /></ShimmerButton></ClickSpark></Magnet></TapPress>
+                <TapPress><Magnet><ClickSpark><Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link></ClickSpark></Magnet></TapPress>
               </div>
             </StaggerItem>
             <StaggerItem>

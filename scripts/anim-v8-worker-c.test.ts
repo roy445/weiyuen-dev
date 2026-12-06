@@ -148,14 +148,21 @@ has(src["src/components/anim/anime/ScrollSyncDivider.tsx"], 'aria-hidden="true"'
 has(src["src/components/anim/anime/KeyboardCascade.tsx"], 'wrap.querySelectorAll("button")', "KeyboardCascade: scoped to wrapper buttons");
 
 // 8. Integration (coordinator): FeaturedDeepDive, the homepage and the
-//    About page now import the new components; motion.tsx, Timeline.tsx
-//    and SkillKeyboard.tsx still do not.
+//    About page now import the new components; Timeline.tsx still does
+//    not. Redesign v9, Part 1 (2026-12-07) SUPERSEDES the old "motion.tsx
+//    and SkillKeyboard.tsx still untouched" assertion: both now import
+//    the shared mobile-detection hook from anim/mobile (the v9 brief
+//    requires it — the mobile Reveal branch in motion.tsx and the tap
+//    behaviour in SkillKeyboard.tsx). That is the intended v9 wiring,
+//    not drift.
 for (const f of ["src/components/home/FeaturedDeepDive.tsx", "src/app/[locale]/page.tsx", "src/app/[locale]/about/page.tsx"]) {
   has(read(f), "components/anim", `${f}: wired to anim/ (coordinator integrated)`);
 }
-for (const f of ["src/components/motion.tsx", "src/components/home/Timeline.tsx", "src/components/SkillKeyboard.tsx"]) {
+for (const f of ["src/components/home/Timeline.tsx"]) {
   lacks(read(f), "components/anim", `${f}: still untouched (no anim import)`);
 }
+has(read("src/components/motion.tsx"), "anim/mobile/useIsMobile", "motion.tsx: v9 mobile Reveal branch (useIsMobile)");
+has(read("src/components/SkillKeyboard.tsx"), "anim/mobile/useIsMobile", "SkillKeyboard.tsx: v9 mobile tap behaviour (useIsMobile)");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

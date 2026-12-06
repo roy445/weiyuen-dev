@@ -2,10 +2,19 @@
  * a soft mount entrance for the capsule and a short slide/fade for the
  * mobile panel. The active-link underline sweep already lives in
  * globals.css (.nav-link) and is untouched. Killed under
- * prefers-reduced-motion. */
+ * prefers-reduced-motion.
+ *
+ * Fill is `backwards`, not `both` (redesign v9 fix, 2026-12-07): with
+ * `both`, the finished entrance keeps applying translateY(0) forever,
+ * and a filled animation beats a normal declaration — so the v9
+ * hide-on-scroll transform (.navHidden) could never move the capsule.
+ * With `backwards` the entrance looks identical (no delay, so the
+ * from-state still covers the first frame) and after it ends the
+ * element returns to its natural styles, which the hide transform can
+ * then override. */
 
 .enter {
-  animation: nav-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: nav-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes nav-in {
@@ -40,4 +49,23 @@
   .panelIn {
     animation: none;
   }
+
+  .hideable {
+    transition: none;
+  }
+}
+
+/* Redesign v9, Part 1 — hide-on-scroll header (mobile only; the JS
+   only ever adds .navHidden when useIsMobile() is true). The transform
+   lives on the capsule, not the <header>, so the fixed-position mobile
+   sheet (rendered inside the header container) stays viewport-relative:
+   a transformed ancestor would re-parent position: fixed. The capsule
+   slides up by its own height + the 12px sticky offset, fully out of
+   view; scrolling up brings it back. */
+.hideable {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navHidden {
+  transform: translateY(calc(-100% - 12px));
 }
