@@ -4,8 +4,10 @@
 //   stay status=draft, NO "completed" claim.
 //   FLUXKIT (2026-11-29, verified from Wei's private repo roy445/FLUXKIT):
 //   demo URL https://fluxkit.onrender.com (Render, confirmed by Wei),
-//   demo_status=cooling (Render free tier sleeps when idle — the first visit
-//   needs a warm-up; Wei can change it in admin at any time).
+//   demo_status=online (Wei's call 2026-12-06: the site is running
+//   normally now; Render free tier still sleeps after ~15 min idle, and
+//   the status is manual — it does not auto-detect. Wei can change it in
+//   admin at any time).
 //   Tool count re-verified 2026-12-06 from the FLUXKIT working copy
 //   (src/lib/tools.ts TOOLS array): 66 unique tools. Image repair /
 //   upscale / background-removal / generation now also offer a real AI
@@ -233,18 +235,16 @@ async function main() {
     // generation offer a real server-side AI mode as well as the local
     // mode — public copy below says exactly that, no model/provider names).
     // Wei provided https://fluxkit.onrender.com (Render, matching the
-    // README's deployment). Render's free tier sleeps when idle, so the
-    // demo_status is "cooling" with a warm-up note; Wei can change it in
-    // Admin → Projects at any time.
+    // README's deployment). demo_status is "online" at Wei's call
+    // 2026-12-06 (the site is running normally now); the status is manual
+    // and Wei can change it in Admin → Projects at any time.
     // github_url stays empty: the repo is private, a public link would 404.
     // coverImageUrl = "/fluxkit-cover.jpg": Wei's upload (2026-12-06,
     // commit 749cb59f, blob f009e141…) — a real screenshot of the FLUXKIT
     // homepage, 1200x630. The live SQL sets the same path after deploy.
     {
       slug: "fluxkit", category: "web", status: "published",
-      demoUrl: "https://fluxkit.onrender.com", demoStatus: "cooling",
-      demoStatusMessageZh: "第一次點開可能要等一下下暖機。",
-      demoStatusMessageEn: "The first visit may take a moment to warm up.",
+      demoUrl: "https://fluxkit.onrender.com", demoStatus: "online",
       coverImageUrl: "/fluxkit-cover.jpg",
       techStack: FLUXKIT_TECH, tags: FLUXKIT_TECH,
       zh: {
@@ -386,7 +386,7 @@ async function main() {
       descriptionZh: s.zh, descriptionEn: s.en, isPublic: true, sortOrder: order,
     });
   }
-  console.log("Seed complete: categories, skill categories, site settings (incl. public contact email + positioning), 2 published projects (StudyNova AI, FLUXKIT demo cooling) + 4 draft directions, 51 skills. No fake data seeded.");
+  console.log("Seed complete: categories, skill categories, site settings (incl. public contact email + positioning), 2 published projects (StudyNova AI, FLUXKIT demo online) + 4 draft directions, 51 skills. No fake data seeded.");
   process.exit(0);
 }
 main().catch((e) => { console.error(e); process.exit(1); });
