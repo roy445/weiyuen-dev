@@ -1,11 +1,23 @@
 // Seed: ONLY real, confirmed defaults. No fake messages, analytics, clients, or stats.
-// - 6 project directions Wei named → status=draft, NO "completed" claim.
+// - 6 project directions Wei named. StudyNova AI published 2026-12-05;
+//   FLUXKIT published 2026-12-06 (see the entry below). The other four
+//   stay status=draft, NO "completed" claim.
 //   FLUXKIT (2026-11-29, verified from Wei's private repo roy445/FLUXKIT):
 //   demo URL https://fluxkit.onrender.com (Render, confirmed by Wei),
 //   demo_status=cooling (Render free tier sleeps when idle — the first visit
 //   needs a warm-up; Wei can change it in admin at any time).
+//   Tool count re-verified 2026-12-06 from the FLUXKIT working copy
+//   (src/lib/tools.ts TOOLS array): 66 unique tools. Image repair /
+//   upscale / background-removal / generation now also offer a real AI
+//   mode (server-side AI image edit/generate, /api/ai/run) alongside the
+//   local-algorithm mode — the portfolio copy says exactly that, with no
+//   model or provider names in public copy.
 //   github_url stays EMPTY: the repo is private, so a public link would 404
 //   for visitors. Wei can add a link later if he makes it public.
+//   coverImageUrl = "/fluxkit-cover.jpg": Wei uploaded the JPG to GitHub
+//   at public/fluxkit-cover.jpg on 2026-12-06 (commit 749cb59f, blob
+//   f009e141…); wired + pushed the same day, then the live SQL
+//   (weiyuen-dev-fluxkit-publish-live.sql) runs after the Render deploy.
 //   NEVER copy the repo README's seeded demo/admin account passwords anywhere.
 // - Skills: Wei's own record (2026-11-29), honest levels only — using /
 //   learning / used_in_project / planned (planning & research). No percentages.
@@ -157,9 +169,10 @@ async function main() {
       await db.update(siteSettings).set({ valueEn: next.valueEn, updatedAt: sql`now()` }).where(eq(siteSettings.key, r.key));
     }
   }
-  // Draft projects — Wei has NOT confirmed publish status for the remaining
-  // four. StudyNova AI was confirmed and published 2026-12-05 (see below);
-  // the other four original directions stay minimal (title + summary only).
+  // Projects — StudyNova AI was confirmed and published 2026-12-05 and
+  // FLUXKIT was confirmed and published 2026-12-06 (see the entries
+  // below); the other four original directions stay minimal (title +
+  // summary only) until Wei confirms them.
   const drafts: Draft[] = [
     // StudyNova AI — published 2026-12-05 at Wei's confirmation. All content
     // below is from the repo roy445/StudyNova README (read 2026-12-05).
@@ -212,42 +225,51 @@ async function main() {
     { slug: "voxline", category: "app", zh: { title: "Voxline", summary: "應用程式與字幕相關專案（方向確認中，內容待補）。" }, en: { title: "Voxline", summary: "App / subtitle-related project (details to be confirmed)." } },
     { slug: "dear-future-me", category: "web", zh: { title: "Dear Future Me", summary: "時光膠囊網站（方向確認中，內容待補）。" }, en: { title: "Dear Future Me", summary: "Time-capsule website (details to be confirmed)." } },
     { slug: "hairipoter", category: "ai", zh: { title: "HAIRIPOTER", summary: "AI 髮型分析產品構想（方向確認中，內容待補）。" }, en: { title: "HAIRIPOTER", summary: "AI hairstyle analysis concept (details to be confirmed)." } },
-    // FLUXKIT — all content below is from Wei's private repo roy445/FLUXKIT
-    // (README + package.json + src tree, read 2026-11-29). No demo link was
-    // in the README; Wei later provided https://fluxkit.onrender.com
-    // (Render, matching the README's deployment). Render's free tier sleeps
-    // when idle, so the initial demo_status is "cooling" with a warm-up
-    // note; Wei can change it in Admin → Projects at any time.
+    // FLUXKIT — published 2026-12-06 at Wei's confirmation. All content
+    // below is from Wei's private repo roy445/FLUXKIT (README +
+    // package.json + src tree, read 2026-11-29; tool count + AI modes
+    // re-verified 2026-12-06 from src/lib/tools.ts + src/app/api/ai/run:
+    // 66 unique tools; image repair / upscale / background-removal /
+    // generation offer a real server-side AI mode as well as the local
+    // mode — public copy below says exactly that, no model/provider names).
+    // Wei provided https://fluxkit.onrender.com (Render, matching the
+    // README's deployment). Render's free tier sleeps when idle, so the
+    // demo_status is "cooling" with a warm-up note; Wei can change it in
+    // Admin → Projects at any time.
     // github_url stays empty: the repo is private, a public link would 404.
+    // coverImageUrl = "/fluxkit-cover.jpg": Wei's upload (2026-12-06,
+    // commit 749cb59f, blob f009e141…) — a real screenshot of the FLUXKIT
+    // homepage, 1200x630. The live SQL sets the same path after deploy.
     {
-      slug: "fluxkit", category: "web", status: "draft",
+      slug: "fluxkit", category: "web", status: "published",
       demoUrl: "https://fluxkit.onrender.com", demoStatus: "cooling",
       demoStatusMessageZh: "第一次點開可能要等一下下暖機。",
       demoStatusMessageEn: "The first visit may take a moment to warm up.",
+      coverImageUrl: "/fluxkit-cover.jpg",
       techStack: FLUXKIT_TECH, tags: FLUXKIT_TECH,
       zh: {
         title: "FLUXKIT",
         subtitle: "All-in-One File & Media Studio — 什麼都有，一個強大的工作區",
-        summary: "瀏覽器端一次搞定圖片、影片、音訊、PDF、OCR 與文件的 50+ 工具工作區，附會員、點數與管理後台。",
-        background: "FLUXKIT 是我獨立開發的 all-in-one 檔案與媒體工作區：把散落在不同網站的圖片、影片、PDF、OCR 與文件工具收進同一個產品，檔案處理直接在瀏覽器完成，不用上傳到伺服器。",
+        summary: "瀏覽器端一次搞定圖片、影片、音訊、PDF、OCR 與文件的 66 個工具工作區，附會員、點數與管理後台。",
+        background: "FLUXKIT 是我獨立開發的 all-in-one 檔案與媒體工作區：把散落在不同網站的圖片、影片、PDF、OCR 與文件工具收進同一個產品，多數檔案處理直接在瀏覽器完成，不用上傳到伺服器；圖片修復、放大、去背與生成另有 AI 模式可選。",
         problem: "處理圖片、影片或 PDF 常常要開好幾個不同網站，功能零散，還要把檔案傳到別人的伺服器。",
         purpose: "做一個什麼都有的工作區：打開瀏覽器就能處理檔案，同時有會員、點數與管理後台，讓它成為真正能用的產品，而不只是工具集合。",
-        features: "50+ 工具：圖片（Canvas 2D、EXIF、本機演算法修復、Chroma-Key 去背）、影片／音訊（FFmpeg.wasm）、PDF（重排、壓縮、轉圖、標註、簽名、OCR）、OCR（繁中／英文）、文件（DOCX／PPTX 轉 PDF）、檔案（壓縮、SHA-256）；會員、點數、任務、預設、回饋、通知、公告、管理後台；Basic／Pro 雙模式（Stripe 付費）。",
+        features: "66 個工具：圖片（Canvas 2D、EXIF、修復、去背、AI 生成；修復／放大／去背另有 AI 模式）、影片／音訊（FFmpeg.wasm、字幕、浮水印）、PDF（重排、壓縮、轉圖、標註、簽名、OCR）、OCR（繁中／英文）、文件（DOCX／PPTX 轉 PDF）、檔案（壓縮、SHA-256）；會員、點數、任務、預設、回饋、通知、公告、管理後台；Basic／Pro 雙模式（Stripe 付費）。",
         myRole: "獨立開發者：產品規劃、前端、後端、資料庫與部署全部自己完成。",
-        process: "Next.js（App Router）+ TypeScript + Tailwind CSS 4 前端；PostgreSQL + Drizzle ORM；NextAuth 會員驗證；Stripe 付費；處理引擎全部在瀏覽器端（FFmpeg.wasm、pdf-lib、pdf.js、Tesseract.js、SheetJS、JSZip）；部署在 Supabase（資料庫）+ Render（Node 服務）。",
-        outcome: "已完成 50+ 工具、會員／點數／任務／預設／回饋／通知／公告／管理後台與 Basic／Pro 雙模式。已知限制：影片／音訊轉檔需 FFmpeg.wasm CDN（無網路無法使用）；PDF OCR 僅支援繁中／英文；圖片放大／修復為本機演算法，不是 AI 模型；DOCX／PPTX 轉換僅支援文字／表格／圖片，無法 100% 還原排版；大檔案受裝置記憶體限制。",
+        process: "Next.js（App Router）+ TypeScript + Tailwind CSS 4 前端；PostgreSQL + Drizzle ORM；NextAuth 會員驗證；Stripe 付費；處理引擎多數在瀏覽器端（FFmpeg.wasm、pdf-lib、pdf.js、Tesseract.js、SheetJS、JSZip），圖片 AI 模式走伺服器端 AI；部署在 Supabase（資料庫）+ Render（Node 服務）。",
+        outcome: "已完成 66 個工具、會員／點數／任務／預設／回饋／通知／公告／管理後台與 Basic／Pro 雙模式。已知限制：影片／音訊轉檔需 FFmpeg.wasm CDN（無網路無法使用）；PDF OCR 僅支援繁中／英文；圖片放大／修復同時提供本機演算法與 AI 模式，AI 模式由 AI 生成式模型重繪細節，細節為 AI 生成、非無損還原；DOCX／PPTX 轉換僅支援文字／表格／圖片，無法 100% 還原排版；大檔案受裝置記憶體限制。",
       },
       en: {
         title: "FLUXKIT",
         subtitle: "All-in-One File & Media Studio — Everything You Need. One Powerful Workspace.",
-        summary: "A 50+ tool workspace for images, video, audio, PDF, OCR, and documents — processed right in the browser, with membership, credits, and an admin panel.",
-        background: "FLUXKIT is an all-in-one file & media workspace I built independently: it gathers image, video, PDF, OCR, and document tools that are usually scattered across different sites into one product, and processes files directly in the browser — nothing is uploaded to a server.",
+        summary: "A 66-tool workspace for images, video, audio, PDF, OCR, and documents — processed right in the browser, with membership, credits, and an admin panel.",
+        background: "FLUXKIT is an all-in-one file & media workspace I built independently: it gathers image, video, PDF, OCR, and document tools that are usually scattered across different sites into one product. Most processing happens directly in the browser — nothing is uploaded to a server — while image repair, upscale, background removal, and generation also offer an AI mode.",
         problem: "Working with images, videos, or PDFs usually means opening several different websites, with scattered features — and uploading your files to someone else's server.",
         purpose: "To build one workspace that has everything: open the browser and get work done, with membership, credits, and an admin panel, so it is a real usable product — not just a collection of tools.",
-        features: "50+ tools: images (Canvas 2D, EXIF, local-algorithm repair, Chroma-Key removal), video/audio (FFmpeg.wasm), PDF (reorder, compress, to-image, annotate, sign, OCR), OCR (zh-TW/en), documents (DOCX/PPTX to PDF), files (compression, SHA-256); membership, credits, tasks, presets, feedback, notifications, announcements, and an admin panel; Basic/Pro modes with Stripe payments.",
+        features: "66 tools: images (Canvas 2D, EXIF, repair, background removal, AI generation; repair/upscale/background removal also have an AI mode), video/audio (FFmpeg.wasm, subtitles, watermarks), PDF (reorder, compress, to-image, annotate, sign, OCR), OCR (zh-TW/en), documents (DOCX/PPTX to PDF), files (compression, SHA-256); membership, credits, tasks, presets, feedback, notifications, announcements, and an admin panel; Basic/Pro modes with Stripe payments.",
         myRole: "Sole independent developer: product planning, frontend, backend, database, and deployment — all by me.",
-        process: "Next.js (App Router) + TypeScript + Tailwind CSS 4 frontend; PostgreSQL + Drizzle ORM; NextAuth for membership; Stripe payments; every processing engine runs in the browser (FFmpeg.wasm, pdf-lib, pdf.js, Tesseract.js, SheetJS, JSZip); deployed on Supabase (database) + Render (Node service).",
-        outcome: "Shipped 50+ tools, membership/credits/tasks/presets/feedback/notifications/announcements/admin panel, and Basic/Pro modes. Known limits: video/audio conversion needs the FFmpeg.wasm CDN (no offline use); PDF OCR supports zh-TW/en only; image upscale/repair is a local algorithm, not an AI model; DOCX/PPTX conversion covers text/tables/images only, not 100% layout; large files are limited by device memory.",
+        process: "Next.js (App Router) + TypeScript + Tailwind CSS 4 frontend; PostgreSQL + Drizzle ORM; NextAuth for membership; Stripe payments; most processing engines run in the browser (FFmpeg.wasm, pdf-lib, pdf.js, Tesseract.js, SheetJS, JSZip), while the image AI modes run server-side; deployed on Supabase (database) + Render (Node service).",
+        outcome: "Shipped 66 tools, membership/credits/tasks/presets/feedback/notifications/announcements/admin panel, and Basic/Pro modes. Known limits: video/audio conversion needs the FFmpeg.wasm CDN (no offline use); PDF OCR supports zh-TW/en only; image upscale/repair offer both a local-algorithm mode and an AI mode — the AI mode redraws details with a generative AI model, so details are AI-generated, not a lossless restoration; DOCX/PPTX conversion covers text/tables/images only, not 100% layout; large files are limited by device memory.",
       },
     },
   ];
@@ -364,7 +386,7 @@ async function main() {
       descriptionZh: s.zh, descriptionEn: s.en, isPublic: true, sortOrder: order,
     });
   }
-  console.log("Seed complete: categories, skill categories, site settings (incl. public contact email + positioning), 6 draft projects (incl. FLUXKIT, demo cooling), 51 skills. No fake data seeded.");
+  console.log("Seed complete: categories, skill categories, site settings (incl. public contact email + positioning), 2 published projects (StudyNova AI, FLUXKIT demo cooling) + 4 draft directions, 51 skills. No fake data seeded.");
   process.exit(0);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -57,5 +57,9 @@ export function middleware(req: NextRequest) {
 // /<locale>/mascot/... and 404. "studynova-cover.jpg" is the same case:
 // the StudyNova cover Wei uploaded to public/studynova-cover.jpg
 // (2026-12-06) must serve at its plain path, otherwise the cover
-// (next/image + og:image) 404s.
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot|uploads|studynova-cover.jpg).*)"] };
+// (next/image + og:image) 404s. "fluxkit-cover.jpg" is the same case:
+// the FLUXKIT cover Wei will upload to public/fluxkit-cover.jpg
+// (2026-12-06 publish prep) must serve at its plain path for the same
+// reason — added before the file exists so the deploy that carries the
+// seed wiring already serves it.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|favicon.svg|mascot|uploads|studynova-cover.jpg|fluxkit-cover.jpg).*)"] };
