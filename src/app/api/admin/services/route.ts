@@ -5,11 +5,10 @@ import { requireAdmin, logActivity } from "@/lib/auth";
 import { serviceSchema } from "@/lib/validation";
 import { logAdminError } from "@/lib/error-log";
 import { eq, desc } from "drizzle-orm";
-import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
 const ROUTE = "/api/admin/services";
-export async function GET() { const gate = adminGateResponse(); if (gate) return gate; try { await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); } return NextResponse.json({ services: await getDb().select().from(services).orderBy(desc(services.createdAt)) }); }
-export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
+export async function GET() { try { await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); } return NextResponse.json({ services: await getDb().select().from(services).orderBy(desc(services.createdAt)) }); }
+export async function POST(req: NextRequest) {
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   const body = await req.json().catch(() => null);
   const parsed = serviceSchema.safeParse(body);
@@ -27,7 +26,7 @@ export async function POST(req: NextRequest) { const gate = adminGateResponse();
     return NextResponse.json({ error: "Could not create service.", code: "E_DB_500" }, { status: 500 });
   }
 }
-export async function DELETE(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
+export async function DELETE(req: NextRequest) {
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   const id = new URL(req.url).searchParams.get("id"); if (!id) return NextResponse.json({ error: "Missing id.", code: "E_VALIDATION_400" }, { status: 400 });
   try {

@@ -24,7 +24,7 @@ export default async function AboutPage({ params }: { params: { locale: string }
       <div className="mx-auto max-w-site px-4 pb-16 pt-10 sm:px-6">
         {!hasContent ? (
           <div className="card text-sm leading-relaxed text-muted">
-            {locale === "zh-TW" ? "個人介紹尚未發布。管理員可以在後台「About Me」填寫後再公開顯示，這裡不會顯示未經確認的學歷或經歷。" : "This introduction has not been published yet. It will appear here once the site owner adds it in the admin panel — no unverified background is shown."}
+            {locale === "zh-TW" ? "個人介紹尚未發布。這裡只會顯示本站確認過的內容，不會顯示未經確認的學歷或經歷。" : "This introduction has not been published yet. It will appear here once the site owner adds it — no unverified background is shown."}
           </div>
         ) : (
           <>

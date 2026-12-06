@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from "./lib/i18n";
 import { isBadApiOrigin, siteUrlHost } from "./lib/origin-check";
-import { isAdminEnabled, isAdminPath } from "./lib/admin-gate";
+import { getAdminLoginPath, isSecretLoginPath, SECRET_LOGIN_INTERNAL_PATH } from "./lib/admin-access";
 // Locale redirect for the public site root paths, and expose the pathname to layouts
 // via a REQUEST header (layouts read request headers, not response headers).
 //
@@ -14,12 +14,13 @@ import { isAdminEnabled, isAdminPath } from "./lib/admin-gate";
 // admin session cookie is additionally SameSite=Lax + HttpOnly, so a
 // cross-site form cannot ride an admin session either. GETs are unaffected.
 //
-// Exception (2026-11-30): /api/auth/login is exempt. Phone in-app browsers
-// and webviews send Origin: null or a rewritten origin, which blocked Wei's
-// own login with "Invalid origin." Login CSRF is not exploitable here: there
-// is a single admin account, init is permanently closed (no attacker account
-// to force a login into), and the login route still has its 5-fail / 15-min
-// lockout.
+// Exception (redesign v7): the login API at /api/<ADMIN_LOGIN_PATH>/login
+// and its TOTP second step at /api/<ADMIN_LOGIN_PATH>/totp are exempt.
+// Phone in-app browsers and webviews send Origin: null or a
+// rewritten origin, which blocked Wei's own login with "Invalid origin."
+// Login CSRF is not exploitable here: there is a single admin account,
+// init is permanently closed (no attacker account to force a login into),
+// and the login route still has its per-IP lockout.
 //
 // Rejections carry code E_ORIGIN_403 so the admin client can report them
 // to /api/admin/error-logs (middleware runs on Edge and cannot write the
@@ -32,18 +33,25 @@ function badApiOrigin(req: NextRequest): boolean {
     nextUrlHost: req.nextUrl.host,
     forwardedHost: req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || null,
     siteUrlHost: siteUrlHost(process.env.NEXT_PUBLIC_SITE_URL),
+    adminLoginPath: getAdminLoginPath(),
   });
 }
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  // Admin gate (v6, local-only): when ADMIN_ENABLED is not exactly
-  // "true", the admin does not exist — 404 before anything else runs
-  // (before the origin check, so a disabled admin never leaks 401/403
-  // either). Handlers + the admin layout re-check (defense in depth).
-  if (isAdminPath(pathname) && !isAdminEnabled()) {
-    if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Not found." }, { status: 404 });
-    }
+  // Hidden login URL (redesign v7): /<ADMIN_LOGIN_PATH> serves the login
+  // page via a REWRITE to the internal /login route — the browser URL
+  // stays the secret path, and no redirect anywhere leaks the secret.
+  // The x-pathname header lets the page verify the original request path.
+  // When ADMIN_LOGIN_PATH is unset, this branch never matches and no
+  // login page exists anywhere (safe default).
+  if (isSecretLoginPath(pathname)) {
+    const headers = new Headers(req.headers);
+    headers.set("x-pathname", pathname);
+    return NextResponse.rewrite(new URL(SECRET_LOGIN_INTERNAL_PATH, req.url), { request: { headers } });
+  }
+  // The internal login route is only a rewrite target: a direct request
+  // to it behaves as if it does not exist.
+  if (pathname === SECRET_LOGIN_INTERNAL_PATH) {
     return new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
   if (badApiOrigin(req)) {

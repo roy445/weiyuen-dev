@@ -8,21 +8,20 @@ import { sendInviteEmail, orderUrlFor, emailConfigured } from "@/lib/email";
 import { getSetting } from "@/lib/public-data";
 import { logAdminError } from "@/lib/error-log";
 import { eq, desc } from "drizzle-orm";
-import { adminGateResponse } from "@/lib/admin-gate";
 
 export const dynamic = "force-dynamic";
 const ROUTE = "/api/admin/orders";
 
 async function guard() { try { return await requireAdmin(); } catch { return null; } }
 
-export async function GET() { const gate = adminGateResponse(); if (gate) return gate;
+export async function GET() {
   const admin = await guard();
   if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const rows = await getDb().select().from(orders).orderBy(desc(orders.createdAt)).limit(200);
   return NextResponse.json({ orders: rows });
 }
 
-export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
+export async function POST(req: NextRequest) {
   const admin = await guard();
   if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);

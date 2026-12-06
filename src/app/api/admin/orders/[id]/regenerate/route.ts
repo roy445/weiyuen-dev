@@ -6,14 +6,13 @@ import { generateOrderToken, hashOrderToken, orderExpiryDate, parseExpiryDays } 
 import { sendInviteEmail, orderUrlFor, emailConfigured } from "@/lib/email";
 import { getSetting } from "@/lib/public-data";
 import { eq } from "drizzle-orm";
-import { adminGateResponse } from "@/lib/admin-gate";
 
 export const dynamic = "force-dynamic";
 
 // Regenerate an invite link: the old token hash is replaced, so the old
 // link dies immediately. Only while "invited" — once the client has
 // submitted, the link is their read-only view and must not be broken.
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) { const gate = adminGateResponse(); if (gate) return gate;
+export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   let admin;
   try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized." }, { status: 401 }); }
   const body = await req.json().catch(() => ({}));

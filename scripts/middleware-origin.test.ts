@@ -43,7 +43,9 @@ check("fallback: origin matching nextUrl host passes", isBadApiOrigin({ ...base,
 check("fallback: public origin 403s without env/forwarded host", isBadApiOrigin({ ...base, siteUrlHost: null, forwardedHost: null }), true);
 
 // 5. Exemptions and scope.
-check("login exempt even for foreign origin", isBadApiOrigin({ ...base, pathname: "/api/auth/login", origin: "https://evil.example" }), false);
+check("secret login API exempt even for foreign origin", isBadApiOrigin({ ...base, pathname: "/api/abc/login", adminLoginPath: "abc", origin: "https://evil.example" }), false);
+check("old /api/auth/login is NOT exempt anymore", isBadApiOrigin({ ...base, pathname: "/api/auth/login", origin: "https://evil.example" }), true);
+check("login API exempt only for the configured secret", isBadApiOrigin({ ...base, pathname: "/api/other/login", adminLoginPath: "abc", origin: "https://evil.example" }), true);
 check("GET passes regardless of origin", isBadApiOrigin({ ...base, method: "GET", origin: "https://evil.example" }), false);
 check("non-API path passes", isBadApiOrigin({ ...base, pathname: "/zh-TW/projects", origin: "https://evil.example" }), false);
 check("PATCH is checked", isBadApiOrigin({ ...base, method: "PATCH", origin: "https://evil.example" }), true);

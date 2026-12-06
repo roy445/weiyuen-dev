@@ -1,5 +1,7 @@
 # LOCAL_ADMIN.md — 管理後台只在本機（Local-Only Admin）
 
+> **SUPERSEDED in redesign v7 — the admin is back on the public site behind a hidden login URL + TOTP 2FA; this local-only flow is no longer used.**
+
 > Redesign v6 起，管理後台是**本機限定**：公開網站（Render）上 `/admin`、`/api/admin/*`、`/api/auth/login` 全部回 404，頁尾也沒有任何後台連結。Wei 在自己的 Windows 電腦上用本機後台管理網站，後台直接連正式 Supabase 資料庫，所以改的內容會立刻出現在公開網站上。
 
 ## 為什麼

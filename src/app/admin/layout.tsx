@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect, notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getCurrentAdmin } from "@/lib/auth";
-import { isAdminEnabled } from "@/lib/admin-gate";
 import LogoutButton from "@/components/LogoutButton";
 import { getAdminLocale, adminT } from "@/lib/admin-i18n";
 export const dynamic = "force-dynamic";
@@ -44,15 +43,19 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(href + "/");
 }
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // Admin gate (v6, local-only) — defense in depth: even if middleware
-  // misses a request, the admin never renders when ADMIN_ENABLED is not
-  // exactly "true". Checked before the /admin/login early return below,
-  // so the login page 404s too when the admin is off.
-  if (!isAdminEnabled()) notFound();
-  const pathname = headers().get("x-pathname") ?? "";
-  if (pathname === "/admin/login") return <>{children}</>;
+  // Redesign v7: the admin is back on the public site behind the hidden
+  // login URL (see src/lib/admin-access.ts). There is no login page under
+  // /admin anymore, so unauthenticated access must 404 — NEVER redirect
+  // to a login URL, a Location header would leak the secret path.
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) notFound();
+  const pathname = headers().get("x-pathname") ?? "";
+  // TOTP 2FA (redesign v7): enrolment is forced — an admin without TOTP
+  // is sent to the setup page from every other admin page. The setup
+  // page itself is exempt, or the redirect would loop. This is an
+  // in-admin redirect (never a redirect to a login URL), so it leaks
+  // nothing.
+  if (!admin.totpEnabled && pathname !== "/admin/totp-setup") redirect("/admin/totp-setup");
   const locale = getAdminLocale();
   const t = (key: string) => adminT(locale, key);
   const sections = NAV_SECTIONS.map((s) => ({

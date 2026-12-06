@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 // - warming: slim banner on top of every public page; site otherwise normal.
 // - maintenance / offline: public routes show a notice page instead of content,
 //   with the owner's custom message (if set) and the public contact email.
-// - /admin, /admin/login, /api/*, /sitemap.xml and /robots.txt are NOT covered
+// - /admin, the hidden login page, /api/*, /sitemap.xml and /robots.txt are NOT covered
 //   by this layout, so a status change can never lock the admin out.
 // - Status is read from site_settings (60s in-memory cache); if the DB is
 //   unreachable the site falls back to "online" instead of erroring.

@@ -15,7 +15,7 @@ export async function verifyPassword(hashStr: string, pw: string) { try { return
 export const DUMMY_PASSWORD_HASH = "$argon2id$v=19$m=19456,t=2,p=1$8unUD+IbAGBhOJrK8QGlSg$BJsA8uvmb7QBGm9C+zOUz/+vjPocBUn33ZBc3xSiHcw";
 function hashToken(t: string) { return createHash("sha256").update(t).digest("hex"); }
 
-export async function createSession(adminId: string) {
+export async function createSession(adminId: string, opts?: { totpVerified?: boolean }) {
   const db = getDb();
   const token = randomBytes(32).toString("hex");
   const maxAge = Number(process.env.SESSION_MAX_AGE_SECONDS ?? 2592000);
@@ -23,6 +23,11 @@ export async function createSession(adminId: string) {
   const h = headers();
   await db.insert(adminSessions).values({
     adminId, tokenHash: hashToken(token), expiresAt,
+    // TOTP (redesign v7): a session created by the password step starts
+    // UNVERIFIED when TOTP is enabled; only the TOTP verify endpoint
+    // flips it to true. Callers that already completed both steps (or
+    // an admin with TOTP off) pass totpVerified: true (the default).
+    totpVerified: opts?.totpVerified ?? true,
     userAgent: h.get("user-agent") ?? undefined,
     ipAddress: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined,
   });
@@ -36,11 +41,39 @@ export async function getCurrentAdmin() {
     const token = cookies().get(SESSION_COOKIE)?.value;
     if (!token) return null;
     const db = getDb();
-    const [s] = await db.select().from(adminSessions).where(and(eq(adminSessions.tokenHash, hashToken(token)), gt(adminSessions.expiresAt, new Date()), isNull(adminSessions.revokedAt))).limit(1);
+    // TOTP (redesign v7): a session counts as logged in ONLY once its
+    // second factor has verified — a pending (totp_verified = false)
+    // session from the password step grants nothing here.
+    const [s] = await db.select().from(adminSessions).where(and(eq(adminSessions.tokenHash, hashToken(token)), gt(adminSessions.expiresAt, new Date()), isNull(adminSessions.revokedAt), eq(adminSessions.totpVerified, true))).limit(1);
     if (!s) return null;
     const [admin] = await db.select().from(admins).where(eq(admins.id, s.adminId)).limit(1);
     return admin ?? null;
   } catch { return null; }
+}
+
+/**
+ * The pending-session counterpart of getCurrentAdmin(): the admin for a
+ * session that is unexpired and unrevoked but has NOT yet passed TOTP.
+ * Used ONLY by the TOTP verify endpoint — nowhere else may treat a
+ * pending session as authenticated. Returns the session id too, so the
+ * endpoint can flip that exact row to verified.
+ */
+export async function getPendingAdmin(): Promise<{ admin: typeof admins.$inferSelect; sessionId: string } | null> {
+  try {
+    const token = cookies().get(SESSION_COOKIE)?.value;
+    if (!token) return null;
+    const db = getDb();
+    const [s] = await db.select().from(adminSessions).where(and(eq(adminSessions.tokenHash, hashToken(token)), gt(adminSessions.expiresAt, new Date()), isNull(adminSessions.revokedAt), eq(adminSessions.totpVerified, false))).limit(1);
+    if (!s) return null;
+    const [admin] = await db.select().from(admins).where(eq(admins.id, s.adminId)).limit(1);
+    if (!admin) return null;
+    return { admin, sessionId: s.id };
+  } catch { return null; }
+}
+
+/** Flip one pending session to TOTP-verified (second factor passed). */
+export async function markSessionTotpVerified(sessionId: string) {
+  await getDb().update(adminSessions).set({ totpVerified: true }).where(eq(adminSessions.id, sessionId));
 }
 
 export async function requireAdmin() {
@@ -69,12 +102,12 @@ export function loginRateLimited(key: string): boolean {
   const rec = attempts.get(key);
   if (rec && now > rec.resetAt) attempts.delete(key);
   const cur = attempts.get(key);
-  const max = Number(process.env.LOGIN_MAX_ATTEMPTS ?? 5);
+  const max = Number(process.env.LOGIN_MAX_ATTEMPTS ?? 3);
   return !!cur && cur.count >= max;
 }
 export function recordFailedLogin(key: string) {
   const now = Date.now();
-  const lockMs = Number(process.env.LOGIN_LOCKOUT_MINUTES ?? 15) * 60_000;
+  const lockMs = Number(process.env.LOGIN_LOCKOUT_MINUTES ?? 30) * 60_000;
   const rec = attempts.get(key);
   if (!rec || now > rec.resetAt) attempts.set(key, { count: 1, resetAt: now + lockMs });
   else rec.count += 1;

@@ -16,6 +16,12 @@ export const admins = pgTable("admins", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   name: varchar("name", { length: 100 }),
+  // TOTP 2FA (redesign v7, migration 0008): base32 secret (pending while
+  // enrolment is unfinished — totp_enabled stays false until the first
+  // code verifies), plus the enrolment flag. The secret must be treated
+  // like the password hash: never returned to the frontend, never logged.
+  totpSecret: text("totp_secret"),
+  totpEnabled: boolean("totp_enabled").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
@@ -25,12 +31,28 @@ export const adminSessions = pgTable("admin_sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
   adminId: uuid("admin_id").notNull().references(() => admins.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull().unique(),
+  // TOTP 2FA (redesign v7, migration 0008): false while the session is
+  // still waiting for the second factor; getCurrentAdmin() only accepts
+  // verified sessions.
+  totpVerified: boolean("totp_verified").default(false).notNull(),
   userAgent: text("user_agent"),
   ipAddress: varchar("ip_address", { length: 64 }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
 }, (t) => [index("admin_sessions_admin_idx").on(t.adminId), index("admin_sessions_expires_idx").on(t.expiresAt)]);
+
+// TOTP backup codes (redesign v7, migration 0008): only SHA-256 hashes
+// are stored — the plain code is shown to the admin ONCE at generation
+// and never again. used_at null = unused; a code is consumed by setting
+// used_at, atomically (WHERE used_at IS NULL), so it can never verify twice.
+export const adminBackupCodes = pgTable("admin_backup_codes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  adminId: uuid("admin_id").notNull().references(() => admins.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("admin_backup_codes_admin_idx").on(t.adminId)]);
 
 export const projectCategories = pgTable("project_categories", {
   id: uuid("id").primaryKey().defaultRandom(),

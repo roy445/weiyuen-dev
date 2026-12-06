@@ -10,7 +10,7 @@ A real, deployable personal developer brand site: public bilingual (zh-TW / en) 
 
 - Next.js 14 (App Router) + React 18 + TypeScript + Tailwind CSS + Framer Motion + Lucide
 - PostgreSQL + Drizzle ORM (only ORM — no Prisma)
-- Auth: Argon2id (`@node-rs/argon2`), server-side sessions in `admin_sessions`, HttpOnly Secure SameSite cookie, login rate limiting (5 failed attempts / 15 min lockout), no public registration, no default admin password
+- Auth: Argon2id (`@node-rs/argon2`), server-side sessions in `admin_sessions`, HttpOnly Secure SameSite cookie, login rate limiting (3 failed attempts / 30 min lockout), TOTP two-factor authentication (authenticator app + single-use backup codes, forced enrolment), no public registration, no default admin password. The admin lives on the public site behind a hidden login URL (`ADMIN_LOGIN_PATH`, see DEPLOY.md §0.3a) — there is no public link to it and no login page at any fixed path.
 - Storage: pluggable adapter (`STORAGE_DRIVER=local` for dev, `s3` for production) with MIME + magic-byte validation, 5 MB limit, random filenames
 - Validation: Zod everywhere; errors never leak DB stack traces
 
@@ -33,15 +33,15 @@ npm run dev           # http://localhost:3000
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/init -ContentType 'application/json' -Body '{"token":"<ADMIN_SETUP_TOKEN>","email":"<ADMIN_EMAIL>","password":"<12+ chars>"}'
 ```
-3. The init endpoint is **permanently disabled once any admin exists**. Log in at `/admin/login` → `/admin` — locally only: the admin runs on Wei's PC with `ADMIN_ENABLED=true` in `.env.local` (see LOCAL_ADMIN.md). The public deployment never sets it, so `/admin*`, `/api/admin*` and `/api/auth/login` return 404 there and the public site has no admin link.
+3. The init endpoint is **permanently disabled once any admin exists**. Log in at `https://<your domain>/<ADMIN_LOGIN_PATH>` (the long random path in `ADMIN_LOGIN_PATH`, set in Render env — never committed; see DEPLOY.md §0.3a) → `/admin`. Password first; if TOTP is enabled, a 6-digit authenticator code (or a backup code) is required as the second step. After the first login with TOTP off, the admin is forced to `/admin/totp-setup` to enrol (scan the QR code, verify a code, save the 10 backup codes shown once). The public site has no admin link, and `/admin/login`, `/login` and `/api/auth/login` return 404; unauthenticated `/admin` returns 404 (never a redirect, so the login URL never leaks).
 
 ## Project structure
 
 ```
 src/
   app/[locale]/        public site: home, about, projects, projects/[slug], skills, services, contact, privacy
-  app/admin/           CMS: dashboard, projects, about, skills, services, messages, media, analytics, seo, settings, security, login
-  app/api/             contact, analytics/event, auth/{login,logout,init}, admin/{projects,messages,media,settings,skills,services,change-password,ai-import}
+  app/admin/           CMS: dashboard, projects, about, skills, services, messages, media, analytics, seo, settings, security, totp-setup
+  app/api/             contact, analytics/event, auth/{logout,init}, api/<ADMIN_LOGIN_PATH>/{login,totp}, admin/{projects,messages,media,settings,skills,services,change-password,ai-import,totp}
   app/sitemap.ts robots.ts   sitemap lists published projects only
   components/          Nav, Footer, ProjectCard, ContactForm, AnalyticsTracker, admin forms
   lib/                 db/schema.ts, db/index.ts, auth.ts, storage.ts, validation.ts, i18n.ts, public-data.ts, utils.ts
@@ -85,7 +85,7 @@ Render / Supabase free tiers have usage limits and cold starts, so the owner can
 | `maintenance` 維護中 | Public routes show a maintenance notice page with your custom message + public contact email. |
 | `offline` 暫時離線 | Public routes show a temporarily-offline notice page. |
 
-The site status never gates `/admin`, `/admin/login`, `/api/*`, `/sitemap.xml`, `/robots.txt`, so a status change can never lock the admin out. (The admin gate is separate: when `ADMIN_ENABLED` is not exactly `true`, `/admin*`, `/api/admin*` and `/api/auth/login` return 404 — see LOCAL_ADMIN.md.) Status is read with a 60-second in-memory cache; if the DB is unreachable the site falls back to `online`. See TESTING.md #20 and DEPLOY.md §8.
+The site status never gates `/admin`, `/api/*`, `/sitemap.xml`, `/robots.txt`, so a status change can never lock the admin out. (The admin is on the public site behind the hidden login URL + TOTP 2FA — see DEPLOY.md §0.3a; there is no public admin link and unauthenticated `/admin` returns 404.) Status is read with a 60-second in-memory cache; if the DB is unreachable the site falls back to `online`. See TESTING.md #20 and DEPLOY.md §8.
 
 ## Per-project demo-link status (separate from the site-wide status above)
 

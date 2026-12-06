@@ -25,6 +25,10 @@ export type ApiOriginInput = {
   forwardedHost: string | null;
   /** Host parsed from NEXT_PUBLIC_SITE_URL, or null when unset/unparseable. */
   siteUrlHost: string | null;
+  /** Validated ADMIN_LOGIN_PATH value, or null when unset/invalid. The
+      secret login API path is exempt from the origin check (see below);
+      any other /api/<segment>/login path is checked normally. */
+  adminLoginPath?: string | null;
 };
 
 /** Parse a site URL env value to its host; null when unset or unparseable. */
@@ -41,10 +45,15 @@ export function siteUrlHost(raw: string | undefined): string | null {
 export function isBadApiOrigin(input: ApiOriginInput): boolean {
   if (!input.pathname.startsWith("/api/")) return false;
   if (!["POST", "PATCH", "PUT", "DELETE"].includes(input.method)) return false;
-  // Login exemption (2026-11-30): phone webviews send Origin: null or a
+  // Login exemption (redesign v7): the login API lives ONLY at
+  // /api/<ADMIN_LOGIN_PATH>/login. Phone webviews send Origin: null or a
   // rewritten origin; login CSRF is not exploitable here (single admin,
-  // init permanently closed, 5-fail / 15-min lockout still applies).
-  if (input.pathname === "/api/auth/login") return false;
+  // init permanently closed, per-IP lockout still applies). The old
+  // /api/auth/login path no longer exists and is NOT exempt. The TOTP
+  // second-step API (/api/<ADMIN_LOGIN_PATH>/totp) is exempt for the
+  // same reason — it is the same login flow, one step later, and it
+  // still requires the pending session cookie plus the per-IP lockout.
+  if (input.adminLoginPath && (input.pathname === `/api/${input.adminLoginPath}/login` || input.pathname === `/api/${input.adminLoginPath}/totp`)) return false;
   const origin = input.origin;
   if (!origin || origin === "null") return false;
   let originHost: string;

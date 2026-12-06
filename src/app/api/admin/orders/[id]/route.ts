@@ -6,14 +6,13 @@ import { orderUpdateSchema } from "@/lib/validation";
 import { canTransition, isValidDateString } from "@/lib/orders";
 import { logAdminError } from "@/lib/error-log";
 import { eq, desc } from "drizzle-orm";
-import { adminGateResponse } from "@/lib/admin-gate";
 
 export const dynamic = "force-dynamic";
 const ROUTE = "/api/admin/orders";
 
 async function guard() { try { return await requireAdmin(); } catch { return null; } }
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) { const gate = adminGateResponse(); if (gate) return gate;
+export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const admin = await guard();
   if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const db = getDb();
@@ -23,7 +22,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   return NextResponse.json({ order, messages });
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) { const gate = adminGateResponse(); if (gate) return gate;
+export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const admin = await guard();
   if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);

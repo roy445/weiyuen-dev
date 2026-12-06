@@ -46,13 +46,22 @@ npm run build
 
 > **正式環境不要用 `STORAGE_DRIVER=local`**：`public/uploads` 會在重新部署時消失。先用 R2（或 Supabase Storage，見 0.6）設定好再上線。`src/lib/storage.ts` 的 S3 介面卡已用 `@aws-sdk/client-s3` 實作（`PutObjectCommand` / `DeleteObjectCommand`，上傳前仍會驗證 MIME + 檔案實際內容、5 MB 上限、隨機安全檔名、可執行檔拒絕）；未設定 S3 環境變數時上傳會明確報錯而非靜默丟檔。`S3_PUBLIC_BASE_URL` 留空時，回傳的公開網址為 `<S3_ENDPOINT>/<S3_BUCKET>/<檔名>`；有設公開網域（例如 R2 的 `https://pub-<id>.r2.dev`）時回傳 `<S3_PUBLIC_BASE_URL>/<檔名>`。
 
-### 0.3a 管理後台只在本機（ADMIN_ENABLED，redesign v6）
+### 0.3a 管理後台在公開網站上，以隱藏登入網址保護（redesign v7）
 
-> **公開部署上沒有後台。** `/admin`、`/api/admin/*`、`/api/auth/login` 在 Render 上全部回 404，頁尾也沒有後台連結。後台只在 Wei 的 Windows 電腦本機跑（`ADMIN_ENABLED=true`，見 [LOCAL_ADMIN.md](./LOCAL_ADMIN.md)），直接連正式 Supabase 資料庫。
+> 後台在公開網站上，但沒有任何公開入口：頁尾沒有後台連結，登入頁只在 `https://<你的網域>/<ADMIN_LOGIN_PATH>`（`ADMIN_LOGIN_PATH` 是 Render 環境變數裡的長隨機路徑，絕不寫進程式碼），登入 API 只在 `/api/<ADMIN_LOGIN_PATH>/login`。`/admin/login` 與 `/api/auth/login` 已不存在（回 404）。未登入開 `/admin` 回 404（不是重新導向，避免洩漏登入網址）。
 >
-> - **Render 上不要設定 `ADMIN_ENABLED`**（或設 `false`）：沒設就是關閉（預設安全）。`render.yaml` 沒有這個變數，不用改。
-> - 本機 `.env.local` 才設 `ADMIN_ENABLED=true`，然後 `npm run dev`，開 http://localhost:3000/admin/login。管理員帳號已在正式資料庫裡，直接登入即可，不用跑 init、不用建新帳號。
-> - 因此下面 §0.4 步驟 3–4（建立管理員、登入 `/admin`）以及 §8／§9／§10 裡「登入 `https://<你的網域>/admin`」的步驟，現在一律改為**本機後台**（`http://localhost:3000/admin`）操作，改的內容一樣直接寫入正式資料庫、立即上線。§0.4 的 migration／seed 步驟不變（本機對正式 DB 執行）。
+> - **Render 上設定 `ADMIN_LOGIN_PATH`**（長隨機字串；在 Render dashboard → Environment 設定，`render.yaml` 沒有這個變數）。沒設時，登入頁不存在。
+> - 管理員帳號已在正式資料庫裡，直接用該網址登入即可，不用跑 init、不用建新帳號。登入後一樣是 `/admin`。
+> - **兩步驟驗證（TOTP，redesign v7）**：第一次登入時（TOTP 未啟用），後台會強制導向 `/admin/totp-setup`——用驗證器 App（Google Authenticator、1Password 等）掃 QR Code、輸入 6 位數驗證碼，通過後會顯示 10 組備用碼，**只顯示一次，請立刻保存**（備用碼每組只能用一次，驗證器遺失時用它登入）。啟用後每次登入都要密碼 + 驗證碼（或備用碼）。**migration 0008（`drizzle/0008_totp_2fa.sql`）必須先在本機對正式 DB 執行**（`npm run db:migrate`，見 §0.4），否則 TOTP 欄位不存在、登入會失敗。
+> - **遺失驗證器 + 備用碼時的復原**：用 Supabase dashboard → SQL Editor（資料庫 `weiyuen-dev`）執行以下 SQL，關閉該帳號的 TOTP（把 `<你的管理員 Email>` 換成實際信箱），再重新登入、到 `/admin/totp-setup` 重新設定：
+>
+>   ```sql
+>   UPDATE admins SET totp_enabled = false, totp_secret = NULL WHERE email = '<你的管理員 Email>';
+>   DELETE FROM admin_backup_codes WHERE admin_id = (SELECT id FROM admins WHERE email = '<你的管理員 Email>');
+>   ```
+>
+>   備用復原方式：登入後到 `/admin/totp-setup`，用密碼停用 TOTP（需要知道密碼）。
+> - 因此下面 §0.4 步驟 3–4（建立管理員、登入 `/admin`）以及 §8／§9／§10 裡「登入 `https://<你的網域>/admin`」的步驟，改為先開隱藏登入網址登入，再進 `/admin` 操作。§0.4 的 migration／seed 步驟不變（本機對正式 DB 執行）。
 
 ### 0.4a 訂單系統上線（migration 0004 + 訂單信件）
 
@@ -81,7 +90,7 @@ npm run seed
 # 3) 建立第一位管理員（把 <...> 換成你的值；密碼至少 12 字元）
 Invoke-RestMethod -Method Post -Uri https://<你的網域>/api/auth/init -ContentType 'application/json' -Body '{"token":"<ADMIN_SETUP_TOKEN>","email":"<你的管理員 Email>","password":"<12+ 字元密碼>"}'
 
-# 4) 登入 https://<你的網域>/admin/login，檢查 Dashboard 數字皆為 0（真實空狀態）
+# 4) 開隱藏登入網址 `https://<你的網域>/<ADMIN_LOGIN_PATH>` 登入（見 §0.3a），檢查 Dashboard 數字皆為 0（真實空狀態）
 # 5) 到 Admin → Settings 確認公開聯絡 Email（已預設為 Wei 提供的信箱，可修改）、填寫 GitHub 連結（待確認前請留空）
 # 6) 到 Admin → Projects 把已確認的專案改為 Published；未確認的維持 Draft
 ```
@@ -152,7 +161,7 @@ npm run seed
 # 3) 建立第一位管理員（把 <...> 換成你的值；密碼至少 12 字元）
 Invoke-RestMethod -Method Post -Uri https://<你的網域>/api/auth/init -ContentType 'application/json' -Body '{"token":"<ADMIN_SETUP_TOKEN>","email":"<你的管理員 Email>","password":"<12+ 字元密碼>"}'
 
-# 4) 登入 https://<你的網域>/admin/login，檢查 Dashboard 數字皆為 0（真實空狀態）
+# 4) 開隱藏登入網址 `https://<你的網域>/<ADMIN_LOGIN_PATH>` 登入（見 §0.3a），檢查 Dashboard 數字皆為 0（真實空狀態）
 # 5) 到 Admin → Settings 確認公開聯絡 Email（已預設為 Wei 提供的信箱，可修改）、填寫 GitHub 連結（待確認前請留空）
 # 6) 到 Admin → Projects 把已確認的專案改為 Published；未確認的維持 Draft
 ```
@@ -175,7 +184,7 @@ pg_restore -d "postgres://<user>:<password>@<host>/weiyuen" weiyuen-backup.dump
 
 ## 7. 常見問題
 
-- **登入失敗 5 次**：鎖定 15 分鐘（依 IP），等候或重啟後再試；不要反覆嘗試。
+- **登入失敗 3 次**：鎖定 30 分鐘（依 IP；密碼與驗證碼失敗共用同一個計數），等候或重啟後再試；不要反覆嘗試。
 - **上傳失敗**：檢查 `STORAGE_DRIVER` 與 S3 環境變數；本機 `local` 模式只寫 `public/uploads`。
 - **前台看不到專案**：專案必須是 `Published`（或 `In Development` + 勾選公開），Draft / Archived 永遠不公開。
 - **Sitemap 沒有專案**：同上，只有公開作品會出現在 `/sitemap.xml`。
@@ -192,7 +201,7 @@ Render 免費方案的 Web Service 在閒置約 15 分鐘後會休眠、首次�
    - **維護中 (maintenance)**：部署或改資料庫結構時使用。公開網站改為維護公告頁（含自訂訊息與聯絡信箱）。
    - **暫時離線 (offline)**：免費額度用完、暫時不想對外開放時使用。
    - 恢復後切回 **正常運作 (online)**。
-3. **後台永遠可以進入**：狀態切換只影響公開網站，`/admin`、`/admin/login`、`/api/*` 不受影響，所以永遠可以再切回來。
+3. **後台永遠可以進入**：狀態切換只影響公開網站，`/admin`、`/api/*` 不受影響，所以永遠可以再切回來。
 
 > 注意：`warming` 只是「告知訪客稍等」的橫幅，不會加速喚醒；若 Render 經常休眠或 Supabase 經常暫停，可考慮升級方案，而非長期掛著暖機橫幅。
 
