@@ -1,0 +1,84 @@
+/* Redesign v4 motion primitives (2026-12-06).
+ *
+ * Same rules as the v2 primitives in motion.tsx: content is visible by
+ * default — `.wordIn` only PLAYS an entrance once the headline is in
+ * view, never pre-hides it. Every animation is killed under
+ * prefers-reduced-motion (the JS components also render statically). */
+
+/* StaggerHeadline: each word rises in, 70ms apart. Base .word has no
+   hidden state, so a failed IntersectionObserver still shows the text. */
+.word {
+  display: inline-block;
+}
+
+.wordIn {
+  animation: word-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--wd, 0ms);
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TiltCard: JS (framer-motion springs) drives rotateX/rotateY; the CSS
+   only sets up the 3D context. */
+.tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* CircularBadge: slow rotating text ring (SVG textPath). The centre mark
+   stays still while the ring turns around it. */
+.badge {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.badgeSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.badgeSpin {
+  animation: badge-spin 26s linear infinite;
+}
+
+@keyframes badge-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.badgeText {
+  fill: currentColor;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.badgeCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordIn,
+  .badgeSpin {
+    animation: none;
+  }
+}

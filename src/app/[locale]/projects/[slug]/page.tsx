@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, GitBranch, Power } from "lucide-re
 import { isLocale, type Locale, t } from "@/lib/i18n";
 import { CATEGORY_LABEL } from "@/lib/utils";
 import { getProjectBySlug, getVisibleProjects } from "@/lib/public-data";
-import { Reveal, DecodeText } from "@/components/motion";
+import { Reveal, DecodeText, Spotlight } from "@/components/motion";
 import ProjectCard from "@/components/ProjectCard";
 import { DemoStatusBadge, DemoStatusNote, StatusBadge, isDemoStatus } from "@/components/DemoStatus";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: { locale: string; s
   if (!isLocale(params.locale)) return {};
   const p = await getProjectBySlug(params.locale as Locale, params.slug);
   if (!p) return {};
-  return { title: p.seoTitle || `${p.title} — WEIYUEN.DEV`, description: p.seoDescription || p.summary || undefined, openGraph: { title: p.title, description: p.summary || undefined, images: p.coverImageUrl ? [p.coverImageUrl] : [] } };
+  return { title: p.seoTitle || `${p.title} — En.DEV`, description: p.seoDescription || p.summary || undefined, openGraph: { title: p.title, description: p.summary || undefined, images: p.coverImageUrl ? [p.coverImageUrl] : [] } };
 }
 // Detail section (redesign v3): every section carries its faint
 // wide-tracked uppercase English watermark behind the heading.
@@ -54,8 +54,11 @@ export default async function ProjectDetailPage({ params }: { params: { locale: 
       </div>
       <h1 className="font-display relative mt-3 break-words text-5xl font-black leading-tight tracking-[-0.03em] sm:text-6xl">{p.title}</h1>
       {p.subtitle ? <p className="font-display mt-2 text-xl text-muted">{p.subtitle}</p> : null}
-      {p.coverImageUrl ? <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-line bg-surface"><Image src={p.coverImageUrl} alt={p.title} fill className="object-cover" sizes="100vw" priority /></div> : null}
-      {p.images.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{p.images.map((img) => (<div key={img.url} className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-line bg-surface"><Image src={img.url} alt={img.altText ?? p.title} fill className="object-cover" sizes="50vw" loading="lazy" /></div>))}</div>}
+      {/* Gallery treatment (redesign v4, minimal): cover gets the cursor
+          spotlight + a gentle hover zoom; gallery images get the same
+          zoom. No new images — only the real cover / project images. */}
+      {p.coverImageUrl ? <Spotlight><div className="group relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-line bg-surface"><Image src={p.coverImageUrl} alt={p.title} fill className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.03]" sizes="100vw" priority /></div></Spotlight> : null}
+      {p.images.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{p.images.map((img) => (<div key={img.url} className="group relative aspect-[16/9] overflow-hidden rounded-2xl border border-line bg-surface"><Image src={img.url} alt={img.altText ?? p.title} fill className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.03]" sizes="50vw" loading="lazy" /></div>))}</div>}
       <div className="mt-8">
         {p.demoUrl ? (
           <div className="flex flex-wrap items-center gap-3">

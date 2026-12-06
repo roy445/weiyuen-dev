@@ -75,14 +75,14 @@ function shell(locale: Locale, title: string, bodyHtml: string): string {
   return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Inter','Noto Sans TC',system-ui,sans-serif;color:#473218;">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
 <div style="background:#FF9F1C;border-radius:24px 24px 0 0;padding:20px 24px;text-align:center;">
-<div style="font-size:28px;font-weight:800;color:#1A1206;">WEIYUEN.DEV</div>
+<div style="font-size:28px;font-weight:800;color:#1A1206;">En.DEV</div>
 <div style="margin-top:4px;font-size:14px;color:#1A1206;">Wei · ${locale === "zh-TW" ? "把想法做成真正的產品" : "Building Ideas Into Real Products."}</div>
 </div>
 <div style="background:#ffffff;border:2px solid #FFD08A;border-top:none;border-radius:0 0 24px 24px;padding:24px;">
 <h1 style="margin:0 0 12px;font-size:20px;font-family:'Archivo','Noto Sans TC',sans-serif;">${escapeHtml(title)}</h1>
 ${bodyHtml}
 </div>
-<p style="margin:16px 4px 0;font-size:12px;color:#9A7A52;text-align:center;">WEIYUEN.DEV · ${locale === "zh-TW" ? "學生獨立開發者" : "Student Independent Developer"}</p>
+<p style="margin:16px 4px 0;font-size:12px;color:#9A7A52;text-align:center;">En.DEV · ${locale === "zh-TW" ? "學生獨立開發者" : "Student Independent Developer"}</p>
 </div></body></html>`;
 }
 
@@ -123,8 +123,8 @@ export async function sendInviteEmail(opts: {
   const zh = locale === "zh-TW";
   const dateStr = expiresAt.toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
   const subject = zh
-    ? `【WEIYUEN.DEV】你的合作訂單連結 — 請填寫專案需求`
-    : `[WEIYUEN.DEV] Your order link — please fill in your project details`;
+    ? `【En.DEV】你的合作訂單連結 — 請填寫專案需求`
+    : `[En.DEV] Your order link — please fill in your project details`;
   const body =
     para(zh ? `你好，${clientName}：` : `Hi ${clientName},`) +
     para(zh
@@ -148,8 +148,8 @@ export async function sendSubmittedNoticeEmail(opts: {
   const { to, clientName, clientEmail, locale, orderUrl, projectTitle } = opts;
   const zh = locale === "zh-TW";
   const subject = zh
-    ? `【WEIYUEN.DEV】${clientName} 已送出合作訂單`
-    : `[WEIYUEN.DEV] ${clientName} submitted an order`;
+    ? `【En.DEV】${clientName} 已送出合作訂單`
+    : `[En.DEV] ${clientName} submitted an order`;
   const body =
     para(zh ? `${clientName}（${clientEmail}）已填寫並送出合作訂單，訂單已鎖定為唯讀。` : `${clientName} (${clientEmail}) has filled in and submitted an order. The order is now locked read-only.`) +
     (projectTitle ? para(zh ? `專案：${projectTitle}` : `Project: ${projectTitle}`) : "") +

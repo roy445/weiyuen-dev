@@ -1,7 +1,8 @@
 "use client";
-import { Children, cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValue, useTransform, useScroll, useSpring, animate } from "framer-motion";
 import { usePathname } from "next/navigation";
+import styles from "./motion.module.css";
 import { Code2, Layout, Server, Database, BrainCircuit, Palette, Rocket, Wrench, Globe, Smartphone, Terminal, GitBranch, Image as ImageIcon } from "lucide-react";
 
 // Redesign v2 motion primitives (2026-12-06).
@@ -185,6 +186,89 @@ export function Spotlight({ children, className }: { children: ReactNode; classN
       }}
     >
       {children}
+    </div>
+  );
+}
+
+// --- Redesign v4 primitives (2026-12-06, references #2 / #3 / #6, checked
+// against #7 restraint). Magnetic already existed above and already meets
+// the v4 spec (mouse-only, small radius, reduced-motion gate), so it is
+// kept unchanged. Same v2 rules apply to everything below: content is
+// visible by default, no scroll hijacking, reduced motion renders plainly.
+
+// StaggerHeadline: word-by-word headline reveal (reference #6). The full
+// text is in the DOM from the first paint (SSR shows the final heading);
+// once in view each word rises in 70ms apart. Under reduced motion it is
+// just the plain heading. CJK text has no spaces, so it reveals as one
+// word — correct behaviour, not a bug.
+export function StaggerHeadline({ text, className, as: Tag = "h2", delay = 0 }: { text: string; className?: string; as?: "span" | "h1" | "h2" | "h3" | "p"; delay?: number }) {
+  const reduce = useClientReducedMotion();
+  const { ref, inView } = useInViewOnce<HTMLHeadingElement>(0.3);
+  if (reduce) return <Tag className={className}>{text}</Tag>;
+  const words = text.split(" ");
+  return (
+    <Tag ref={ref as never} className={className} aria-label={text}>
+      {words.map((w, i) => (
+        <span key={i} aria-hidden className={`${styles.word} ${inView ? styles.wordIn : ""}`} style={{ "--wd": `${delay + i * 70}ms` } as React.CSSProperties}>
+          {w}{i < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+// TiltCard: subtle 3D tilt on pointer move (reference #2), springing back
+// on leave. framer-motion motion values + springs drive the transform, so
+// pointer moves never trigger a React re-render. Mouse only — touch
+// pointers and reduced motion get a plain static card.
+export function TiltCard({ children, className, max = 5 }: { children: ReactNode; className?: string; max?: number }) {
+  const reduce = useClientReducedMotion();
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const srx = useSpring(rx, { stiffness: 200, damping: 20 });
+  const sry = useSpring(ry, { stiffness: 200, damping: 20 });
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={`${styles.tilt} ${className ?? ""}`}
+      style={{ rotateX: srx, rotateY: sry, transformPerspective: 900 }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        ry.set(px * max * 2);
+        rx.set(-py * max * 2);
+      }}
+      onPointerLeave={() => { rx.set(0); ry.set(0); }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// CircularBadge: rotating circular text ring (reference #6). The ring
+// text is the site's real slogan from src/lib/i18n.ts ("Building Ideas
+// Into Real Products") under the new brand name En.DEV (renamed
+// 2026-12-06) — no availability claim, no invented copy. The ring is
+// decorative (aria-hidden); the centre mark is the nav's "E.".
+export function CircularBadge({ className }: { className?: string }) {
+  const reduce = useClientReducedMotion();
+  const id = useId();
+  const ringText = "En.DEV • BUILDING IDEAS INTO REAL PRODUCTS • ";
+  return (
+    <div className={`${styles.badge} text-muted ${className ?? ""}`} aria-hidden>
+      <svg viewBox="0 0 120 120" className={`${styles.badgeSvg} ${reduce ? "" : styles.badgeSpin}`}>
+        <defs>
+          <path id={id} d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" fill="none" />
+        </defs>
+        <text className={styles.badgeText}>
+          <textPath href={`#${id}`}>{ringText}</textPath>
+        </text>
+      </svg>
+      <span className={styles.badgeCenter}>
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent font-display text-base font-bold text-onAccent">E.</span>
+      </span>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default async function AdminSeo() {
       <h1 className="text-2xl font-bold">SEO</h1>
       <p className="mt-1 text-sm text-muted">{t("seo.note")}</p>
       <div className="mt-6 space-y-4">
-        <SettingsField settingKey="seo_title" label={t("seo.title")} initial={s.seo_title || "WEIYUEN.DEV — Student Independent Developer"} locale={locale} />
+        <SettingsField settingKey="seo_title" label={t("seo.title")} initial={s.seo_title || "En.DEV — Student Independent Developer"} locale={locale} />
         <SettingsField settingKey="seo_description" label={t("seo.description")} initial={s.seo_description} multiline locale={locale} />
         <SettingsField settingKey="og_image" label={t("seo.ogImage")} initial={s.og_image} locale={locale} />
       </div>

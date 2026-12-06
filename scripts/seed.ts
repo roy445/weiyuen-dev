@@ -99,7 +99,7 @@ async function main() {
     await db.insert(skillCategories).values(c).onConflictDoNothing();
   }
   const settings: { key: string; value: string | null; valueZh?: string | null; valueEn?: string | null }[] = [
-    { key: "site_name", value: "WEIYUEN.DEV" },
+    { key: "site_name", value: "En.DEV" },
     { key: "tagline", value: "Building Ideas Into Real Products." },
     { key: "contact_email", value: PUBLIC_CONTACT_EMAIL },
     { key: "github_url", value: null },
@@ -111,7 +111,7 @@ async function main() {
     { key: "bio", value: null, valueZh: "Hi, I'm Wei.\n\n一位熱愛 AI、程式設計與科技創作的開發者。我喜歡把腦中的想法化為實際的產品，從網站、工具到 AI 應用，持續探索技術能做到的更多可能。\n\n對我而言，開發不只是寫程式，更是一種創造的方式。我享受從零開始打造專案、解決問題、改善體驗，以及讓自己的想法真正被實現的過程。\n\n這個網站，記錄著我的創作、探索與成長。", valueEn: "Hi, I'm Wei.\n\nI'm a developer who loves AI, programming, and creating with technology. I enjoy turning the ideas in my head into real products — from websites and tools to AI applications — and I keep exploring what technology can do.\n\nFor me, development is more than writing code; it's a way to create. I enjoy building projects from scratch, solving problems, improving the experience, and watching my ideas truly come to life.\n\nThis website is a record of my creations, explorations, and growth." },
     { key: "philosophy", value: null, valueZh: "我相信，創意不應該停留在想像。\n\n每個專案都源自一個想法，而我希望透過科技與程式，將這些想法轉化為真正有價值的產品。我重視功能、體驗、設計與細節，也不斷嘗試新的技術，突破既有的限制。\n\n我不追求只是完成作品，而是希望每一次開發，都能讓產品更好，也讓自己更進步。", valueEn: "I believe creativity should never stay in the imagination.\n\nEvery project starts with an idea, and I want to use technology and programming to turn those ideas into products of real value. I care about function, experience, design, and detail, and I keep trying new technologies to push past existing limits.\n\nI don't aim to merely finish a work — I hope every build makes the product better, and makes me better too." },
     { key: "vision", value: null, valueZh: "我希望透過科技，創造更多可能。\n\n持續探索 AI、軟體開發與創新應用，打造真正能被使用、能解決問題，甚至能改變一些事情的產品。\n\n從一個想法開始，透過不斷學習與創作，走向更大的世界。", valueEn: "I hope to create more possibilities through technology.\n\nI'll keep exploring AI, software development, and innovative applications, building products that are truly used, that solve real problems, and that might even change something.\n\nStarting from one idea, learning and creating all the way, toward a bigger world." },
-    { key: "seo_title", value: "WEIYUEN.DEV — Student Independent Developer" },
+    { key: "seo_title", value: "En.DEV — Student Independent Developer" },
     { key: "seo_description", value: "Building Ideas Into Real Products. Student independent developer portfolio." },
     // Manual site status (Admin → Settings can change it; default online).
     { key: "site_status", value: "online" },

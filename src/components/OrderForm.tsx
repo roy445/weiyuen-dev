@@ -58,7 +58,7 @@ export default function OrderForm({ locale, token }: { locale: Locale; token: st
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ok-soft text-3xl text-ok" aria-hidden>✓</span>
         <p className="font-display text-lg font-bold tracking-tight">{t(locale, "orderSuccessTitle")}</p>
         <p className="max-w-md text-sm leading-relaxed text-muted">{t(locale, "orderSuccessText")}</p>
-        <p className="mt-2 text-xs text-muted">WEIYUEN.DEV</p>
+        <p className="mt-2 text-xs text-muted">En.DEV</p>
       </div>
     );
     if (reduce) return inner;

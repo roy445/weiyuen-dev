@@ -78,11 +78,22 @@ export async function getSkills(locale: Locale) {
     // all in en; the seed backfills nameEn for every such skill, and the
     // admin form asks for one on create.)
     const hasCjk = (s: string) => /[\u4e00-\u9fff]/.test(s);
+    // Explicit pick: NEVER spread ...r. The raw row carries descriptionZh /
+    // categoryZh, and anything passed to a client component (SkillKeyboard,
+    // SkillBlock) is serialized into the RSC flight payload — so spreading
+    // would leak the unselected locale's Chinese strings into the /en HTML
+    // (found 2026-12-06, v4 check: /en carried 673 CJK chars in payload).
+    // Only the locale-resolved fields below ever leave the server.
     return rows.map((r) => ({
-      ...r,
+      id: r.id,
       name: locale === "zh-TW" ? r.name : (r.nameEn ?? (hasCjk(r.name) ? "" : r.name)),
+      nameEn: r.nameEn,
+      icon: r.icon,
+      level: r.level,
       description: locale === "zh-TW" ? (r.descriptionZh ?? r.descriptionEn ?? "") : (r.descriptionEn ?? ""),
       category: locale === "zh-TW" ? (r.categoryZh ?? "其他") : (r.categoryEn ?? "Other"),
+      categorySlug: r.categorySlug,
+      sortOrder: r.sortOrder,
     }));
   } catch { return []; }
 }

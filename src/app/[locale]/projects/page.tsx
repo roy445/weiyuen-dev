@@ -5,7 +5,7 @@ import { getVisibleProjects } from "@/lib/public-data";
 import ProjectCard from "@/components/ProjectCard";
 import EmptyNote from "@/components/EmptyNote";
 import PageHead from "@/components/PageHead";
-import { Reveal } from "@/components/motion";
+import { Reveal, StaggerHeadline } from "@/components/motion";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 export default async function ProjectsPage({ params, searchParams }: { params: { locale: string }; searchParams: { q?: string; category?: string; tag?: string } }) {
@@ -24,7 +24,13 @@ export default async function ProjectsPage({ params, searchParams }: { params: {
     <div>
       <PageHead kicker="Projects" title={t(locale, "projects")} watermark="Projects" />
       <div className="mx-auto max-w-site px-4 pb-16 pt-10 sm:px-6">
-        <form method="get" className="flex flex-col gap-3 sm:flex-row">
+        {/* Real count from the database — no invented numbers. */}
+        <StaggerHeadline
+          as="p"
+          text={locale === "zh-TW" ? `已發佈 ${all.length} 個專案` : `${all.length} published ${all.length === 1 ? "project" : "projects"}`}
+          className="text-sm font-medium text-muted"
+        />
+        <form method="get" className="mt-5 flex flex-col gap-3 sm:flex-row">
           <input name="q" defaultValue={searchParams.q ?? ""} placeholder={locale === "zh-TW" ? "搜尋專案…" : "Search projects…"} className="sm:max-w-xs" />
           <select name="category" defaultValue={searchParams.category ?? ""} className="sm:max-w-xs">
             <option value="">{locale === "zh-TW" ? "所有分類" : "All categories"}</option>

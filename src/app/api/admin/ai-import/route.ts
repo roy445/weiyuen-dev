@@ -51,7 +51,7 @@ async function gh(path: string, raw = false): Promise<Response> {
   const headers: Record<string, string> = {
     Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "WEIYUEN.DEV-AI-Import",
+    "User-Agent": "En.DEV-AI-Import",
   };
   const token = process.env.GITHUB_TOKEN;
   if (token) headers.Authorization = `Bearer ${token}`;

@@ -24,7 +24,7 @@ export default async function AdminSettings() {
         <PromoControl locale={locale} />
         <SettingsField settingKey="order_link_expiry_days" label={t("settings.orderExpiry")} hint={t("settings.hint.orderExpiry")} initial={s.order_link_expiry_days.value || "7"} locale={locale} />
         <SettingsField settingKey="order_email_from" label={t("settings.orderEmailFrom")} hint={t("settings.hint.orderEmailFrom")} initial={s.order_email_from.value} locale={locale} />
-        <SettingsField settingKey="site_name" label={t("settings.siteName")} initial={s.site_name.value || "WEIYUEN.DEV"} locale={locale} />
+        <SettingsField settingKey="site_name" label={t("settings.siteName")} initial={s.site_name.value || "En.DEV"} locale={locale} />
         <SettingsField settingKey="tagline" label={t("settings.tagline")} initial={s.tagline.value || "Building Ideas Into Real Products."} locale={locale} />
         <SettingsField settingKey="contact_email" label={t("settings.contactEmail")} initial={s.contact_email.value} locale={locale} />
         <SettingsField settingKey="github_url" label={t("settings.githubUrl")} initial={s.github_url.value} locale={locale} />

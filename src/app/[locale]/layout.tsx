@@ -5,7 +5,9 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import PromoBanner from "@/components/PromoBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
-import { PageFade, ScrollProgress } from "@/components/motion";
+import { ScrollProgress } from "@/components/motion";
+import Starfield from "@/components/Starfield";
+import PageTransition from "@/components/PageTransition";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 import { getSetting, getSiteStatus, getPromo } from "@/lib/public-data";
 
@@ -40,7 +42,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     const fallback = site.status === "maintenance" ? t(locale, "maintenanceDefault") : t(locale, "offlineDefault");
     return (
       <div className="mx-auto flex min-h-screen max-w-site flex-col items-center justify-center px-4 text-center sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">WEIYUEN.DEV</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">En.DEV</p>
         <span className="mt-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-accent font-display text-3xl font-bold text-onAccent" aria-hidden>W.</span>
         <div className="mt-4 flex items-center gap-3">
           <span className={`h-2.5 w-2.5 rounded-full ${site.status === "maintenance" ? "bg-warn" : "bg-accent"}`} />
@@ -57,6 +59,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <>
       <AnalyticsTracker />
       <ScrollProgress />
+      <Starfield />
       {site.status === "warming" ? (
         <div className="border-b border-line bg-warn-soft px-4 py-2 text-center text-xs font-medium text-warn sm:text-sm" role="status">
           <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-warn align-middle" />
@@ -65,7 +68,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       ) : null}
       <PromoBanner promo={promo} locale={locale} />
       <Nav locale={locale} />
-      <main className="min-h-[70vh]"><PageFade>{children}</PageFade></main>
+      <main className="min-h-[70vh]"><PageTransition>{children}</PageTransition></main>
       <Footer locale={locale} githubUrl={githubUrl} email={email} />
       <BackToTop locale={locale} />
     </>

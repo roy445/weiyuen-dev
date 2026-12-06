@@ -19,7 +19,7 @@ export default function AdminLoginPage() {
   }
   return (
     <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">WEIYUEN<span className="text-accent">.DEV</span> 後台</h1>
+      <h1 className="text-2xl font-bold">En<span className="text-accent">.DEV</span> 後台</h1>
       <p className="mt-1 text-sm text-muted">{t("login.onlyAdmin")}</p>
       <form onSubmit={onSubmit} className="card mt-6 space-y-4">
         <label className="block text-sm font-medium">信箱<input name="email" type="email" required className="mt-1" /></label>

@@ -1,4 +1,4 @@
-# SECURITY.md — WEIYUEN.DEV 滲透測試報告
+# SECURITY.md — En.DEV 滲透測試報告
 
 **測試日期：** 2026-11-29（UTC+8）
 **測試範圍：** `~/workspace/weiyuen-dev/` 全部程式碼（Next.js 14 + TypeScript + Tailwind + Drizzle/PostgreSQL），靜態審查 + 無資料庫動態探測（`npm run start`，未設定 `DATABASE_URL`）。

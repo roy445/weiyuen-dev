@@ -56,7 +56,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-screen bg-paper">
       <aside className="hidden w-60 shrink-0 border-r border-line bg-card p-4 md:block">
-        <Link href="/admin" className="block px-2 py-2 font-bold">WEIYUEN<span className="text-accent">.DEV</span> <span className="text-xs font-normal text-muted">後台</span></Link>
+        <Link href="/admin" className="block px-2 py-2 font-bold">En<span className="text-accent">.DEV</span> <span className="text-xs font-normal text-muted">後台</span></Link>
         <nav className="mt-4 flex flex-col gap-4" aria-label="管理後台">
           {sections.map((s, i) => (
             <div key={i}>

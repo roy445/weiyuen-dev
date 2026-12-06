@@ -1,0 +1,13 @@
+/* Starfield canvas (redesign v4, 2026-12-06): fixed full-viewport, BEHIND
+   content (z-index -1 paints above the viewport background but below all
+   in-flow content). pointer-events none so it can never block clicks;
+   fixed positioning means it contributes nothing to scroll overflow
+   (no vw widths anywhere). */
+.canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}

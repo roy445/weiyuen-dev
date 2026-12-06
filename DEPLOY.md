@@ -1,4 +1,4 @@
-# DEPLOY.md — WEIYUEN.DEV 上線步驟（Windows PowerShell）
+# DEPLOY.md — En.DEV 上線步驟（Windows PowerShell）
 
 > **主要方案：Render + Supabase（§0）。** Vercel + Neon 是已驗證的替代方案，內容保留在 §A1–§A5。
 

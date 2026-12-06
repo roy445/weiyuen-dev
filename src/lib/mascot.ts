@@ -1,4 +1,4 @@
-// 阿狐 (A-Hu) — the WEIYUEN.DEV brand mascot name (replaces 阿橘, 2026-12-01).
+// 阿狐 (A-Hu) — the En.DEV brand mascot name (replaces 阿橘, 2026-12-01).
 //
 // This file MUST stay free of "use client": the mascot name is used in
 // template literals by Server Components (home page, footer, admin

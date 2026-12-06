@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
-  return { title: `${t(locale, "orderTitle")} — WEIYUEN.DEV`, description: t(locale, "orderIntro"), robots: { index: false, follow: false } };
+  return { title: `${t(locale, "orderTitle")} — En.DEV`, description: t(locale, "orderIntro"), robots: { index: false, follow: false } };
 }
 
 const STATUS_KEY: Record<string, string> = {
@@ -121,7 +121,7 @@ export default async function OrderPage({ params }: { params: { locale: string; 
         </dl>
       </div>
       <OrderTerms locale={locale} />
-      <p className="mt-6 text-center text-xs text-muted">WEIYUEN.DEV</p>
+      <p className="mt-6 text-center text-xs text-muted">En.DEV</p>
     </div>
   );
 }

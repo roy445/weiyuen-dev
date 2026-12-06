@@ -1,0 +1,50 @@
+/* Redesign v4 project-card gallery treatment (2026-12-06).
+ *
+ * Cover zoom + a soft bottom scrim on hover/focus, driven by the card
+ * hover state so keyboard focus gets the same treatment. The lift +
+ * shine sweep already live in globals.css (.lift / .shine) and stay.
+ * Killed under prefers-reduced-motion. */
+
+.zoom {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.card:hover .zoom,
+.card:focus-within .zoom {
+  transform: scale(1.05);
+}
+
+.scrim {
+  position: relative;
+}
+
+.scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.35));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.card:hover .scrim::after,
+.card:focus-within .scrim::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom {
+    transition: none;
+  }
+
+  .card:hover .zoom,
+  .card:focus-within .zoom {
+    transform: none;
+  }
+
+  .scrim::after {
+    display: none;
+  }
+}

@@ -1,0 +1,43 @@
+/* Redesign v4 nav motion — restrained on purpose (reference #5, #7):
+ * a soft mount entrance for the capsule and a short slide/fade for the
+ * mobile panel. The active-link underline sweep already lives in
+ * globals.css (.nav-link) and is untouched. Killed under
+ * prefers-reduced-motion. */
+
+.enter {
+  animation: nav-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panelIn {
+  animation: panel-in 0.25s ease-out both;
+  transform-origin: top center;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .panelIn {
+    animation: none;
+  }
+}

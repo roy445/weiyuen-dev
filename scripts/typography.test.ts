@@ -5,7 +5,9 @@
 // Sans TC 900 for CJK headings), white, tight letter-spacing, very large;
 // regular grotesque body (Inter), gray, wide line-height; faint
 // wide-tracked uppercase English watermarks behind every section title;
-// handwritten Caveat (white) for the hero quote and the wordmark; nav
+// handwritten Caveat (white) for the hero quote and the about closing
+// line; the nav wordmark is plain bold Archivo "En.DEV" since the brand
+// rename (2026-12-06, v4) — no illustration, no decoration. Nav links are
 // small, full uppercase, wide letter-spacing. No serif or mono as main
 // type anywhere (mono survives only in admin error codes). The dark
 // premium base (#0E0E11 + #FF9F1C) and the theme removal from step 1 are
@@ -70,12 +72,17 @@ const monoOutsideAdmin = srcFiles.filter((f) => !f.includes("/admin/") && !f.inc
 check("src: font-mono only in admin", monoOutsideAdmin.length === 0, true);
 
 // 6. Handwritten face is actually used (it was loaded but unused before).
+// Nav wordmark: brand rename 2026-12-06 (v4) — "En.DEV" in plain bold
+// Archivo, NOT Caveat anymore; the font-hand assertion now lives on the
+// about closing line, whose wrapper changed (StaggerHeadline, mt-6) but
+// whose design intent (Caveat closing line) is unchanged.
 const nav = read("src/components/Nav.tsx");
 const home = read("src/app/[locale]/page.tsx");
 const about = read("src/app/[locale]/about/page.tsx");
-check("nav: wordmark is font-hand", nav.includes('className="font-hand text-2xl font-bold'));
+check("nav: wordmark is En.DEV in bold Archivo", nav.includes('className="font-display text-xl font-black') && nav.includes(">En.DEV<"));
 check("home: hero quote (tagline) is font-hand", home.includes('className="font-hand mt-4 max-w-2xl text-4xl font-bold'));
-check("about: closing line is font-hand", about.includes('className="font-hand mt-10 text-center text-4xl font-bold'));
+check("about: closing line is font-hand", about.includes('className="font-hand mt-6 text-center text-4xl font-bold'));
+check("about: closing line uses StaggerHeadline", about.includes('StaggerHeadline as="p" text="Think beyond. Build your ideas."'));
 
 // 7. Nav links: small, full uppercase, wide tracking (desktop + mobile).
 check("nav: desktop links use .nav-link (uppercase via CSS)", nav.includes('className={`nav-link'));
@@ -109,6 +116,9 @@ check("detail: every body section has a wm watermark", ["Background", "Problem",
 check("detail: tech stack + related watermarks", detail.includes(">Tech Stack</span>") && detail.includes(">Related</span>"));
 check("404: outline 404 is font-black", read("src/app/[locale]/not-found.tsx").includes("font-black") && read("src/app/not-found.tsx").includes("font-black"));
 check("404: locale not-found tolerates undefined params (missing-slug crash fix)", read("src/app/[locale]/not-found.tsx").includes("params?: { locale: string }"));
+check("404: locale not-found derives locale from x-pathname when params is undefined (else /en bad-slug 404 renders Chinese)", read("src/app/[locale]/not-found.tsx").includes('headers().get("x-pathname")') && read("src/app/[locale]/not-found.tsx").includes('isLocale(first)'));
+check("404: root not-found renders in the URL locale when present (else /en unmatched 404 shows Chinese)", read("src/app/not-found.tsx").includes('headers().get("x-pathname")') && read("src/app/not-found.tsx").includes('isLocale(first)') && read("src/app/not-found.tsx").includes('locale === null ? "Page not found · 找不到這個頁面"'));
+check("404: root not-found keeps bilingual fallback for locale-less URLs", read("src/app/not-found.tsx").includes('href="/zh-TW"') && read("src/app/not-found.tsx").includes('href="/en"'));
 
 // 10. Step-1 invariants still hold (dark base, no themes).
 check("css: :root paper still #0E0E11", css.includes("--paper: 14 14 17"));

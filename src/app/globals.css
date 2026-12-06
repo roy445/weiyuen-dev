@@ -100,7 +100,7 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
 .reveal.in { animation: rise-in 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: var(--d, 0ms); }
 .v2-in { animation: rise-in 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 .page-in { animation: page-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-/* Hero background word: a giant outline-only "WEIYUEN.DEV". */
+/* Hero background word: a giant outline-only "En.DEV". */
 .hero-outline { color: transparent; -webkit-text-stroke: 2px rgb(255 255 255 / 0.13); user-select: none; }
 /* Faint uppercase English watermark beside/behind section titles
    (redesign v3, systematic): wide-tracked, extra-bold, outline-only so

@@ -6,6 +6,7 @@ import { CATEGORY_LABEL } from "@/lib/utils";
 import ProjectCard from "@/components/ProjectCard";
 import ReferralSection from "@/components/ReferralSection";
 import SkillBlock from "@/components/SkillBlock";
+import SkillKeyboard from "@/components/SkillKeyboard";
 import ServiceBlock from "@/components/ServiceBlock";
 import EmptyNote from "@/components/EmptyNote";
 import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax } from "@/components/motion";
@@ -41,7 +42,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
   const demosOnline = projects.filter((p) => p.demoStatus === "online").length;
   return (
     <div>
-      {/* Hero (redesign v2): full-viewport, dark. Giant outlined WEIYUEN.DEV
+      {/* Hero (redesign v2): full-viewport, dark. Giant outlined En.DEV
           watermark drifting on parallax behind the content, polka-dot grid
           + drifting glow blobs, role-line kicker, H1, tagline, hero text,
           status pill (only when every visible demo is online), availability
@@ -51,12 +52,12 @@ export default async function HomePage({ params }: { params: { locale: string } 
         <div aria-hidden="true" className="hero-glow pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full" />
         <div aria-hidden="true" className="hero-glow-amber pointer-events-none absolute -right-16 top-16 h-72 w-72 rounded-full" />
         <HeroParallax className="pointer-events-none absolute inset-x-0 top-2 sm:top-6" amount={70}>
-          <span aria-hidden className="hero-outline block whitespace-nowrap text-center font-display text-[16.5vw] font-black leading-none tracking-tight">WEIYUEN.DEV</span>
+          <span aria-hidden className="hero-outline block whitespace-nowrap text-center font-display text-[16.5vw] font-black leading-none tracking-tight">En.DEV</span>
         </HeroParallax>
         <Stagger className="relative">
           <div>
             <StaggerItem><p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t(locale, "roleLine")}</p></StaggerItem>
-            <StaggerItem><h1 className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl">WEIYUEN<span className="text-accent">.DEV</span></h1></StaggerItem>
+            <StaggerItem><h1 className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl">En<span className="text-accent">.DEV</span></h1></StaggerItem>
             {/* Hero quote (redesign v3): the tagline in the handwritten
                 face — Caveat, WHITE, large. The tagline is the same
                 English string in both locales, so the script face
@@ -112,6 +113,12 @@ export default async function HomePage({ params }: { params: { locale: string } 
         <p className="relative mt-12 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted">
           <ChevronDown size={14} className="animate-bounce" aria-hidden="true" />{t(locale, "scrollHint")}
         </p>
+        {/* 3D skill keyboard (redesign v4): every keycap is one of Wei's
+            real skills — hover or tap a key to read it. Scroll tilts the
+            board (read-only); the readout stays flat. */}
+        <div className="relative mt-14">
+          <SkillKeyboard skills={skills} locale={locale} />
+        </div>
       </section>
 
       <div className="mx-auto max-w-site px-4 sm:px-6">

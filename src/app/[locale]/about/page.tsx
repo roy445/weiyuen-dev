@@ -4,7 +4,7 @@ import { GraduationCap, MapPin, Mail, GitBranch } from "lucide-react";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 import { getAbout, getSetting, getVisibleProjects, getSkills } from "@/lib/public-data";
 import PageHead from "@/components/PageHead";
-import { Reveal, SkillCloud, DecodeText } from "@/components/motion";
+import { Reveal, SkillCloud, StaggerHeadline, TiltCard, CircularBadge } from "@/components/motion";
 export const dynamic = "force-dynamic";
 export default async function AboutPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
@@ -34,10 +34,15 @@ export default async function AboutPage({ params }: { params: { locale: string }
             <div className="grid gap-4 md:grid-cols-3">
               {about.bio ? (
                 <Reveal className="md:col-span-2">
-                  <section className="card h-full">
-                    <h2 className="font-display text-lg font-bold tracking-tight">{locale === "zh-TW" ? "自我介紹" : "Introduction"}</h2>
-                    <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">{about.bio}</p>
-                  </section>
+                  {/* 3D-tilt profile card (redesign v4): no portrait exists,
+                      so the intro content card itself tilts — mouse only,
+                      static under reduced motion / touch. */}
+                  <TiltCard max={4} className="h-full">
+                    <section className="card h-full">
+                      <h2 className="font-display text-lg font-bold tracking-tight">{locale === "zh-TW" ? "自我介紹" : "Introduction"}</h2>
+                      <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">{about.bio}</p>
+                    </section>
+                  </TiltCard>
                 </Reveal>
               ) : null}
               <Reveal delay={90}>
@@ -91,12 +96,44 @@ export default async function AboutPage({ params }: { params: { locale: string }
                 </section>
               </Reveal>
             </div>
-            <p className="font-hand mt-10 text-center text-4xl font-bold sm:text-5xl">Think beyond. Build your ideas.</p>
+            {/* Publish timeline (redesign v4): ONLY the two verifiable
+                publish events, dates from scripts/seed.ts comments
+                (StudyNova AI published 2026-12-05, FLUXKIT published
+                2026-12-06). No other dates exist in the repo, so no
+                other timeline items are shown — nothing is invented. */}
+            <Reveal className="mt-12">
+              <section className="relative">
+                <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">Published</span>
+                <div className="relative"><StaggerHeadline as="h2" text={locale === "zh-TW" ? "專案發佈" : "Published"} className="font-display text-3xl font-extrabold sm:text-4xl" /></div>
+                <ol className="relative mt-8 space-y-6 border-l-2 border-line pl-6">
+                  <li className="relative">
+                    <span aria-hidden className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-accent bg-paper" />
+                    <time dateTime="2026-12-05" className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{locale === "zh-TW" ? "2026 年 12 月 5 日" : "Dec 5, 2026"}</time>
+                    <p className="mt-1 font-display text-lg font-bold leading-snug">
+                      <Link href={`/${locale}/projects/studynova-ai`} className="hover:text-accent">StudyNova AI</Link>
+                    </p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-muted">{locale === "zh-TW" ? "第一個公開發佈的專案。" : "The first project published here."}</p>
+                  </li>
+                  <li className="relative">
+                    <span aria-hidden className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-accent bg-paper" />
+                    <time dateTime="2026-12-06" className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{locale === "zh-TW" ? "2026 年 12 月 6 日" : "Dec 6, 2026"}</time>
+                    <p className="mt-1 font-display text-lg font-bold leading-snug">
+                      <Link href={`/${locale}/projects/fluxkit`} className="hover:text-accent">FLUXKIT</Link>
+                    </p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-muted">{locale === "zh-TW" ? "第二個公開發佈的專案。" : "The second project published here."}</p>
+                  </li>
+                </ol>
+              </section>
+            </Reveal>
+            <div className="mt-10 flex justify-center">
+              <CircularBadge />
+            </div>
+            <StaggerHeadline as="p" text="Think beyond. Build your ideas." className="font-hand mt-6 text-center text-4xl font-bold sm:text-5xl" />
             {skills.length > 0 ? (
               <Reveal className="mt-12">
                 <section className="relative">
                   <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">Skills</span>
-                  <div className="relative"><DecodeText as="h2" text={t(locale, "skills")} className="font-display text-3xl font-extrabold sm:text-4xl" /></div>
+                  <div className="relative"><StaggerHeadline as="h2" text={t(locale, "skills")} className="font-display text-3xl font-extrabold sm:text-4xl" /></div>
                   <div className="mt-6">
                     <SkillCloud
                       items={skills.map((s) => ({ name: s.name, icon: s.icon }))}
