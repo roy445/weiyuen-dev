@@ -70,15 +70,18 @@ export async function sendOrderEmail(opts: {
   }
 }
 
-// --- Branded template shell (dark premium, orange header, no mascot) ---
+// --- Branded template shell (dark premium, amber-gold header, no mascot) ---
+// Recolor v6: the email shell keeps its light cream body, but the header /
+// button use the muted amber-gold #D9A441 (dark #1A1206 text on it:
+// contrast ~8.4:1, WCAG AA) and the border a matching light gold tint.
 function shell(locale: Locale, title: string, bodyHtml: string): string {
   return `<!doctype html><html><body style="margin:0;padding:0;background:#FFF8EC;font-family:'Inter','Noto Sans TC',system-ui,sans-serif;color:#473218;">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
-<div style="background:#FF9F1C;border-radius:24px 24px 0 0;padding:20px 24px;text-align:center;">
+<div style="background:#D9A441;border-radius:24px 24px 0 0;padding:20px 24px;text-align:center;">
 <div style="font-size:28px;font-weight:800;color:#1A1206;">En.DEV</div>
 <div style="margin-top:4px;font-size:14px;color:#1A1206;">Wei · ${locale === "zh-TW" ? "把想法做成真正的產品" : "Building Ideas Into Real Products."}</div>
 </div>
-<div style="background:#ffffff;border:2px solid #FFD08A;border-top:none;border-radius:0 0 24px 24px;padding:24px;">
+<div style="background:#ffffff;border:2px solid #E3C98F;border-top:none;border-radius:0 0 24px 24px;padding:24px;">
 <h1 style="margin:0 0 12px;font-size:20px;font-family:'Archivo','Noto Sans TC',sans-serif;">${escapeHtml(title)}</h1>
 ${bodyHtml}
 </div>
@@ -91,7 +94,7 @@ function para(text: string): string {
 }
 
 function button(locale: Locale, url: string, label: string): string {
-  return `<p style="margin:20px 0;text-align:center;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#FF9F1C;color:#1A1206;font-weight:800;font-size:15px;text-decoration:none;padding:12px 28px;border-radius:999px;">${escapeHtml(label)}</a></p>
+  return `<p style="margin:20px 0;text-align:center;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#D9A441;color:#1A1206;font-weight:800;font-size:15px;text-decoration:none;padding:12px 28px;border-radius:999px;">${escapeHtml(label)}</a></p>
 <p style="margin:0 0 12px;line-height:1.6;font-size:13px;color:#8A7A68;">${locale === "zh-TW" ? "如果按鈕無法點擊，請複製以下連結到瀏覽器開啟：" : "If the button does not work, copy this link into your browser:"}<br><span style="word-break:break-all;">${escapeHtml(url)}</span></p>`;
 }
 

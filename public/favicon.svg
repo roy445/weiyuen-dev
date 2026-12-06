@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="En.DEV">
-  <!-- Minimal typographic mark (redesign v2, 2026-12-06; fox retired):
-       near-black rounded square, warm orange "E." wordmark, thin orange
-       underline bar. -->
-  <rect width="64" height="64" rx="14" fill="#0E0E11"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#FF9F1C" stroke-opacity="0.35" stroke-width="1.5"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="#FF9F1C">E.</text>
+  <!-- Minimal typographic mark (redesign v2, 2026-12-06; fox retired;
+       recolor v6: muted amber-gold #D9A441):
+       deeper near-black rounded square, amber-gold "E." wordmark, thin
+       amber underline bar. -->
+  <rect width="64" height="64" rx="14" fill="#0A0A0C"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#D9A441" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="#D9A441">E.</text>
 </svg>

@@ -46,6 +46,14 @@ npm run build
 
 > **正式環境不要用 `STORAGE_DRIVER=local`**：`public/uploads` 會在重新部署時消失。先用 R2（或 Supabase Storage，見 0.6）設定好再上線。`src/lib/storage.ts` 的 S3 介面卡已用 `@aws-sdk/client-s3` 實作（`PutObjectCommand` / `DeleteObjectCommand`，上傳前仍會驗證 MIME + 檔案實際內容、5 MB 上限、隨機安全檔名、可執行檔拒絕）；未設定 S3 環境變數時上傳會明確報錯而非靜默丟檔。`S3_PUBLIC_BASE_URL` 留空時，回傳的公開網址為 `<S3_ENDPOINT>/<S3_BUCKET>/<檔名>`；有設公開網域（例如 R2 的 `https://pub-<id>.r2.dev`）時回傳 `<S3_PUBLIC_BASE_URL>/<檔名>`。
 
+### 0.3a 管理後台只在本機（ADMIN_ENABLED，redesign v6）
+
+> **公開部署上沒有後台。** `/admin`、`/api/admin/*`、`/api/auth/login` 在 Render 上全部回 404，頁尾也沒有後台連結。後台只在 Wei 的 Windows 電腦本機跑（`ADMIN_ENABLED=true`，見 [LOCAL_ADMIN.md](./LOCAL_ADMIN.md)），直接連正式 Supabase 資料庫。
+>
+> - **Render 上不要設定 `ADMIN_ENABLED`**（或設 `false`）：沒設就是關閉（預設安全）。`render.yaml` 沒有這個變數，不用改。
+> - 本機 `.env.local` 才設 `ADMIN_ENABLED=true`，然後 `npm run dev`，開 http://localhost:3000/admin/login。管理員帳號已在正式資料庫裡，直接登入即可，不用跑 init、不用建新帳號。
+> - 因此下面 §0.4 步驟 3–4（建立管理員、登入 `/admin`）以及 §8／§9／§10 裡「登入 `https://<你的網域>/admin`」的步驟，現在一律改為**本機後台**（`http://localhost:3000/admin`）操作，改的內容一樣直接寫入正式資料庫、立即上線。§0.4 的 migration／seed 步驟不變（本機對正式 DB 執行）。
+
 ### 0.4a 訂單系統上線（migration 0004 + 訂單信件）
 
 > **部署新版程式碼後，正式 DB 必須先套用 migration 0004，訂單系統才會運作。** 在本機對正式 DB 執行一次（`DATABASE_URL` 先設為 Supabase Direct 字串）：

@@ -5,9 +5,10 @@ import { requireAdmin, hashPassword, verifyPassword, logActivity } from "@/lib/a
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { adminLocaleFromRequest, adminT } from "@/lib/admin-i18n";
+import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
 const schema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(12).max(200) });
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   const locale = adminLocaleFromRequest(req);
   const t = (key: string) => adminT(locale, key);
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: t("security.unauthorized") }, { status: 401 }); }

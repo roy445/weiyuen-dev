@@ -40,7 +40,7 @@ for (const key of ["fest-snow-fall", "fest-snow-sway", "fest-twinkle", "fest-bat
 check("css: no .fest-decorations", !css.includes(".fest-decorations"));
 check("css: no fest- classes at all", !css.includes("fest-"));
 check("css: no [data-theme] blocks", !css.includes("[data-theme="));
-check("css: :root still dark premium (#0E0E11)", css.includes("--paper: 14 14 17"));
+check("css: :root still dark premium (v6 #0A0A0C)", css.includes("--paper: 10 10 12"));
 
 // 2. Layout wiring: decorations no longer render; the announcement
 //    banner still renders.

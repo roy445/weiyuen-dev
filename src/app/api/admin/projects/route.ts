@@ -5,15 +5,16 @@ import { requireAdmin, logActivity } from "@/lib/auth";
 import { projectSchema, projectUpdateSchema } from "@/lib/validation";
 import { logAdminError } from "@/lib/error-log";
 import { eq, desc, isNull, and } from "drizzle-orm";
+import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
 const ROUTE = "/api/admin/projects";
 async function guard() { try { return await requireAdmin(); } catch { return null; } }
-export async function GET() {
+export async function GET() { const gate = adminGateResponse(); if (gate) return gate;
   const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const rows = await getDb().select().from(projects).where(isNull(projects.deletedAt)).orderBy(desc(projects.createdAt));
   return NextResponse.json({ projects: rows });
 }
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);
   const parsed = projectSchema.safeParse(body);
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Could not create project (slug may already exist).", code: "E_DB_500" }, { status: 500 });
   }
 }
-export async function PATCH(req: NextRequest) {
+export async function PATCH(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const body = await req.json().catch(() => null);
   const parsed = projectUpdateSchema.safeParse(body);
@@ -138,7 +139,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Could not update project.", code: "E_DB_500" }, { status: 500 });
   }
 }
-export async function DELETE(req: NextRequest) {
+export async function DELETE(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   const admin = await guard(); if (!admin) return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Missing id.", code: "E_VALIDATION_400" }, { status: 400 });

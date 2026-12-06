@@ -88,7 +88,7 @@ check("starfield: no 100vw anywhere", !starfield.includes("100vw"));
 // 6. Firefly accents: sparse, warm orange, folded into the same canvas.
 check("starfield: fireflies in same canvas", /firefl/i.test(starfield) && starfield.includes("FIREFLY_COUNT"));
 check("starfield: fireflies sparse (6, not a swarm)", starfield.includes("FIREFLY_COUNT = 6"));
-check("starfield: warm-orange firefly colour", starfield.includes("255, 159, 28") || starfield.includes("255, 176, 32"));
+check("starfield: warm-amber firefly colour (v6 #D9A441)", starfield.includes("217, 164, 65"));
 check("starfield: stars sparse (capped at 90)", starfield.includes("Math.min(90"));
 
 // 7. Page transition: restrained ~250ms fade/slide, respects reduced

@@ -124,8 +124,12 @@ export function AnimatedNumber({ value }: { value: number }) {
 // text (never an empty heading); reduced motion shows the final text.
 // `accent` renders a trailing substring (e.g. ".DEV" in "En.DEV") in
 // the accent colour — it scrambles along with the rest, then resolves.
+// `accentGradient` (redesign v6, second-batch reference #4 Magic UI:
+// animated gradient text, kept only on this one hero word) renders that
+// trailing substring in a slow amber → light-amber → off-white gradient
+// instead of flat amber; under reduced motion the gradient is static.
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$";
-export function DecodeText({ text, className, as: Tag = "span", accent }: { text: string; className?: string; as?: "span" | "h1" | "h2" | "h3" | "p"; accent?: string }) {
+export function DecodeText({ text, className, as: Tag = "span", accent, accentGradient }: { text: string; className?: string; as?: "span" | "h1" | "h2" | "h3" | "p"; accent?: string; accentGradient?: boolean }) {
   const reduce = useClientReducedMotion();
   const { ref, inView } = useInViewOnce<HTMLSpanElement>(0.4);
   const [shown, setShown] = useState(text);
@@ -150,7 +154,7 @@ export function DecodeText({ text, className, as: Tag = "span", accent }: { text
     return (
       <Tag ref={ref as never} className={className}>
         {shown.slice(0, accentAt)}
-        <span className="text-accent">{shown.slice(accentAt)}</span>
+        <span className={accentGradient ? styles.gradientText : "text-accent"}>{shown.slice(accentAt)}</span>
       </Tag>
     );
   }
@@ -467,5 +471,26 @@ export function SkillMarquee({ names }: { names: string[] }) {
       </div>
       <span className="sr-only">{names.join(", ")}</span>
     </div>
+  );
+}
+
+// --- Redesign v6, second-batch reference #4 (magicuidesign/portfolio,
+// Magic UI) — no new dependencies (framer-motion already installed;
+// these two are pure CSS + the existing primitives). Same v2 rules:
+// content is visible by default, no scroll hijacking, reduced motion
+// renders plainly (the sweep and the gradient both freeze to a static
+// state; see motion.module.css).
+
+// ShimmerButton: a primary CTA with a slow light band sweeping across
+// it (Magic UI "shimmer button", restrained edition — one sweep every
+// ~3.2s, monochrome: a white sheen on the off-white button, no extra
+// colour, no pulsing border). It is just an <a> with .btn-primary +
+// .shimmerBtn, so without CSS/JS it is still a plain working link with
+// a 44px tap target.
+export function ShimmerButton({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <a href={href} className={`btn-primary ${styles.shimmerBtn} ${className ?? ""}`}>
+      {children}
+    </a>
   );
 }

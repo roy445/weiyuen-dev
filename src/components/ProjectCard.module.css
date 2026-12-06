@@ -47,4 +47,46 @@
   .scrim::after {
     display: none;
   }
+
+  .magicCard::before {
+    display: none;
+  }
+}
+
+/* --- Redesign v6, second-batch reference #4 (Magic UI "magic card") ---
+   A mouse-following BORDER glow: a 1px amber ring that brightens only
+   near the cursor (radial gradient masked to the border via the
+   padding-box/content-box mask trick). This ENHANCES the existing
+   spotlight — the spotlight is a soft fill glow inside the card
+   (.spot-card::before in globals.css), this is the edge; they are two
+   different layers, not a duplicate. The --mx/--my coordinates are set
+   by the Spotlight wrapper (ProjectCard.tsx) and inherited here, so no
+   extra JS runs. The plain hover:border-accent on the card is removed
+   (ProjectCard.tsx) — the magic border IS the hover border now, so the
+   card never shows two amber borders at once. Mouse/hover only; touch
+   and keyboard-focus users get :focus-within too, reduced motion none. */
+.magicCard {
+  position: relative;
+}
+
+.magicCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / 0.8), transparent 70%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.magicCard:hover::before,
+.magicCard:focus-within::before {
+  opacity: 1;
 }

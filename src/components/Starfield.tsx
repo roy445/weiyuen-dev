@@ -8,7 +8,7 @@ import styles from "./Starfield.module.css";
 // Plain Canvas 2D, no dependencies, no three.js. One fixed canvas sits
 // BEHIND all content (z-index -1, pointer-events none, aria-hidden) and
 // paints sparse, slow-drifting warm-white specks plus a handful of
-// warm-orange fireflies over the near-black base (#0E0E11).
+// warm-orange fireflies over the deeper near-black base (#0A0A0C).
 //
 // Performance guards:
 //  - rAF capped at ~30fps (33ms frame budget). A slow ambient field does
@@ -60,7 +60,7 @@ function makeStars(w: number, h: number): Star[] {
       vy: (Math.random() - 0.5) * 0.06,
       phase: Math.random() * Math.PI * 2,
       speed: 0.3 + Math.random() * 0.9,
-      // ~1 in 5 specks is warm orange (#FF9F1C); the rest warm white.
+      // ~1 in 5 specks is muted amber-gold (#D9A441); the rest warm white.
       orange: Math.random() < 0.2,
     });
   }
@@ -149,8 +149,8 @@ export default function Starfield() {
         else if (s.y > h + 2) s.y = -2;
         const a = s.alpha * (0.7 + 0.3 * Math.sin(t * s.speed + s.phase));
         ctx.fillStyle = s.orange
-          ? `rgba(255, 159, 28, ${a.toFixed(3)})`
-          : `rgba(244, 244, 241, ${a.toFixed(3)})`;
+          ? `rgba(217, 164, 65, ${a.toFixed(3)})`
+          : `rgba(242, 239, 233, ${a.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -160,12 +160,12 @@ export default function Starfield() {
         const dy = Math.cos(t * f.speed * 0.8 + f.phase * 1.3) * f.amp * 0.6;
         const a = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(t * f.speed * 1.7 + f.phase));
         // Soft glow without shadowBlur (slow): a faint wide halo + a
-        // small bright core, both warm orange.
-        ctx.fillStyle = `rgba(255, 159, 28, ${(a * 0.25).toFixed(3)})`;
+        // small bright core, both muted amber-gold.
+        ctx.fillStyle = `rgba(217, 164, 65, ${(a * 0.25).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(f.baseX + dx, f.baseY + dy, f.r * 3, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(255, 176, 32, ${a.toFixed(3)})`;
+        ctx.fillStyle = `rgba(227, 180, 90, ${a.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(f.baseX + dx, f.baseY + dy, f.r, 0, Math.PI * 2);
         ctx.fill();

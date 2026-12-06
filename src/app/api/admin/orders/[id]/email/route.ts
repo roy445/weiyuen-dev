@@ -6,6 +6,7 @@ import { orderEmailSchema } from "@/lib/validation";
 import { sendClientUpdateEmail } from "@/lib/email";
 import { getSetting } from "@/lib/public-data";
 import { eq } from "drizzle-orm";
+import { adminGateResponse } from "@/lib/admin-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ const STATUS_LABEL: Record<string, { zh: string; en: string }> = {
 // The message is stored in order_messages either way; when the email
 // provider is unset the API still returns ok with emailSent: false so the
 // admin knows to contact the client another way.
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: { id: string } }) { const gate = adminGateResponse(); if (gate) return gate;
   let admin;
   try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized." }, { status: 401 }); }
   const body = await req.json().catch(() => null);

@@ -1,11 +1,13 @@
 import type { Config } from "tailwindcss";
 
 /* Tailwind 3.4.6 config — redesign v2 (2026-12-06): dark premium base.
+   Elevated recolor v6 (2026-12-06): deeper near-black #0A0A0C, warm
+   off-white #F2EFE9, muted amber-gold #D9A441 accent (used sparingly).
    Colors resolve through the CSS variables in src/app/globals.css (the
    single dark premium design — the theme system was removed 2026-12-06,
    so there is no `data-theme` attribute anymore). The `v`
    helper is unchanged; `--on-accent` / `--on-honey` give dark text on the
-   bright accent/honey backgrounds (contrast-safe buttons).
+   amber accent/honey backgrounds (contrast-safe buttons).
 
    Class-name note (verified 2026-12-06 with a Tailwind test build):
    camelCase keys generate camelCase classes ONLY (accentSoft ->
@@ -51,7 +53,7 @@ const config: Config = {
       },
       boxShadow: {
         soft: "0 8px 30px rgba(0, 0, 0, 0.45)",
-        warm: "0 20px 38px -18px rgb(255 159 28 / 0.35)",
+        warm: "0 20px 38px -18px rgb(217 164 65 / 0.30)",
       },
     },
   },

@@ -28,7 +28,6 @@ export default function Footer({ locale, githubUrl, email }: { locale: Locale; g
             </a>
           ) : null}
           <Link href={`/${locale}/privacy`} className="inline-flex min-h-11 items-center px-1 hover:text-ink lg:min-h-0 lg:px-0">{t(locale, "privacy")}</Link>
-          <Link href="/admin" className="inline-flex min-h-11 items-center px-1 hover:text-ink lg:min-h-0 lg:px-0">{t(locale, "adminLink")}</Link>
         </div>
       </div>
     </footer>

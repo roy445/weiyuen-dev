@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getCurrentAdmin } from "@/lib/auth";
+import { isAdminEnabled } from "@/lib/admin-gate";
 import LogoutButton from "@/components/LogoutButton";
 import { getAdminLocale, adminT } from "@/lib/admin-i18n";
 export const dynamic = "force-dynamic";
@@ -43,6 +44,11 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(href + "/");
 }
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Admin gate (v6, local-only) — defense in depth: even if middleware
+  // misses a request, the admin never renders when ADMIN_ENABLED is not
+  // exactly "true". Checked before the /admin/login early return below,
+  // so the login page 404s too when the admin is off.
+  if (!isAdminEnabled()) notFound();
   const pathname = headers().get("x-pathname") ?? "";
   if (pathname === "/admin/login") return <>{children}</>;
   const admin = await getCurrentAdmin();

@@ -52,8 +52,8 @@ check("src: no THEME_META", !srcText.some((t) => t.includes("THEME_META")));
 // 3. CSS: no [data-theme] blocks; :root is still the dark premium design.
 const css = readFileSync("src/app/globals.css", "utf8");
 check("css: no [data-theme] blocks", !css.includes("[data-theme="));
-check("css: :root paper is #0E0E11 (14 14 17)", css.includes("--paper: 14 14 17"));
-check("css: :root accent is #FF9F1C (255 159 28)", css.includes("--accent: 255 159 28"));
+check("css: :root paper is #0A0A0C (10 10 12, v6)", css.includes("--paper: 10 10 12"));
+check("css: :root accent is #D9A441 (217 164 65, v6)", css.includes("--accent: 217 164 65"));
 check("css: no fest-* classes", !css.includes("fest-"));
 
 // 4. Root layout: no data-theme, still sets lang.

@@ -33,7 +33,7 @@ npm run dev           # http://localhost:3000
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/init -ContentType 'application/json' -Body '{"token":"<ADMIN_SETUP_TOKEN>","email":"<ADMIN_EMAIL>","password":"<12+ chars>"}'
 ```
-3. The init endpoint is **permanently disabled once any admin exists**. Log in at `/admin/login` → `/admin`.
+3. The init endpoint is **permanently disabled once any admin exists**. Log in at `/admin/login` → `/admin` — locally only: the admin runs on Wei's PC with `ADMIN_ENABLED=true` in `.env.local` (see LOCAL_ADMIN.md). The public deployment never sets it, so `/admin*`, `/api/admin*` and `/api/auth/login` return 404 there and the public site has no admin link.
 
 ## Project structure
 
@@ -85,7 +85,7 @@ Render / Supabase free tiers have usage limits and cold starts, so the owner can
 | `maintenance` 維護中 | Public routes show a maintenance notice page with your custom message + public contact email. |
 | `offline` 暫時離線 | Public routes show a temporarily-offline notice page. |
 
-`/admin`, `/admin/login`, `/api/*`, `/sitemap.xml`, `/robots.txt` are never gated, so a status change can never lock the admin out. Status is read with a 60-second in-memory cache; if the DB is unreachable the site falls back to `online`. See TESTING.md #20 and DEPLOY.md §8.
+The site status never gates `/admin`, `/admin/login`, `/api/*`, `/sitemap.xml`, `/robots.txt`, so a status change can never lock the admin out. (The admin gate is separate: when `ADMIN_ENABLED` is not exactly `true`, `/admin*`, `/api/admin*` and `/api/auth/login` return 404 — see LOCAL_ADMIN.md.) Status is read with a 60-second in-memory cache; if the DB is unreachable the site falls back to `online`. See TESTING.md #20 and DEPLOY.md §8.
 
 ## Per-project demo-link status (separate from the site-wide status above)
 

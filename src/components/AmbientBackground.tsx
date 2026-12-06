@@ -15,10 +15,11 @@ import styles from "./AmbientBackground.module.css";
 //      follows the cursor across the whole page, like the card
 //      spotlight (.spot-card) but page-wide.
 //
-// Palette: BLACK + WHITE + ORANGE (Wei, 2026-12-06 — "黑白橘好了").
-// The orange #FF9F1C accent stays everywhere; nothing is recoloured
-// grayscale. Blobs are orange tints + one faint warm-white; the mouse
-// glow is orange. Opacities stay low (<=0.10) so content always wins.
+// Palette: BLACK + WHITE + AMBER-GOLD (Wei, 2026-12-06 — "黑白橘好了";
+// recolor v6: the accent is a muted antique gold #D9A441, used sparingly
+// at low opacity — felt, not noticed). Blobs are amber tints + one faint
+// warm-white; the mouse glow is amber. Opacities stay low (<=0.10) so
+// content always wins.
 //
 // Performance / discipline (same standing rules as v2/v4):
 //  - GPU-friendly only: CSS transform/opacity for the blobs; the mouse

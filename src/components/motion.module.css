@@ -135,3 +135,71 @@
     display: none;
   }
 }
+
+/* --- Redesign v6, second-batch reference #4 (Magic UI) -----------------
+   ShimmerButton: a slow sheen sweeping across the button. The sweep is
+   a white band on the off-white button — monochrome, no extra colour.
+   One pass every 3.2s with a built-in rest (the keyframes hold the band
+   off-screen from 55% to 100%), so it reads as an occasional glint,
+   not a strobe. Reduced motion: the band never moves (killed above). */
+.shimmerBtn {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmerBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.5) 50%, transparent 60%);
+  transform: translateX(-150%);
+  animation: shimmer-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-150%);
+  }
+  55%,
+  100% {
+    transform: translateX(150%);
+  }
+}
+
+/* Animated gradient text (Magic UI "animated gradient text", restrained
+   edition): used on ONE hero word only — the ".DEV" of the H1. A slow
+   amber → light amber → off-white drift, 6s alternate, so the word
+   breathes instead of flashing. background-clip: text keeps the glyph
+   shapes; under reduced motion the gradient sits still (still legible —
+   every stop is a light tone on the dark base). */
+.gradientText {
+  background: linear-gradient(90deg, rgb(var(--accent)), rgb(232 195 122), rgb(var(--ink)), rgb(var(--accent)));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 6s ease-in-out infinite alternate;
+}
+
+@keyframes gradient-shift {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Reduced-motion kills for the v6 Magic UI pieces. This block MUST stay
+   AFTER the .shimmerBtn / .gradientText rules above: same specificity,
+   so a kill placed before them would lose to the later base rule. The
+   global kill-switch in globals.css also freezes durations, but this is
+   the explicit off-switch (the sweep band and the gradient both sit
+   still; the gradient remains legible as a static gradient). */
+@media (prefers-reduced-motion: reduce) {
+  .shimmerBtn::after,
+  .gradientText {
+    animation: none;
+  }
+}

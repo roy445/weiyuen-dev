@@ -149,12 +149,12 @@ export default function Mascot({
           />
           <Sparkles
             size={18}
-            className="mascot-spark absolute left-[10%] top-[16%] text-[#ff9f1c]"
+            className="mascot-spark absolute left-[10%] top-[16%] text-[#D9A441]"
             style={{ animationDelay: "0.08s" }}
           />
           <Sparkles
             size={16}
-            className="mascot-spark absolute right-[10%] top-[12%] text-[#ffb020]"
+            className="mascot-spark absolute right-[10%] top-[12%] text-[#E3B45A]"
             style={{ animationDelay: "0.16s" }}
           />
         </span>

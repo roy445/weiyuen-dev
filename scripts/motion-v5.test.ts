@@ -59,13 +59,13 @@ has(ambientCss, "pointer-events: none", "ambient css: never blocks clicks");
 has(ambient, 'aria-hidden="true"', "ambient: aria-hidden");
 for (const blob of ["blobA", "blobB", "blobC"]) has(ambient, blob, `ambient: ${blob} rendered`);
 has(ambientCss, ".mouseGlow", "ambient css: mouse glow layer");
-check("ambient: mouse glow is subtle (<= 0.08 alpha)", /mouseGlow[\s\S]*?rgb\(255 159 28 \/ 0\.0[1-8]\)/.test(ambientCss), true);
+check("ambient: mouse glow is subtle (<= 0.08 alpha, v6 token)", /mouseGlow[\s\S]*?rgb\(var\(--accent\) \/ 0\.0[1-8]\)/.test(ambientCss), true);
 check("ambient: blobs are subtle (<= 0.10 alpha)", !/blob[ABC][\s\S]{0,200}?rgb\(255 (159|176) 28 \/ 0\.[2-9]/.test(ambientCss), true);
 
-// 3. Palette: BLACK + WHITE + ORANGE — orange #FF9F1C stays, no
-//    grayscale recolor anywhere in the touched files.
-has(globals, "--accent: 255 159 28", "palette: orange accent #FF9F1C kept in tokens");
-check("ambient: orange glow present", ambientCss.includes("255 159 28"), true);
+// 3. Palette (v6): BLACK + WHITE + AMBER-GOLD — antique-gold #D9A441 is
+//    the single accent, no grayscale recolor anywhere in the touched files.
+has(globals, "--accent: 217 164 65", "palette: amber-gold accent #D9A441 kept in tokens (v6)");
+check("ambient: amber glow present (v6 token)", ambientCss.includes("var(--accent)"), true);
 for (const [label, src] of [["ambient", ambient], ["ambient css", ambientCss], ["motion.tsx", motion], ["page", page]] as const) {
   check(`${label}: no grayscale filter`, /grayscale\(/.test(src), false);
   check(`${label}: no fox`, /fox|阿狐/i.test(src), false);
@@ -133,9 +133,9 @@ const seedNames = [...seed.matchAll(/name:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => 
 check("marquee: 51 real seeded skills available as names", seedNames.length, 51);
 
 // 10. Richer hover glows, still tasteful and orange.
-check("globals: btn-primary hover gains a warm glow", /\.btn-primary:hover\s*\{[^}]*rgb\(255 159 28 \/ 0\.6\)/.test(globals), true);
-check("globals: btn-secondary hover gains an accent ring + glow", /\.btn-secondary:hover\s*\{[^}]*rgb\(var\(--accent\) \/ 0\.35\)/.test(globals), true);
-check("globals: card spotlight slightly stronger (0.14)", globals.includes("rgb(255 159 28 / 0.14)"), true);
+check("globals: btn-primary hover gains an amber hairline ring (v6 monochrome button)", /\.btn-primary:hover\s*\{[^}]*rgb\(var\(--accent\) \/ 0\.55\)/.test(globals), true);
+check("globals: btn-secondary hover gains a neutral ink ring (v6)", /\.btn-secondary:hover\s*\{[^}]*rgb\(var\(--ink\) \/ 0\.12\)/.test(globals), true);
+check("globals: card spotlight amber at 0.12 (v6)", globals.includes("rgb(var(--accent) / 0.12)"), true);
 
 // 11. No scroll hijacking in any touched file.
 for (const [label, src] of [["motion.tsx", motion], ["SkillKeyboard.tsx", kb], ["page.tsx", page], ["AmbientBackground.tsx", ambient]] as const) {

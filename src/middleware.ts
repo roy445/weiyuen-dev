@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from "./lib/i18n";
 import { isBadApiOrigin, siteUrlHost } from "./lib/origin-check";
+import { isAdminEnabled, isAdminPath } from "./lib/admin-gate";
 // Locale redirect for the public site root paths, and expose the pathname to layouts
 // via a REQUEST header (layouts read request headers, not response headers).
 //
@@ -35,6 +36,16 @@ function badApiOrigin(req: NextRequest): boolean {
 }
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // Admin gate (v6, local-only): when ADMIN_ENABLED is not exactly
+  // "true", the admin does not exist — 404 before anything else runs
+  // (before the origin check, so a disabled admin never leaks 401/403
+  // either). Handlers + the admin layout re-check (defense in depth).
+  if (isAdminPath(pathname) && !isAdminEnabled()) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Not found." }, { status: 404 });
+    }
+    return new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
   if (badApiOrigin(req)) {
     return NextResponse.json({ error: "Invalid origin.", code: "E_ORIGIN_403" }, { status: 403 });
   }

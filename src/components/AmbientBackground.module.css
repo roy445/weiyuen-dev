@@ -1,11 +1,11 @@
-/* Ambient background (redesign v5, 2026-12-06): the page-wide ambient
-   layer stack, behind all content. Fixed, inset 0, z-index -1 (same
+/* Ambient background (redesign v5, 2026-12-06; recolor v6): the page-wide
+   ambient layer stack, behind all content. Fixed, inset 0, z-index -1 (same
    plane as the v4 starfield canvas, which mounts after this layer and
    paints its specks above the soft blobs). pointer-events none so it
    can never block clicks; overflow hidden + fixed positioning so it
    can never cause horizontal overflow.
-   Palette is BLACK + WHITE + ORANGE: blobs are orange tints + one
-   faint warm-white, all at very low opacity — felt, not noticed.
+   Palette is BLACK + WHITE + AMBER-GOLD: blobs are muted amber tints +
+   one faint warm-white, all at very low opacity — felt, not noticed.
    Blobs animate transform/opacity only (compositor-friendly, no JS).
    Fully hidden under prefers-reduced-motion. */
 
@@ -23,13 +23,13 @@
   will-change: transform, opacity;
 }
 
-/* Top-left: warm orange, the strongest of the three (still faint). */
+/* Top-left: muted amber-gold, the strongest of the three (still faint). */
 .blobA {
   width: 560px;
   height: 560px;
   top: -180px;
   left: -100px;
-  background: radial-gradient(closest-side, rgb(255 159 28 / 0.1), transparent 70%);
+  background: radial-gradient(closest-side, rgb(var(--accent) / 0.09), transparent 70%);
   animation: drift-a 26s ease-in-out infinite alternate;
 }
 
@@ -40,17 +40,17 @@
   height: 440px;
   top: 32%;
   right: -140px;
-  background: radial-gradient(closest-side, rgb(244 244 241 / 0.05), transparent 70%);
+  background: radial-gradient(closest-side, rgb(var(--ink) / 0.05), transparent 70%);
   animation: drift-b 32s ease-in-out infinite alternate;
 }
 
-/* Lower-left: amber-orange, slowest and softest. */
+/* Lower-left: amber-gold, slowest and softest. */
 .blobC {
   width: 480px;
   height: 480px;
   top: 68%;
   left: 22%;
-  background: radial-gradient(closest-side, rgb(255 176 32 / 0.07), transparent 70%);
+  background: radial-gradient(closest-side, rgb(var(--accent-hover) / 0.06), transparent 70%);
   animation: drift-c 29s ease-in-out infinite alternate;
 }
 
@@ -72,7 +72,7 @@
   to { transform: translate3d(-30px, 34px, 0) scale(1.1); opacity: 1; }
 }
 
-/* Mouse spotlight: one soft orange radial glow following the cursor.
+/* Mouse spotlight: one soft amber radial glow following the cursor.
    Position comes from --ax/--ay (set by the component, rAF-throttled
    to ~30fps); opacity fades in on first mouse move and out when the
    pointer leaves the window. Invisible until JS moves the mouse — so
@@ -82,7 +82,7 @@
   inset: 0;
   opacity: 0;
   transition: opacity 0.5s ease;
-  background: radial-gradient(520px circle at var(--ax, 50%) var(--ay, 50%), rgb(255 159 28 / 0.07), transparent 65%);
+  background: radial-gradient(520px circle at var(--ax, 50%) var(--ay, 50%), rgb(var(--accent) / 0.06), transparent 65%);
   will-change: opacity;
 }
 

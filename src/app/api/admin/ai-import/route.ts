@@ -13,6 +13,7 @@ import { requireAdmin, logActivity } from "@/lib/auth";
 import { aiImportSchema } from "@/lib/validation";
 import { adminLocaleFromRequest, adminT } from "@/lib/admin-i18n";
 import { eq, isNull, and } from "drizzle-orm";
+import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
 
 // Per-admin rate limit: 10 import proposals per 10 minutes (in-memory,
@@ -58,7 +59,7 @@ async function gh(path: string, raw = false): Promise<Response> {
   return fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(15_000) });
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   const locale = adminLocaleFromRequest(req);
   const t = (key: string) => adminT(locale, key);
   let admin;

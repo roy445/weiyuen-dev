@@ -13,9 +13,13 @@ export type PublicProject = {
   categorySlug: string | null; title: string; summary: string | null;
   demoUrl?: string | null; demoStatus?: string; demoStatusMessageZh?: string | null; demoStatusMessageEn?: string | null;
 };
-// Interactive card (redesign v4, references #2 / #3, checked against #7):
+// Interactive card (redesign v4, references #2 / #3, checked against #7;
+// magic card border glow added redesign v6, second-batch reference #4):
 // subtle 3D tilt on pointer move (springs back, mouse-only, static under
-// reduced motion / touch), a warm spotlight following the cursor, cover
+// reduced motion / touch), a warm spotlight following the cursor, a
+// mouse-following BORDER glow (the Magic UI magic card — see
+// ProjectCard.module.css .magicCard; the border glow replaces the old
+// hover:border-accent so the card never shows two amber borders), cover
 // zoom + bottom scrim on hover/focus, and the existing .lift rise +
 // .shine sweep. The card renders only what the caller passes in —
 // getVisibleProjects() upstream — so no draft or invented project can
@@ -25,7 +29,7 @@ export default function ProjectCard({ p, locale }: { p: PublicProject; locale: L
   return (
     <TiltCard max={4} className="h-full">
       <Spotlight className="h-full">
-        <article className={`${styles.card} lift shine group h-full overflow-hidden rounded-2xl border border-line bg-card hover:border-accent`}>
+        <article className={`${styles.card} ${styles.magicCard} lift shine group h-full overflow-hidden rounded-2xl border border-line bg-card`}>
           <Link href={`/${locale}/projects/${p.slug}`} className="block h-full" aria-label={`${t(locale, "viewProject")}: ${p.title}`}>
             <div className={`${styles.scrim} relative aspect-[16/9] overflow-hidden bg-surface`}>
               {p.coverImageUrl ? (

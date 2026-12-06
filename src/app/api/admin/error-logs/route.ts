@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ERROR_CODE_CATALOG, logAdminError, type ErrorLogDetail } from "@/lib/error-log";
 import { z } from "zod";
 import { desc, sql } from "drizzle-orm";
+import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
 
 // Admin error logs: the copyable record of admin-area failures
@@ -37,7 +38,7 @@ function reportRateLimited(adminId: string): boolean {
   return false;
 }
 
-export async function GET() {
+export async function GET() { const gate = adminGateResponse(); if (gate) return gate;
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   try {
     const rows = await getDb().select().from(adminErrorLogs).orderBy(desc(adminErrorLogs.createdAt)).limit(200);
@@ -48,7 +49,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   if (reportRateLimited(admin.id)) return NextResponse.json({ error: "Too many error reports." }, { status: 429 });
   const body = await req.json().catch(() => null);
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE() {
+export async function DELETE() { const gate = adminGateResponse(); if (gate) return gate;
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   try {
     await getDb().execute(sql`DELETE FROM "admin_error_logs"`);

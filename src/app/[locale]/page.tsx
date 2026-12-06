@@ -5,11 +5,16 @@ import { getVisibleProjects, getSkills, getServices, getAbout } from "@/lib/publ
 import { CATEGORY_LABEL } from "@/lib/utils";
 import ProjectCard from "@/components/ProjectCard";
 import ReferralSection from "@/components/ReferralSection";
-import SkillBlock from "@/components/SkillBlock";
 import SkillKeyboard from "@/components/SkillKeyboard";
 import ServiceBlock from "@/components/ServiceBlock";
 import EmptyNote from "@/components/EmptyNote";
-import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax, StatCounter, SkillMarquee } from "@/components/motion";
+import FeaturedDeepDive from "@/components/home/FeaturedDeepDive";
+import NowStrip from "@/components/home/NowStrip";
+import HowIWork from "@/components/home/HowIWork";
+import Timeline from "@/components/home/Timeline";
+import ActivityGrid from "@/components/home/ActivityGrid";
+import SkillsOverview from "@/components/home/SkillsOverview";
+import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax, StatCounter, SkillMarquee, ShimmerButton } from "@/components/motion";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -35,11 +40,21 @@ export default async function HomePage({ params }: { params: { locale: string } 
   const [projects, skills, services, about] = await Promise.all([
     getVisibleProjects(locale), getSkills(locale), getServices(locale), getAbout(locale),
   ]);
-  const featured = projects.filter((p) => p.featured);
   const heroText = about.hero_text || t(locale, "heroIntro");
+  // Published projects, oldest first — the deep-dives and the timeline
+  // both read this order (StudyNova 2026-12-05, then FLUXKIT 2026-12-06).
+  const published = projects
+    .filter((p) => p.status === "published")
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    .slice(0, 2);
   const latest = projects.filter((p) => p.showOnHome).slice(0, 6);
   // Honest numbers only — counted from the real database, never invented.
   const demosOnline = projects.filter((p) => p.demoStatus === "online").length;
+  const latestPublished = published.length > 0 ? published[published.length - 1] : null;
+  // Timeline entries exist only for the two verified publish events
+  // (slugs live in components/home/Timeline.tsx); hide the whole section
+  // if neither project is published.
+  const hasTimelineEntries = ["studynova-ai", "fluxkit"].some((slug) => published.some((p) => p.slug === slug));
   // Marquee names: canonical skill names (English name when one exists),
   // deduplicated, blanks dropped — the same real data as the keyboard.
   const marqueeNames = [...new Set(skills.map((s) => s.nameEn ?? s.name).filter((n) => n && n.trim().length > 0))];
@@ -64,7 +79,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
                 resolve into "En.DEV" left to right, ".DEV" in accent.
                 Full text is in the DOM from first paint (SEO + no-JS);
                 reduced motion shows the final text immediately. */}
-            <DecodeText as="h1" text="En.DEV" accent=".DEV" className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl" />
+            <DecodeText as="h1" text="En.DEV" accent=".DEV" accentGradient className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl" />
             {/* Hero quote (redesign v3): the tagline in the handwritten
                 face — Caveat, WHITE, large. The tagline is the same
                 English string in both locales, so the script face
@@ -95,7 +110,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
             ) : null}
             <StaggerItem>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Magnetic><Link href={`/${locale}/projects`} className="btn-primary">{t(locale, "explore")} <ArrowRight size={16} /></Link></Magnetic>
+                <Magnetic><ShimmerButton href={`/${locale}/projects`}>{t(locale, "explore")} <ArrowRight size={16} /></ShimmerButton></Magnetic>
                 <Magnetic><Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link></Magnetic>
               </div>
             </StaggerItem>
@@ -133,8 +148,22 @@ export default async function HomePage({ params }: { params: { locale: string } 
           Pauses on hover; hidden under reduced motion. */}
       <SkillMarquee names={marqueeNames} />
 
+      {/* "Currently" strip (redesign v6): live status, all counts computed
+          from the database — never hardcoded. */}
+      <NowStrip
+        locale={locale}
+        publishedCount={published.length}
+        demosOnline={demosOnline}
+        skillsCount={skills.length}
+        latestTitle={latestPublished?.title ?? null}
+        availability={about.availability ?? ""}
+      />
+
       <div className="mx-auto max-w-site px-4 sm:px-6">
-        {/* Featured projects */}
+        {/* Featured projects — deep-dives for the published projects
+            (redesign v6). Falls back to the card grid when nothing is
+            published yet, and to the empty state when there is nothing
+            visible at all. */}
         <Reveal className="mt-12 sm:mt-16">
           <section>
             <SectionHead
@@ -142,15 +171,60 @@ export default async function HomePage({ params }: { params: { locale: string } 
               watermark="Featured"
               action={<Link href={`/${locale}/projects`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
             />
-            {featured.length === 0 && projects.length === 0 ? (
+            {published.length > 0 ? (
+              <FeaturedDeepDive projects={published} locale={locale} />
+            ) : projects.length === 0 ? (
               <EmptyNote locale={locale}>{t(locale, "noProjects")}</EmptyNote>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {(featured.length ? featured : projects).slice(0, 6).map((p) => (<ProjectCard key={p.slug} p={p} locale={locale} />))}
+                {projects.slice(0, 6).map((p) => (<ProjectCard key={p.slug} p={p} locale={locale} />))}
               </div>
             )}
           </section>
         </Reveal>
+
+        {/* Skills overview (redesign v6): every public skill grouped by
+            its real category, as chips with honest counts. The keyboard
+            in the hero is where each skill is explained — see the note
+            in the component. */}
+        <Reveal className="mt-12 sm:mt-16">
+          <section>
+            <SectionHead
+              title={t(locale, "skills")}
+              watermark="Skills"
+              action={<Link href={`/${locale}/skills`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
+            />
+            {skills.length === 0 ? (
+              <EmptyNote locale={locale}>{t(locale, "noSkills")}</EmptyNote>
+            ) : (
+              <SkillsOverview skills={skills} locale={locale} />
+            )}
+          </section>
+        </Reveal>
+      </div>
+
+      {/* How I work (redesign v6): full-bleed band — the real process,
+          grounded in the approved order terms (rendered verbatim). */}
+      <Reveal className="mt-12 sm:mt-16">
+        <HowIWork locale={locale} />
+      </Reveal>
+
+      <div className="mx-auto max-w-site px-4 sm:px-6">
+        {/* Timeline (redesign v6): only the two verifiable publish dates,
+            listed at left with the honest December 2026 activity grid at
+            right (redesign v6 second-batch reference #1 — the same two
+            dates, no invented activity). */}
+        {hasTimelineEntries ? (
+          <Reveal className="mt-12 sm:mt-16">
+            <section className="border-t border-line pt-12 sm:pt-16">
+              <SectionHead title={t(locale, "timelineTitle")} watermark="Timeline" />
+              <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:gap-12">
+                <Timeline projects={published} locale={locale} />
+                <ActivityGrid projects={published} locale={locale} />
+              </div>
+            </section>
+          </Reveal>
+        ) : null}
 
         {/* Latest (projects flagged showOnHome in admin — hidden when there
             is nothing flagged). */}
@@ -176,18 +250,6 @@ export default async function HomePage({ params }: { params: { locale: string } 
           </Reveal>
         ) : null}
 
-        {/* Skills */}
-        <Reveal className="mt-12 sm:mt-16">
-          <section>
-            <SectionHead
-              title={t(locale, "skills")}
-              watermark="Skills"
-              action={<Link href={`/${locale}/skills`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent lg:min-h-0">{t(locale, "viewAll")} →</Link>}
-            />
-            <SkillBlock skills={skills.slice(0, 6)} locale={locale} noSkillsText={t(locale, "noSkills")} />
-          </section>
-        </Reveal>
-
         {/* Services */}
         <Reveal className="mt-12 sm:mt-16">
           <section>
@@ -200,15 +262,16 @@ export default async function HomePage({ params }: { params: { locale: string } 
           </section>
         </Reveal>
 
-        {/* Collaborate band (dark orange, dark text on the bright accent). */}
+        {/* Collaborate (redesign v6): monochrome card, not an orange slab —
+            the only amber is the "E." mark and the button. */}
         <Reveal className="mt-12 sm:mt-16">
-          <section className="shine relative overflow-hidden rounded-2xl bg-accent px-6 py-10 text-onAccent sm:px-10">
-            <span aria-hidden className="pointer-events-none absolute -top-3 left-4 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none tracking-[0.2em] text-paper/10 sm:text-7xl">Collaborate</span>
-            <h2 className="relative font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "collaborateTitle")}</h2>
-            <p className="relative mt-3 max-w-xl opacity-80">{t(locale, "collaborateBody")}</p>
-            <Link href={`/${locale}/contact`} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-paper px-6 py-3 font-medium text-ink transition hover:opacity-90 active:scale-[0.97]">
-              {t(locale, "contactMe")}
-            </Link>
+          <section className="relative overflow-hidden rounded-2xl border border-line bg-card px-6 py-10 sm:px-10">
+            <p aria-hidden className="font-display text-sm font-black tracking-[0.2em] text-accent">E.</p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "collaborateTitle")}</h2>
+            <p className="mt-3 max-w-xl leading-relaxed text-muted">{t(locale, "collaborateBody")}</p>
+            <ShimmerButton href={`/${locale}/contact`} className="mt-6">
+              {t(locale, "contactMe")} <ArrowRight size={16} />
+            </ShimmerButton>
           </section>
         </Reveal>
 

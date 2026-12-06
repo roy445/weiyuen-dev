@@ -6,8 +6,9 @@ import { admins } from "@/lib/db/schema";
 import { loginSchema } from "@/lib/validation";
 import { verifyPassword, createSession, loginRateLimited, recordFailedLogin, clearLoginAttempts, logActivity, DUMMY_PASSWORD_HASH } from "@/lib/auth";
 import { adminLocaleFromRequest, adminT } from "@/lib/admin-i18n";
+import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   const locale = adminLocaleFromRequest(req);
   const t = (key: string) => adminT(locale, key);
   try {

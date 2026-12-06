@@ -4,7 +4,7 @@
 // the auto-schedule with its built-in festive defaults — Halloween
 // Oct 1–31, Christmas Dec 1–26, Lunar New Year windows — and the
 // festival decorations) was deleted. The site renders the single dark
-// premium design (#0E0E11 + orange #FF9F1C, see :root in
+// premium design (#0A0A0C + amber-gold #D9A441, see :root in
 // src/app/globals.css) always, with no data-theme attribute and no
 // theme resolution code anywhere.
 //

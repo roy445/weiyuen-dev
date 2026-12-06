@@ -59,11 +59,11 @@ check("tailwind: hand is Caveat", /hand:\s*\["Caveat"/.test(tailwind));
 // 4. Global CSS: headings white + tight, body wide line-height.
 check("css: h1-h3 use Archivo", css.includes('h1, h2, h3 { font-family: "Archivo"'));
 check("css: headings tight tracking -0.03em", css.includes("letter-spacing: -0.03em"));
-check("css: headings white", css.includes("color: #fff; line-height: 1.12"));
+check("css: headings warm off-white ink (v6)", css.includes("color: rgb(var(--ink)); line-height: 1.12"));
 check("css: body line-height 1.8", css.includes("line-height: 1.8"));
 check("css: watermark wide tracking 0.32em", css.includes("letter-spacing: 0.32em"));
 check("css: watermark extra-bold", /\.watermark \{[^}]*font-weight: 800/.test(css));
-check("css: .font-hand is Caveat + white", css.includes('.font-hand { font-family: "Caveat"') && /\.font-hand \{[^}]*color: #fff/.test(css));
+check("css: .font-hand is Caveat + warm off-white ink (v6)", css.includes('.font-hand { font-family: "Caveat"') && /\.font-hand \{[^}]*color: rgb\(var\(--ink\)\)/.test(css));
 check("css: .nav-link uppercase + 0.18em + small", /\.nav-link \{[^}]*text-transform: uppercase/.test(css) && css.includes("letter-spacing: 0.18em") && css.includes("font-size: 0.78rem"));
 
 // 5. No serif or mono as main type; mono only in admin.
@@ -100,7 +100,7 @@ check("detail: H1 text-5xl sm:text-6xl font-black", detail.includes("text-5xl fo
 
 // 9. Watermarks are systematic — every public page/section has one.
 check("home: SectionHead watermark", home.includes('className="watermark pointer-events-none absolute -top-4'));
-check("home: collaborate band watermark", home.includes(">Collaborate</span>"));
+check("home: collaborate band is monochrome card with E. mark, no watermark (v6)", home.includes('className="font-display text-sm font-black tracking-[0.2em] text-accent">E.</p>') && !home.includes(">Collaborate</span>"));
 const referral = read("src/components/ReferralSection.tsx");
 check("home: referral section watermark", referral.includes(">Recommend</span>"));
 check("about: PageHead watermark=About", about.includes('watermark="About"'));
@@ -121,8 +121,8 @@ check("404: root not-found renders in the URL locale when present (else /en unma
 check("404: root not-found keeps bilingual fallback for locale-less URLs", read("src/app/not-found.tsx").includes('href="/zh-TW"') && read("src/app/not-found.tsx").includes('href="/en"'));
 
 // 10. Step-1 invariants still hold (dark base, no themes).
-check("css: :root paper still #0E0E11", css.includes("--paper: 14 14 17"));
-check("css: :root accent still #FF9F1C", css.includes("--accent: 255 159 28"));
+check("css: :root paper still #0A0A0C (v6)", css.includes("--paper: 10 10 12"));
+check("css: :root accent still #D9A441 (v6)", css.includes("--accent: 217 164 65"));
 check("css: no [data-theme] blocks", !css.includes("[data-theme="));
 check("src: no data-theme=", !srcText.some((t) => t.includes("data-theme=")));
 

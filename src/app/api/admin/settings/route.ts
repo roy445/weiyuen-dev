@@ -7,6 +7,7 @@ import { logAdminError } from "@/lib/error-log";
 import { invalidatePublicCaches } from "@/lib/public-data";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
+import { adminGateResponse } from "@/lib/admin-gate";
 export const dynamic = "force-dynamic";
 // Keys the admin may set. Secrets / DB credentials are NEVER readable or writable here.
 // The theme keys (`site_theme`, `theme_schedules`, `promo_theme`) were
@@ -40,7 +41,7 @@ const schema = z.object({ key: z.enum(ALLOWED_KEYS as [string, ...string[]]), va
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.value.trim()) && d.value.length <= 255;
   }, { message: "Invalid order_email_from." });
 const ROUTE = "/api/admin/settings";
-export async function GET() {
+export async function GET() { const gate = adminGateResponse(); if (gate) return gate;
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   try {
     const rows = await getDb().select().from(siteSettings);
@@ -51,7 +52,7 @@ export async function GET() {
     return NextResponse.json({ error: "Could not load settings.", code: "E_DB_500" }, { status: 500 });
   }
 }
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest) { const gate = adminGateResponse(); if (gate) return gate;
   let admin; try { admin = await requireAdmin(); } catch { return NextResponse.json({ error: "Unauthorized.", code: "E_AUTH_401" }, { status: 401 }); }
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);

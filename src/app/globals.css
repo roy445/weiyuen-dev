@@ -1,30 +1,66 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 
-/* --- Design tokens (redesign v2, 2026-12-06; theme system removed 2026-12-06) ---
+/* --- Design tokens (redesign v2, 2026-12-06; theme system removed 2026-12-06;
+   elevated recolor v6, 2026-12-06) ---
    Colors are "R G B" triplets so Tailwind opacity modifiers keep working
    (see tailwind.config.ts: rgb(var(--x) / <alpha-value>)).
-   :root = the single dark premium design (near-black #0E0E11 + white +
-   warm orange #FF9F1C as the single accent). There is no theme system:
-   no [data-theme] blocks, no theme switcher, no auto-schedule, no
-   festival decorations. No pink anywhere. Buttons use --on-accent (dark
-   text) on the bright accent so white-on-orange contrast failures cannot
-   happen. */
+   :root = the single dark premium design (deeper near-black #0A0A0C +
+   warm off-white #F2EFE9 + muted amber-gold #D9A441 as the single accent,
+   used SPARINGLY — small precise accents only; the vast majority of the
+   surface stays monochrome). There is no theme system: no [data-theme]
+   blocks, no theme switcher, no auto-schedule, no festival decorations.
+   No pink anywhere. --on-accent is dark text on the amber accent so
+   white-on-amber contrast failures cannot happen. Primary actions are
+   monochrome-forward (warm-white button, near-black text); the amber is
+   reserved for the "E." dot, underlines, active states, key-readout
+   highlights, focus rings, and small marquee/counter highlights.
+
+   --- Palette formula (redesign v6, second batch, reference #2
+   bchiang7/v4 — "dark monochrome + ONE restrained accent") ---
+   bchiang's v4 formula, documented in that repo's README, is a dark
+   navy base (#0a192f) + grey body copy + a single mint accent (#64ffda)
+   used only for small highlights (section numbers, links, underlines).
+   En.DEV keeps the same formula with its own base/accent:
+     base (paper)    #0A0A0C  near-black — page background, ~all surface
+     surface / card  #121216 / #19191E — raised panels, monochrome
+     ink (text)      #F2EFE9  warm off-white — headings, primary buttons
+     muted (body)    #9C9CA4  grey — body copy, secondary text
+     accent          #D9A441  antique amber-gold — THE single accent
+     accent-hover    #E3B45A  lighter amber — hover state of the accent
+     accent-soft     #2D210C  dark amber tint — pills, lit calendar days
+     ok              #34D399  green — ONLY the "online" status dots
+   Old → new: the v2–v5 bright orange #FF9F1C (loud, high-saturation)
+   was retired in the v6 recolor; the antique amber #D9A441 replaced it
+   everywhere (tokens, scrollbar, focus rings, selection, key readout).
+   Where the accent IS allowed (small + precise only): the hero ".DEV"
+   (now a slow amber→off-white gradient, one word only), the "E." mark,
+   nav-link underlines, "view all" links, focus rings, selection, the
+   marquee dots, the 2px top rules in How I Work, the timeline dots and
+   lit activity-grid days, the magic-card border glow, the spotlight
+   glow (12% opacity), the skill-keyboard readout highlights, and the
+   status pulse dot. Where it is NOT allowed: button fills (primary
+   buttons are warm-white on near-black), large text blocks, card
+   borders at rest, section backgrounds. Accent-density audit 2026-12-06
+   (second batch): How I Work's step numbers (4× large amber "01"–"04")
+   were the densest amber cluster — pulled back to ink, keeping only
+   the 2px amber top rules. No other B-section overuses the accent. */
 :root {
   color-scheme: dark;
-  --paper: 14 14 17; --surface: 21 21 26; --card: 27 27 33;
-  --ink: 244 244 241; --muted: 163 163 171;
-  --accent: 255 159 28; --accent-hover: 255 176 32; --accent-soft: 58 36 8;
-  --honey: 255 159 28; --honey-hover: 255 176 32; --on-honey: 26 18 6;
+  --paper: 10 10 12; --surface: 18 18 22; --card: 25 25 30;
+  --ink: 242 239 233; --muted: 156 156 164;
+  --accent: 217 164 65; --accent-hover: 227 180 90; --accent-soft: 45 33 12;
+  --accent-deep: 38 26 8;
+  --honey: 217 164 65; --honey-hover: 227 180 90; --on-honey: 26 18 6;
   --on-accent: 26 18 6;
-  --line: 38 38 46;
-  --warn: 255 179 64; --warn-soft: 58 40 12;
+  --line: 36 36 44;
+  --warn: 224 180 92; --warn-soft: 48 38 14;
   --danger: 255 107 129; --danger-soft: 59 28 38;
   --ok: 52 211 153; --ok-soft: 16 46 35;
-  --sunny-soft: 58 40 12; --sunny: 255 201 60;
-  --butter-soft: 58 36 8; --butter: 255 176 32;
+  --sunny-soft: 45 33 12; --sunny: 227 180 90;
+  --butter-soft: 45 33 12; --butter: 227 180 90;
   --mint-soft: 16 46 35; --mint: 52 211 153;
-  --tang-soft: 58 32 10; --tang: 255 122 26;
-  --selection: 58 36 8;
+  --tang-soft: 42 30 10; --tang: 201 138 27;
+  --selection: 45 33 12;
   --radius-btn: 9999px; --radius-card: 1rem; --radius-input: 0.75rem;
 }
 html { scroll-behavior: smooth; }
@@ -38,10 +74,10 @@ body { @apply bg-paper text-ink font-sans antialiased; line-height: 1.8; }
    / Noto Sans TC 900 for CJK), WHITE, TIGHT letter-spacing, tight
    leading. Sizes stay on the classes; this rule fixes the family,
    colour and tracking for every h1–h3 on every page, admin included. */
-h1, h2, h3 { font-family: "Archivo", "Noto Sans TC", system-ui, sans-serif; letter-spacing: -0.03em; color: #fff; line-height: 1.12; }
+h1, h2, h3 { font-family: "Archivo", "Noto Sans TC", system-ui, sans-serif; letter-spacing: -0.03em; color: rgb(var(--ink)); line-height: 1.12; }
 ::selection { background: rgb(var(--selection)); color: rgb(var(--ink)); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgb(var(--butter)); border-radius: 8px; border: 2px solid rgb(var(--paper)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--accent) / 0.55); border-radius: 8px; border: 2px solid rgb(var(--paper)); }
 ::-webkit-scrollbar-track { background: transparent; }
 :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
@@ -52,34 +88,38 @@ h1, h2, h3 { font-family: "Archivo", "Noto Sans TC", system-ui, sans-serif; lett
    smaller than 16px, which breaks the layout. 40px+ tall on mobile. */
 input, textarea, select { @apply w-full border border-line bg-card px-3 py-2.5 text-base text-ink placeholder:text-muted outline-none focus:border-accent focus:ring-2 focus:ring-sunny-soft lg:text-sm; border-radius: var(--radius-input); }
 input[type="checkbox"] { accent-color: rgb(var(--accent)); }
-/* Primary button: bright accent background, DARK text (contrast-safe on
-   #FF9F1C), soft warm shadow. 44px tall on phones (tap target), 40px on
-   desktop. Hover lifts gently (CSS `translate` so it never fights the
+/* Primary button (recolor v6): MONOCHROME-forward — warm off-white
+   background, near-black text (contrast ~17:1), soft neutral shadow.
+   The amber appears only as a hairline ring on hover: a precise accent,
+   not a fill. 44px tall on phones (tap target), 40px on desktop.
+   Hover lifts gently (CSS `translate` so it never fights the
    active:scale transform). */
-.btn-primary { @apply inline-flex min-h-11 items-center gap-2 bg-accent px-5 py-3 text-sm font-semibold transition duration-200 hover:bg-accentHover active:scale-[0.97] lg:min-h-10 lg:py-2.5; border-radius: var(--radius-btn); color: rgb(var(--on-accent)); box-shadow: 0 12px 24px -10px rgb(255 159 28 / 0.45); }
-.btn-primary:hover { translate: 0 -1px; box-shadow: 0 16px 32px -10px rgb(255 159 28 / 0.6), 0 0 0 1px rgb(255 176 32 / 0.35); }
-.btn-secondary { @apply inline-flex min-h-11 items-center gap-2 border-2 border-line bg-card px-5 py-3 text-sm font-medium text-ink shadow-soft transition duration-200 hover:border-accent hover:text-accent active:scale-[0.97] lg:min-h-10 lg:py-2.5; border-radius: var(--radius-btn); }
-.btn-secondary:hover { translate: 0 -1px; box-shadow: 0 0 0 1px rgb(var(--accent) / 0.35), 0 14px 28px -14px rgb(255 159 28 / 0.4); }
+.btn-primary { @apply inline-flex min-h-11 items-center gap-2 px-5 py-3 text-sm font-semibold transition duration-200 active:scale-[0.97] lg:min-h-10 lg:py-2.5; border-radius: var(--radius-btn); background: rgb(var(--ink)); color: rgb(var(--paper)); box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgb(var(--ink) / 0.08); }
+.btn-primary:hover { translate: 0 -1px; background: rgb(250 247 242); box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgb(var(--accent) / 0.55); }
+.btn-secondary { @apply inline-flex min-h-11 items-center gap-2 border-2 border-line bg-card px-5 py-3 text-sm font-medium text-ink shadow-soft transition duration-200 active:scale-[0.97] lg:min-h-10 lg:py-2.5; border-radius: var(--radius-btn); }
+.btn-secondary:hover { translate: 0 -1px; border-color: rgb(var(--ink) / 0.55); color: rgb(var(--ink)); box-shadow: 0 0 0 1px rgb(var(--ink) / 0.12), 0 14px 28px -14px rgba(0, 0, 0, 0.6); }
 /* Card: 1px border + soft dark shadow. */
 .card { @apply border border-line bg-card p-5; border-radius: var(--radius-card); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
-/* Hover lift for cards that opt in (.lift): rise + soft warm shadow. */
+/* Hover lift for cards that opt in (.lift): rise + soft NEUTRAL shadow
+   (recolor v6 — the old warm amber shadow is gone). */
 .lift { transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.4, 1), border-color 0.3s, box-shadow 0.45s; }
-.lift:hover { transform: translateY(-5px); box-shadow: 0 20px 38px -18px rgb(255 159 28 / 0.35); }
+.lift:hover { transform: translateY(-5px); box-shadow: 0 20px 38px -18px rgba(0, 0, 0, 0.65); }
 /* Light sweep on hover. */
 .shine { position: relative; overflow: hidden; }
 .shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.12) 50%, transparent 60%); transform: translateX(-120%); transition: transform 0.9s ease; pointer-events: none; }
 .shine:hover::after { transform: translateX(120%); }
-/* ---- hero decoration: soft polka dots + drifting warm blobs ---- */
-.hero-grid { background-image: radial-gradient(circle, rgb(255 159 28 / 0.14) 2.2px, transparent 2.8px); background-size: 26px 26px; mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%); }
+/* ---- hero decoration: soft polka dots + drifting warm blobs (recolor
+   v6: muted amber-gold at lower opacity — felt, not noticed) ---- */
+.hero-grid { background-image: radial-gradient(circle, rgb(var(--accent) / 0.12) 2.2px, transparent 2.8px); background-size: 26px 26px; mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%); }
 @keyframes glow-drift { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; } 50% { transform: translate(40px, 14px) scale(1.12); opacity: 0.85; } }
-.hero-glow { background: radial-gradient(closest-side, rgb(255 159 28 / 0.32), transparent); animation: glow-drift 11s ease-in-out infinite; }
-.hero-glow-amber { background: radial-gradient(closest-side, rgb(255 176 32 / 0.16), transparent); animation: glow-drift 13s ease-in-out infinite reverse; }
+.hero-glow { background: radial-gradient(closest-side, rgb(var(--accent) / 0.28), transparent); animation: glow-drift 11s ease-in-out infinite; }
+.hero-glow-amber { background: radial-gradient(closest-side, rgb(var(--accent-hover) / 0.14), transparent); animation: glow-drift 13s ease-in-out infinite reverse; }
 /* ---- status pulse dots ---- */
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(255 179 64 / 0.4); } 70% { box-shadow: 0 0 0 9px rgb(255 179 64 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 179 64 / 0); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(var(--warn) / 0.4); } 70% { box-shadow: 0 0 0 9px rgb(var(--warn) / 0); } 100% { box-shadow: 0 0 0 0 rgb(var(--warn) / 0); } }
 .pulse-dot { animation: pulse-ring 1.8s ease-out infinite; }
 @keyframes pulse-ring-ok { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.35); } 70% { box-shadow: 0 0 0 9px rgb(52 211 153 / 0); } 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0); } }
 .pulse-dot-ok { animation: pulse-ring-ok 2.2s ease-out infinite; }
-@keyframes pulse-ring-accent { 0% { box-shadow: 0 0 0 0 rgb(255 159 28 / 0.35); } 70% { box-shadow: 0 0 0 9px rgb(255 159 28 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 159 28 / 0); } }
+@keyframes pulse-ring-accent { 0% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0.35); } 70% { box-shadow: 0 0 0 9px rgb(var(--accent) / 0); } 100% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0); } }
 .pulse-dot-accent { animation: pulse-ring-accent 1.6s ease-out infinite; }
 /* ---- nav link underline sweep + samhacker nav type: SMALL, FULL
    UPPERCASE, WIDE letter-spacing. ---- */
@@ -108,14 +148,15 @@ input[type="checkbox"] { accent-color: rgb(var(--accent)); }
    (see PageHead + SectionHead + the per-page wrappers). */
 .watermark { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.09); letter-spacing: 0.32em; font-weight: 800; user-select: none; }
 /* Handwritten accent (hero quote + wordmark). Caveat, loaded in the root
-   layout; WHITE so it reads as a signature over the dark base. */
-.font-hand { font-family: "Caveat", "Noto Sans TC", cursive; color: #fff; }
+   layout; WARM OFF-WHITE so it reads as a signature over the dark base. */
+.font-hand { font-family: "Caveat", "Noto Sans TC", cursive; color: rgb(var(--ink)); }
 /* Magnetic hover wrapper (JS translates the element toward the cursor;
    the transition makes the follow soft instead of rigid). */
 .magnetic { display: inline-block; transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1); will-change: transform; }
-/* Card spotlight: a warm glow that follows the cursor across the card. */
+/* Card spotlight: a muted amber glow that follows the cursor across the
+   card (recolor v6: lower opacity, precise rather than loud). */
 .spot-card { position: relative; }
-.spot-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(255 159 28 / 0.14), transparent 65%); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; z-index: 1; }
+.spot-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / 0.12), transparent 65%); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; z-index: 1; }
 .spot-card:hover::before { opacity: 1; }
 /* Skill icon cloud nodes: absolutely centred, JS positions them on a
    rotating sphere (transform/opacity/z-index set per frame). */
