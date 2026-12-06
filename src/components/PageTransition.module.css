@@ -1,14 +1,56 @@
-/* Route transition (redesign v4, 2026-12-06): fast fade + slight rise,
-   ~250ms. CSS-only so the page renders even if JS fails; the media query
-   kills it under prefers-reduced-motion (PageTransition.tsx also skips
-   the class via JS — two layers, same outcome). */
-@keyframes page-transition-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Route transition (redesign v8, Worker D, 2026-12-06) — explicit
+   state machine (idle → exiting → entering → idle) driven by
+   PageTransition.tsx, with spring physics SAMPLED into keyframes.
+ *
+ * Why keyframes instead of a JS spring: the enter must play even if JS
+ * fails — content is never pre-hidden by JS (site rule since v2). The
+ * stops below are an underdamped spring (ζ=0.7, ω₀=13.5 rad/s) sampled
+ * every 5% over 0.6s: a 10px rise with a ~0.46px overshoot peaking at
+ * 55%, settling to exactly 0 at 100%. Opacity follows a plain cubic
+ * ease-out (no overshoot — only the position springs). Because the
+ * stops ARE the easing, the animation timing function is `linear`.
+ * Duration (0.6s) must stay in sync with PAGE_TRANSITION_ENTER_MS in
+ * src/components/anim/pageTransitionMachine.ts.
+ *
+ * The exit is a fast 120ms fade + 4px dip of the stale page — quick
+ * enough that navigation never feels held hostage by the animation.
+ *
+ * Reduced motion: the media query kills both animations (the component
+ * also skips the wrapper entirely via JS — two layers, same outcome). */
+@keyframes page-enter {
+  0% { opacity: 0; transform: translateY(10px); }
+  5% { opacity: 0.143; transform: translateY(9.32px); }
+  10% { opacity: 0.271; transform: translateY(7.79px); }
+  15% { opacity: 0.386; transform: translateY(5.96px); }
+  20% { opacity: 0.488; transform: translateY(4.18px); }
+  25% { opacity: 0.578; transform: translateY(2.66px); }
+  30% { opacity: 0.657; transform: translateY(1.47px); }
+  35% { opacity: 0.725; transform: translateY(0.61px); }
+  40% { opacity: 0.784; transform: translateY(0.05px); }
+  45% { opacity: 0.834; transform: translateY(-0.28px); }
+  50% { opacity: 0.875; transform: translateY(-0.43px); }
+  55% { opacity: 0.909; transform: translateY(-0.46px); }
+  60% { opacity: 0.936; transform: translateY(-0.42px); }
+  65% { opacity: 0.957; transform: translateY(-0.35px); }
+  70% { opacity: 0.973; transform: translateY(-0.26px); }
+  75% { opacity: 0.984; transform: translateY(-0.18px); }
+  80% { opacity: 0.992; transform: translateY(-0.11px); }
+  85% { opacity: 0.997; transform: translateY(-0.06px); }
+  90% { opacity: 0.999; transform: translateY(-0.02px); }
+  95% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(0); }
 }
-.transition {
-  animation: page-transition-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes page-exit {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+.enter {
+  animation: page-enter 0.6s linear both;
+}
+.exit {
+  animation: page-exit 0.12s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .transition { animation: none; }
+  .enter,
+  .exit { animation: none; }
 }

@@ -14,7 +14,15 @@ import HowIWork from "@/components/home/HowIWork";
 import Timeline from "@/components/home/Timeline";
 import ActivityGrid from "@/components/home/ActivityGrid";
 import SkillsOverview from "@/components/home/SkillsOverview";
-import { Reveal, Stagger, StaggerItem, DecodeText, Magnetic, HeroParallax, StatCounter, SkillMarquee, ShimmerButton } from "@/components/motion";
+import { Reveal, Stagger, StaggerItem, DecodeText, HeroParallax, StatCounter, SkillMarquee, ShimmerButton } from "@/components/motion";
+import { Magnet } from "@/components/anim/react-bits/Magnet";
+import { ClickSpark } from "@/components/anim/react-bits/ClickSpark";
+import { MaskedReveal } from "@/components/anim/reveals/MaskedReveal";
+import { DrawLine } from "@/components/anim/gsap/DrawLine";
+import { KeyboardCascade } from "@/components/anim/anime/KeyboardCascade";
+import { StoryTimeline } from "@/components/anim/gsap/StoryTimeline";
+import { ScrollSyncDivider } from "@/components/anim/anime/ScrollSyncDivider";
+import { StarBorder } from "@/components/anim/react-bits/StarBorder";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -80,11 +88,13 @@ export default async function HomePage({ params }: { params: { locale: string } 
                 Full text is in the DOM from first paint (SEO + no-JS);
                 reduced motion shows the final text immediately. */}
             <DecodeText as="h1" text="En.DEV" accent=".DEV" accentGradient className="font-display mt-3 text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-8xl" />
-            {/* Hero quote (redesign v3): the tagline in the handwritten
-                face — Caveat, WHITE, large. The tagline is the same
-                English string in both locales, so the script face
-                renders identically in zh-TW and en. */}
-            <StaggerItem><p className="font-hand mt-4 max-w-2xl text-4xl font-bold leading-snug sm:text-5xl">{t(locale, "tagline")}</p></StaggerItem>
+            {/* Hero underline (redesign v8): GSAP DrawSVG draws the amber
+                rule under the H1 once on reveal. */}
+            <DrawLine variant="underline" className="mt-2 w-64" />
+            {/* Hero tagline (redesign v8): masked word-by-word rise
+                (MaskedReveal) instead of the plain Stagger fade — the
+                tagline is the one hero line with no other entrance on it. */}
+            <MaskedReveal as="p" text={t(locale, "tagline")} className="font-hand mt-4 max-w-2xl text-4xl font-bold leading-snug sm:text-5xl" />
             <StaggerItem><p className="mt-3 max-w-2xl leading-relaxed text-muted">{heroText}</p></StaggerItem>
             <StaggerItem>
               <p className="mt-6 inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft px-4 py-2 text-sm font-medium text-accent">
@@ -110,8 +120,12 @@ export default async function HomePage({ params }: { params: { locale: string } 
             ) : null}
             <StaggerItem>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Magnetic><ShimmerButton href={`/${locale}/projects`}>{t(locale, "explore")} <ArrowRight size={16} /></ShimmerButton></Magnetic>
-                <Magnetic><Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link></Magnetic>
+                {/* Hero CTAs (redesign v8): react-bits Magnet replaces the
+                    old Magnetic (one-for-one upgrade), ClickSpark adds a
+                    click burst inside it — hover pull and click burst are
+                    different triggers, not competing effects. */}
+                <Magnet><ClickSpark><ShimmerButton href={`/${locale}/projects`}>{t(locale, "explore")} <ArrowRight size={16} /></ShimmerButton></ClickSpark></Magnet>
+                <Magnet><ClickSpark><Link href={`/${locale}/contact`} className="btn-secondary">{t(locale, "contactMe")}</Link></ClickSpark></Magnet>
               </div>
             </StaggerItem>
             <StaggerItem>
@@ -139,7 +153,12 @@ export default async function HomePage({ params }: { params: { locale: string } 
             real skills — hover or tap a key to read it. Scroll tilts the
             board (read-only); the readout stays flat. */}
         <div className="relative mt-14">
-          <SkillKeyboard skills={skills} locale={locale} />
+          {/* Keyboard entrance (redesign v8): anime.js grid stagger —
+              keys ripple in from the center on first view. Press/ripple
+              is the interaction; this cascade is the entrance. */}
+          <KeyboardCascade>
+            <SkillKeyboard skills={skills} locale={locale} />
+          </KeyboardCascade>
         </div>
       </section>
 
@@ -216,12 +235,20 @@ export default async function HomePage({ params }: { params: { locale: string } 
             dates, no invented activity). */}
         {hasTimelineEntries ? (
           <Reveal className="mt-12 sm:mt-16">
-            <section className="border-t border-line pt-12 sm:pt-16">
+            {/* Timeline divider (redesign v8): anime.js scroll-synced draw
+                replaces the static top border — the line draws as you scroll. */}
+            <ScrollSyncDivider className="w-full" />
+            <section className="pt-12 sm:pt-16">
               <SectionHead title={t(locale, "timelineTitle")} watermark="Timeline" />
-              <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:gap-12">
-                <Timeline projects={published} locale={locale} />
-                <ActivityGrid projects={published} locale={locale} />
-              </div>
+              {/* Timeline scrub (redesign v8): one GSAP scrubbed timeline
+                  grows the amber spine while entries + activity days arrive
+                  in sequence — unpinned, translate-only. */}
+              <StoryTimeline>
+                <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:gap-12">
+                  <Timeline projects={published} locale={locale} />
+                  <ActivityGrid projects={published} locale={locale} />
+                </div>
+              </StoryTimeline>
             </section>
           </Reveal>
         ) : null}
@@ -265,14 +292,19 @@ export default async function HomePage({ params }: { params: { locale: string } 
         {/* Collaborate (redesign v6): monochrome card, not an orange slab —
             the only amber is the "E." mark and the button. */}
         <Reveal className="mt-12 sm:mt-16">
-          <section className="relative overflow-hidden rounded-2xl border border-line bg-card px-6 py-10 sm:px-10">
-            <p aria-hidden className="font-display text-sm font-black tracking-[0.2em] text-accent">E.</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "collaborateTitle")}</h2>
-            <p className="mt-3 max-w-xl leading-relaxed text-muted">{t(locale, "collaborateBody")}</p>
-            <ShimmerButton href={`/${locale}/contact`} className="mt-6">
-              {t(locale, "contactMe")} <ArrowRight size={16} />
-            </ShimmerButton>
-          </section>
+          {/* CTA border (redesign v8): react-bits StarBorder — the card's
+              own border becomes the animated amber ring (inner supplies
+              the card background, so the section's own border/bg go). */}
+          <StarBorder className="rounded-2xl">
+            <section className="relative overflow-hidden rounded-2xl px-6 py-10 sm:px-10">
+              <p aria-hidden className="font-display text-sm font-black tracking-[0.2em] text-accent">E.</p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "collaborateTitle")}</h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-muted">{t(locale, "collaborateBody")}</p>
+              <ShimmerButton href={`/${locale}/contact`} className="mt-6">
+                {t(locale, "contactMe")} <ArrowRight size={16} />
+              </ShimmerButton>
+            </section>
+          </StarBorder>
         </Reveal>
 
         {/* Collaboration referral: introduce Wei with verified facts only and

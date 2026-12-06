@@ -5,6 +5,7 @@ import { isLocale, t, type Locale } from "@/lib/i18n";
 import { getAbout, getSetting, getVisibleProjects, getSkills } from "@/lib/public-data";
 import PageHead from "@/components/PageHead";
 import { Reveal, SkillCloud, StaggerHeadline, TiltCard, CircularBadge } from "@/components/motion";
+import { SplitHeadline } from "@/components/anim/gsap/SplitHeadline";
 export const dynamic = "force-dynamic";
 export default async function AboutPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
@@ -104,7 +105,10 @@ export default async function AboutPage({ params }: { params: { locale: string }
             <Reveal className="mt-12">
               <section className="relative">
                 <span aria-hidden className="watermark pointer-events-none absolute -top-4 left-0 select-none whitespace-nowrap font-display text-6xl font-black uppercase leading-none sm:text-7xl">Published</span>
-                <div className="relative"><StaggerHeadline as="h2" text={locale === "zh-TW" ? "專案發佈" : "Published"} className="font-display text-3xl font-extrabold sm:text-4xl" /></div>
+                {/* Published heading (redesign v8): GSAP SplitText masked
+                    rise — chars for CJK (no spaces to split on), words
+                    for en. The other About headings keep StaggerHeadline. */}
+                <div className="relative"><SplitHeadline as="h2" type={locale === "zh-TW" ? "chars" : "words"} text={locale === "zh-TW" ? "專案發佈" : "Published"} className="font-display text-3xl font-extrabold sm:text-4xl" /></div>
                 <ol className="relative mt-8 space-y-6 border-l-2 border-line pl-6">
                   <li className="relative">
                     <span aria-hidden className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-accent bg-paper" />

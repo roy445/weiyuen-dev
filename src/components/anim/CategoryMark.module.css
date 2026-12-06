@@ -1,0 +1,55 @@
+/* Category mark (redesign v8, Worker D, 2026-12-06).
+ *
+ * A 34px token-coloured frame holding the category's semantic icon
+ * (ink icon on card, amber hairline frame). The frame draws itself in
+ * once the mark scrolls into view: the SVG rect's stroke-dashoffset
+ * animates 128 → 0 (the rect perimeter is 4 × 32 = 128). The icon
+ * itself never moves — only the hairline draws, so the mark reads as
+ * settled, not bouncy.
+ *
+ * Reduced motion: the frame is fully drawn from the start (the
+ * component also never adds `.in` via JS — two layers, same outcome).
+ * Tokens only: --card, --line, --ink, --accent (#D9A441). */
+.mark {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(var(--line));
+  border-radius: 8px;
+  background: rgb(var(--card));
+  color: rgb(var(--ink));
+}
+.mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.frame rect {
+  fill: none;
+  stroke: rgb(var(--accent));
+  stroke-width: 1;
+  stroke-dasharray: 128;
+  stroke-dashoffset: 128;
+}
+.in .frame rect {
+  animation: frame-draw 0.5s ease-out forwards;
+}
+@keyframes frame-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame rect {
+    stroke-dashoffset: 0;
+  }
+  .in .frame rect {
+    animation: none;
+  }
+}

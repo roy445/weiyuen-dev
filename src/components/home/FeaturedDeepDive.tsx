@@ -5,6 +5,8 @@ import { t, type Locale } from "@/lib/i18n";
 import type { PublicProjectRow } from "@/lib/public-data";
 import { CATEGORY_LABEL } from "@/lib/utils";
 import { DemoStatusBadge, DemoStatusNote, isDemoStatus } from "@/components/DemoStatus";
+import { GalleryReveal } from "@/components/anim/GalleryReveal";
+import { ClickSpark } from "@/components/anim/react-bits/ClickSpark";
 
 // Featured project deep-dives (redesign v6): the real published projects,
 // one full row each, cover alternating left/right. Every word comes from
@@ -43,7 +45,9 @@ function DeepDive({ p, locale, flip }: { p: PublicProjectRow; locale: Locale; fl
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-card">
       <div className="grid lg:grid-cols-2">
-        <div className={`relative aspect-[16/10] overflow-hidden bg-surface lg:aspect-auto lg:min-h-[320px] ${flip ? "lg:order-2" : ""}`}>
+        {/* Cover reveal (redesign v8): GalleryReveal clip wipe on the real
+            cover — no zoom, so it never fights the detail page's hover zoom. */}
+        <GalleryReveal variant="cover" className={`relative aspect-[16/10] overflow-hidden bg-surface lg:aspect-auto lg:min-h-[320px] ${flip ? "lg:order-2" : ""}`}>
           {p.coverImageUrl ? (
             <Image src={p.coverImageUrl} alt={p.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
           ) : (
@@ -51,7 +55,7 @@ function DeepDive({ p, locale, flip }: { p: PublicProjectRow; locale: Locale; fl
               <span className="text-center font-display text-2xl font-bold text-muted">{p.title}</span>
             </div>
           )}
-        </div>
+        </GalleryReveal>
         <div className="flex flex-col p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium uppercase tracking-wide text-muted">{cat ? (locale === "zh-TW" ? cat.zh : cat.en) : ""}</span>
@@ -87,18 +91,18 @@ function DeepDive({ p, locale, flip }: { p: PublicProjectRow; locale: Locale; fl
                   <ExternalLink size={15} aria-hidden /> {t(locale, "demoDisabled")}
                 </span>
               ) : (
-                <a href={p.demoUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                <ClickSpark><a href={p.demoUrl} target="_blank" rel="noreferrer" className="btn-primary">
                   <ExternalLink size={15} aria-hidden /> {t(locale, "demoVisit")}
-                </a>
+                </a></ClickSpark>
               )
             ) : null}
             <Link href={`/${locale}/projects/${p.slug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent">
               {t(locale, "viewProject")} <ArrowRight size={15} aria-hidden />
             </Link>
             {p.githubUrl ? (
-              <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted">
+              <ClickSpark><a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted">
                 {t(locale, "deepDiveGithub")} <ArrowUpRight size={15} aria-hidden />
-              </a>
+              </a></ClickSpark>
             ) : null}
           </div>
           {p.demoUrl && demoStatus !== "online" ? (

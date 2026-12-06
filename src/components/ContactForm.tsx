@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
+import { startProgress, doneProgress } from "@/components/anim/nprogress/NProgressBar";
 const TYPES = ["website", "ai", "uiux", "bugfix", "feature", "collaboration", "other"] as const;
 const TYPE_LABEL: Record<string, { zh: string; en: string }> = {
   website: { zh: "Website Development", en: "Website Development" },
@@ -18,6 +19,7 @@ export default function ContactForm({ locale, contactEmail }: { locale: Locale; 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("sending"); setError("");
+    startProgress();
     const fd = new FormData(e.currentTarget);
     const body = Object.fromEntries(fd.entries());
     try {
@@ -25,7 +27,7 @@ export default function ContactForm({ locale, contactEmail }: { locale: Locale; 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setStatus("error"); setError(data.error ?? t(locale, "failed")); return; }
       setStatus("ok");
-    } catch { setStatus("error"); setError(t(locale, "failed")); }
+    } catch { setStatus("error"); setError(t(locale, "failed")); } finally { doneProgress(); }
   }
   if (status === "ok") return <div className="card flex flex-col items-center gap-2 py-8 text-center text-sm" role="status"><span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok-soft text-2xl text-ok" aria-hidden>✓</span><p className="font-medium">{t(locale, "success")}</p></div>;
   return (

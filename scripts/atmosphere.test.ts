@@ -6,8 +6,10 @@
 //  - Starfield.tsx: plain Canvas 2D starfield + fireflies, fixed behind
 //    content, throttled rAF, pauses when hidden/offscreen, DPR capped,
 //    fully off under prefers-reduced-motion.
-//  - PageTransition.tsx: restrained ~250ms CSS-only mount fade keyed by
-//    pathname (AnimatePresence deliberately NOT used — see its header).
+//  - PageTransition.tsx (redesign v8, item 8): own 3-phase state machine
+//    (idle → exiting → entering → idle), 120ms exit / 600ms sampled-spring
+//    enter, keyed by the machine's currentKey (= the pathname), no
+//    AnimatePresence, no framer-motion, two-layer reduced-motion.
 //  - Locale layout mounts <Starfield /> and wraps children in
 //    <PageTransition> (replacing the 0.45s PageFade).
 // What was NOT built (deliberate cuts):
@@ -91,14 +93,16 @@ check("starfield: fireflies sparse (6, not a swarm)", starfield.includes("FIREFL
 check("starfield: warm-amber firefly colour (v6 #D9A441)", starfield.includes("217, 164, 65"));
 check("starfield: stars sparse (capped at 90)", starfield.includes("Math.min(90"));
 
-// 7. Page transition: restrained ~250ms fade/slide, respects reduced
-// motion, no AnimatePresence (fragile in App Router layouts — see
-// PageTransition.tsx header), no Lenis, no scroll hijack.
+// 7. Page transition (redesign v8, item 8): 3-phase machine, 120ms exit /
+// 600ms sampled-spring enter, keyed by the machine's currentKey (= the
+// pathname), respects reduced motion (JS gate + CSS kill-switch), no
+// AnimatePresence (fragile in App Router layouts — see PageTransition.tsx
+// header), no Lenis, no scroll hijack.
 check("transition: no AnimatePresence (no framer-motion import / JSX use)", !/<AnimatePresence/.test(transition) && !/from\s+["']framer-motion["']/.test(transition));
-check("transition: keyed by pathname (replays on navigation)", transition.includes("usePathname") && transition.includes("key={pathname}"));
-check("transition css: ~250ms (0.25s)", transCss.includes("0.25s"));
-check("transition css: fade + slight rise only", transCss.includes("opacity: 0") && transCss.includes("translateY(8px)"));
-check("transition: respects reduced motion (JS gate)", transition.includes("prefers-reduced-motion: reduce") && transition.includes("if (reduce) return <>{children}</>"));
+check("transition: keyed by pathname (machine currentKey = pathname, replays on navigation)", transition.includes("usePathname") && transition.includes("key={state.currentKey}"));
+check("transition css: 120ms exit / 600ms enter (0.12s / 0.6s)", transCss.includes("0.12s") && transCss.includes("0.6s"));
+check("transition css: fade + slight rise only", transCss.includes("opacity: 0") && transCss.includes("translateY(10px)"));
+check("transition: respects reduced motion (JS gate)", transition.includes("useClientReducedMotion") && transition.includes("if (reduce) return <>{children}</>"));
 check("transition css: reduced-motion media query kills animation", transCss.includes("@media (prefers-reduced-motion: reduce)") && transCss.includes("animation: none"));
 check("transition: no Lenis / preventDefault (no import, instantiation or call)", !transition.includes('from "lenis"') && !transition.includes("new Lenis") && !transition.includes(".preventDefault("));
 

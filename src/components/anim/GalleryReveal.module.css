@@ -1,0 +1,46 @@
+/* Gallery reveals (redesign v8, Worker D, 2026-12-06).
+ *
+ * Same rules as the v2 Reveal: the base classes have NO hidden state,
+ * so content is visible by default — `.in` only PLAYS an entrance once
+ * the element is in view. Transform/opacity/clip-path only; no layout
+ * properties. Reduced motion kills both entrances (the component also
+ * renders statically via JS — two layers, same outcome).
+ *
+ * .cover: top-to-bottom clip-path wipe + opacity, 700ms — for the
+ *   FeaturedDeepDive covers.
+ * .thumb: fade + 12px rise, 550ms, stagger via --gd — for the
+ *   project-detail gallery thumbnails. */
+.cover.in {
+  animation: gallery-cover-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--gd, 0ms);
+}
+@keyframes gallery-cover-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+  }
+}
+.thumb.in {
+  animation: gallery-thumb-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--gd, 0ms);
+}
+@keyframes gallery-thumb-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover.in,
+  .thumb.in {
+    animation: none;
+  }
+}

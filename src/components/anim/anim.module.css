@@ -1,0 +1,192 @@
+/* Shared keyframes / classes for the v8 animation batch (react-bits +
+   magicui, 2026-12-06). Site tokens only: paper #0A0A0C, ink #F2EFE9,
+   accent #D9A441 (rgb(var(--accent))), line, card, surface. No other
+   accent colours anywhere in this file.
+ *
+ * Site rule, same as motion.module.css: the base state is FULLY VISIBLE.
+ * The `*In` classes only PLAY an entrance once JS adds them after the
+ * element enters the viewport. If IntersectionObserver never fires (or
+ * JS fails), the content is still there — nothing is pre-hidden.
+ *
+ * Per-unit timing comes from CSS vars set inline by the component:
+ *   --ad   animation-delay   (stagger)
+ *   --adur animation-duration
+ *   --fy   BlurFade vertical offset
+ *   --sb-speed / --sb-thickness   StarBorder
+ *   --beam-duration   AnimatedBeam
+ *   --mq-speed   Marquee
+ */
+
+/* --- SplitText: char/word rises --- */
+.u {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.inBottom {
+  animation: anim-rise var(--adur, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--ad, 0ms) both;
+}
+
+.inLeft {
+  animation: anim-rise-left var(--adur, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--ad, 0ms) both;
+}
+
+.inTop {
+  animation: anim-rise-top var(--adur, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--ad, 0ms) both;
+}
+
+@keyframes anim-rise {
+  from { opacity: 0; transform: translateY(0.6em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-rise-left {
+  from { opacity: 0; transform: translateX(-0.5em); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes anim-rise-top {
+  from { opacity: 0; transform: translateY(-0.6em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- BlurText: word-level blur-in --- */
+.blurU {
+  display: inline-block;
+  will-change: filter, opacity;
+}
+
+.blurIn {
+  animation: anim-blur-in var(--adur, 0.6s) ease var(--ad, 0ms) both;
+}
+
+@keyframes anim-blur-in {
+  from { opacity: 0; filter: blur(8px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* --- BlurFade (Magic UI): section entrance, blur + fade + small rise --- */
+.fadeWrap {
+  will-change: filter, opacity, transform;
+}
+
+.fadeWrapIn {
+  animation: anim-fade-up var(--adur, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--ad, 0ms) both;
+}
+
+@keyframes anim-fade-up {
+  from { opacity: 0; filter: blur(6px); transform: translateY(var(--fy, 8px)); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* --- StarBorder (React Bits): animated gradient border.
+ * The border is a conic gradient rotating via --sb-angle. @property
+ * registration makes the angle interpolable; where @property is not
+ * supported the animation is ignored and the border stays a static
+ * amber gradient (the --sb-angle default below keeps var() valid). */
+@property --sb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.starBorder {
+  --sb-angle: 0deg;
+  padding: var(--sb-thickness, 1px);
+  background: conic-gradient(
+    from var(--sb-angle),
+    rgb(var(--line)) 0deg,
+    rgb(var(--accent)) 90deg,
+    rgb(var(--line)) 180deg,
+    rgb(var(--accent) / 0.4) 270deg,
+    rgb(var(--line)) 360deg
+  );
+  animation: anim-star-spin var(--sb-speed, 6s) linear infinite;
+}
+
+.starBorderInner {
+  border-radius: inherit;
+  background: rgb(var(--card));
+  height: 100%;
+}
+
+@keyframes anim-star-spin {
+  to { --sb-angle: 360deg; }
+}
+
+/* --- AnimatedBeam (Magic UI): flowing dash along the SVG path --- */
+.beamDash {
+  stroke-dasharray: 160 1000;
+  animation: anim-beam-dash var(--beam-duration, 3s) linear infinite;
+}
+
+.beamReverse {
+  animation-direction: reverse;
+}
+
+@keyframes anim-beam-dash {
+  from { stroke-dashoffset: 1160; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* --- Marquee (Magic UI): seamless loop, content duplicated once.
+ * translate -50% works because the track holds exactly two copies
+ * (repeat={2}); with a different repeat the loop is not seamless. */
+.mq {
+  overflow: hidden;
+}
+
+.mqTrackX {
+  display: flex;
+  width: max-content;
+  animation: anim-marquee-x var(--mq-speed, 40s) linear infinite;
+}
+
+.mqTrackY {
+  display: flex;
+  flex-direction: column;
+  height: max-content;
+  animation: anim-marquee-y var(--mq-speed, 40s) linear infinite;
+}
+
+.mqReverse {
+  animation-direction: reverse;
+}
+
+.mqPause:hover .mqTrackX,
+.mqPause:hover .mqTrackY,
+.mqPause:focus-within .mqTrackX,
+.mqPause:focus-within .mqTrackY {
+  animation-play-state: paused;
+}
+
+@keyframes anim-marquee-x {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes anim-marquee-y {
+  to { transform: translateY(-50%); }
+}
+
+/* --- Reduced-motion kill-switch (same convention as
+ * motion.module.css): every animation in this file freezes, and the
+ * marquee — decorative duplicated content — is hidden entirely.
+ * The JS components ALSO gate behind useClientReducedMotion, so the
+ * static fallbacks render even before this CSS applies. */
+@media (prefers-reduced-motion: reduce) {
+  .inBottom,
+  .inLeft,
+  .inTop,
+  .blurIn,
+  .fadeWrapIn,
+  .starBorder,
+  .beamDash,
+  .mqTrackX,
+  .mqTrackY {
+    animation: none;
+  }
+
+  .mq {
+    display: none;
+  }
+}

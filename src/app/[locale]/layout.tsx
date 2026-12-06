@@ -6,6 +6,7 @@ import BackToTop from "@/components/BackToTop";
 import PromoBanner from "@/components/PromoBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { ScrollProgress } from "@/components/motion";
+import NProgressBar from "@/components/anim/nprogress/NProgressBar";
 import Starfield from "@/components/Starfield";
 import AmbientBackground from "@/components/AmbientBackground";
 import PageTransition from "@/components/PageTransition";
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <>
       <AnalyticsTracker />
       <ScrollProgress />
+      <NProgressBar />
       <Starfield />
       <AmbientBackground />
       {site.status === "warming" ? (

@@ -1,10 +1,14 @@
+"use client";
 import { t, type Locale } from "@/lib/i18n";
+import { NumberTicker } from "@/components/anim/magicui/NumberTicker";
 
 // "Currently" strip (redesign v6): a full-bleed band right under the
 // marquee with the site's live status. Every number is computed from the
 // database by the page and passed in — nothing is hardcoded, so the strip
 // can never go stale as projects, demos, or skills change. The latest
 // release title and the availability line come from the same DB reads.
+// (Redesign v8: the three counts roll in with magicui NumberTicker;
+// client component now, values still server-passed and honest.)
 export default function NowStrip({
   locale,
   publishedCount,
@@ -28,15 +32,15 @@ export default function NowStrip({
           {t(locale, "nowTitle")}
         </p>
         <p className="text-sm">
-          <span className="font-display text-lg font-extrabold">{publishedCount}</span>{" "}
+          <span className="font-display text-lg font-extrabold"><NumberTicker value={publishedCount} /></span>{" "}
           <span className="text-muted">{t(locale, "statProjects")}</span>
         </p>
         <p className="text-sm">
-          <span className="font-display text-lg font-extrabold">{demosOnline}</span>{" "}
+          <span className="font-display text-lg font-extrabold"><NumberTicker value={demosOnline} /></span>{" "}
           <span className="text-muted">{t(locale, "statDemosOnline")}</span>
         </p>
         <p className="text-sm">
-          <span className="font-display text-lg font-extrabold">{skillsCount}</span>{" "}
+          <span className="font-display text-lg font-extrabold"><NumberTicker value={skillsCount} /></span>{" "}
           <span className="text-muted">{t(locale, "statSkills")}</span>
         </p>
         {latestTitle ? (

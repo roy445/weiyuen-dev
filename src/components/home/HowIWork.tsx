@@ -1,4 +1,9 @@
+// (Redesign v8: the four steps are a motion-primitives SpringAccordion
+// — sequential disclosure fits a 4-step flow; the order-terms card below
+// stays fully visible and verbatim.)
+"use client";
 import { t, ORDER_TERM_KEYS, type Locale } from "@/lib/i18n";
+import { SpringAccordion } from "@/components/anim/motion-primitives/SpringAccordion";
 
 // "How I work" (redesign v6): the real collaboration flow, grounded in
 // the approved order terms — the same 5 conditions Wei approved on
@@ -23,20 +28,10 @@ export default function HowIWork({ locale }: { locale: Locale }) {
           <h2 className="relative font-display text-3xl font-extrabold sm:text-4xl">{t(locale, "howTitle")}</h2>
           <p className="relative mt-3 max-w-2xl leading-relaxed text-muted">{t(locale, "howIntro")}</p>
         </div>
-        <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {steps.map((s) => (
-            <li key={s.n} className="border-t-2 border-accent pt-4">
-              {/* Accent-density audit (redesign v6, second batch): the step
-                  numbers were amber at 3xl — the largest amber text on
-                  the page after the hero ".DEV". Pulled back to ink; the
-                  2px amber top rule keeps the bchiang-style numbered-
-                  section cue with a fraction of the amber area. */}
-              <p className="font-display text-3xl font-black text-ink">{s.n}</p>
-              <h3 className="mt-2 font-display text-lg font-bold leading-snug">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.desc}</p>
-            </li>
-          ))}
-        </ol>
+        <SpringAccordion
+          defaultOpenId="01"
+          items={steps.map((s) => ({ id: s.n, title: `${s.n} — ${s.title}`, content: s.desc }))}
+        />
         <div className="mt-10 rounded-2xl border border-line bg-card p-6 sm:p-8">
           <h3 className="font-display text-lg font-bold">{t(locale, "orderTermsTitle")}</h3>
           <ul className="mt-4 space-y-2.5">
